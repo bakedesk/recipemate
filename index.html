@@ -604,22 +604,16 @@
           </div>
 
           <!-- Borderless Horizontal Metrics Strip -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 py-1">
-            <div class="kpi-tile">
-              <div class="text-xs text-[var(--muted-foreground)]">原物料品項數</div>
-              <div id="kpiTotalItems" class="text-2xl font-bold mt-1 tabular-nums">0</div>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-1">
             <div id="kpiLowCard" class="kpi-tile">
-              <div class="text-xs text-[var(--muted-foreground)]">低庫存／缺貨警示</div>
-              <div id="kpiLowItems" class="text-2xl font-bold mt-1 tabular-nums">0</div>
-            </div>
-            <div class="kpi-tile">
-              <div class="text-xs text-[var(--muted-foreground)]">目前庫存總價值</div>
-              <div id="kpiStockValue" class="text-2xl font-bold mt-1 tabular-nums">NT$ 0</div>
+              <div class="text-xs text-[var(--muted-foreground)]">庫存狀態／需補貨警示</div>
+              <div id="kpiLowItems" class="text-2xl font-bold mt-1 tabular-nums">全部充足</div>
+              <div id="kpiStockBreakdown" class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">充足 0 · 需補貨 0</div>
             </div>
             <div class="kpi-tile">
               <div class="text-xs text-[var(--muted-foreground)]">上次盤點日期</div>
-              <div id="kpiLastAudit" class="text-lg font-bold mt-2 tabular-nums">—</div>
+              <div id="kpiLastAudit" class="text-2xl font-bold mt-1 tabular-nums">—</div>
+              <div id="kpiNextAuditHint" class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">尚未盤點</div>
             </div>
           </div>
 
@@ -652,6 +646,7 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-[var(--border)] tbl-head">
+                  <th class="py-2.5 pl-2 pr-2 font-medium text-right w-10">#</th>
                   <th class="py-2.5 pr-3 font-medium">原物料名稱</th>
                   <th class="py-2.5 px-2 font-medium">單位</th>
                   <th class="py-2.5 px-2 font-medium text-right">進貨價／規格</th>
@@ -4449,13 +4444,20 @@
         statusText.textContent = `上次盤點：${state.lastAuditDate}（${daysSince} 天前）｜固定每週${dayNames[state.auditDay]}提醒，距離下次盤點約 ${remain} 天。`;
       }
 
-      const totalStockValue = ings.reduce((acc, i) => acc + getUnitPrice(i) * (Number(i.stock) || 0), 0);
-      $('kpiTotalItems').textContent = ings.length;
-      $('kpiLowItems').textContent = lowItems.length;
+      const pausedCount = ings.filter(isIngredientPaused).length;
+      const okCount = Math.max(0, ings.length - lowItems.length - pausedCount);
+      $('kpiLowItems').textContent = lowItems.length > 0 ? `${lowItems.length} 項需補貨` : '全部充足';
       $('kpiLowCard').className = 'kpi-tile p-4 ' + (lowItems.length > 0 ? 'kpi-error' : 'kpi-success');
       $('kpiLowItems').className = 'text-2xl font-bold mt-1 tabular-nums ' + (lowItems.length > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]');
-      $('kpiStockValue').textContent = fmtMoney1(Math.round(totalStockValue));
+      const bdParts = [`充足 ${okCount}`, `需補貨 ${lowItems.length}`];
+      if (pausedCount > 0) bdParts.push(`暫時不需要 ${pausedCount}`);
+      if ($('kpiStockBreakdown')) $('kpiStockBreakdown').textContent = bdParts.join(' · ');
       $('kpiLastAudit').textContent = state.lastAuditDate || '尚未盤點';
+      if ($('kpiNextAuditHint')) {
+        $('kpiNextAuditHint').textContent = state.lastAuditDate
+          ? `${daysSince === 0 ? '今日已盤點' : `${daysSince} 天前盤點`} · 每週${dayNames[state.auditDay]}提醒`
+          : `尚未盤點 · 每週${dayNames[state.auditDay]}提醒`;
+      }
 
       if (lowItems.length > 0) {
         $('lowStockBox').classList.remove('hidden');
@@ -4483,8 +4485,8 @@
 
       const tbody = $('ingredientsTbody');
       tbody.innerHTML = filtered.length === 0
-        ? `<tr><td colspan="8" class="py-8 text-center text-[var(--muted-foreground)]">找不到符合條件的原物料</td></tr>`
-        : filtered.map(i => {
+        ? `<tr><td colspan="9" class="py-8 text-center text-[var(--muted-foreground)]">找不到符合條件的原物料</td></tr>`
+        : filtered.map((i, idx) => {
             const uPrice = getUnitPrice(i);
             const isPaused = isIngredientPaused(i);
             const isOut = !isPaused && Number(i.stock) <= 0;
@@ -4498,6 +4500,7 @@
                   : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--success)]">充足</span>`;
             return `
               <tr class="hover:bg-[var(--background)]/60 transition">
+                <td class="py-3 pl-2 pr-2 text-right tabular-nums text-[var(--muted-foreground)] font-mono">${idx + 1}</td>
                 <td class="py-3 px-4">
                   <div class="font-semibold">${escapeHtml(i.name)}</div>
                   <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(i.category || '其他')}${i.supplier ? '・' + escapeHtml(i.supplier) : ''}</div>
