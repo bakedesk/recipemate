@@ -6,6 +6,7 @@
   <title>烘焙工作室管理系統｜庫存・食譜・多規格售價・Unox小四・雲端同步</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="./supabase_config.js"></script>
   <style>
     :root {
@@ -564,6 +565,9 @@
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnAddIngredient" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
                 ＋ 新增原物料
+              </button>
+              <button id="btnImportSheet" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                📊 匯入 Google Sheet / Excel
               </button>
               <button id="btnStartAudit" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer">
                 開始本週盤點
@@ -1428,12 +1432,13 @@
             <input id="ingName" type="text" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold" />
           </div>
           <div>
-            <label class="block text-[var(--muted-foreground)] mb-1">分類</label>
-            <select id="ingCategory" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]">
-              <option value="粉類">粉類</option><option value="油脂">油脂</option><option value="糖類">糖類</option>
-              <option value="乳製品">乳製品</option><option value="蛋類">蛋類</option><option value="堅果／風味">堅果／風味</option>
-              <option value="包材">包材</option><option value="其他">其他</option>
-            </select>
+            <label class="block text-[var(--muted-foreground)] mb-1">分類（可自訂）</label>
+            <input id="ingCategory" type="text" list="ingCategorySuggestions" placeholder="例：茶粉、風味粉、乳製品" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]" />
+            <datalist id="ingCategorySuggestions">
+              <option value="粉類"></option><option value="油脂"></option><option value="糖類"></option>
+              <option value="乳製品"></option><option value="蛋類"></option><option value="堅果／風味"></option>
+              <option value="茶粉"></option><option value="風味粉"></option><option value="包材"></option><option value="其他"></option>
+            </datalist>
           </div>
           <div>
             <label class="block text-[var(--muted-foreground)] mb-1">自訂單位 *</label>
@@ -1479,6 +1484,12 @@
           <div>
             <label class="block text-[var(--muted-foreground)] mb-1">供應商／備註</label>
             <input id="ingSupplier" type="text" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+          <div class="sm:col-span-3 pt-0.5">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              <input id="ingStockPaused" type="checkbox" class="accent-[var(--primary)]" />
+              <span>標記為「暫時不需要」（顯示灰色狀態，不列入缺貨／補貨紅字警示）</span>
+            </label>
           </div>
         </div>
 
@@ -1529,6 +1540,140 @@
       <div class="modal-footer">
         <button data-close="modalAudit" class="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
         <button id="btnFinishAudit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">完成盤點並更新庫存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Google Sheet / Excel Ingredients Modal -->
+  <div id="modalImportSheet" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="modal-card max-w-4xl w-full animate-in">
+      <div class="studio-card-header shrink-0">
+        <div>
+          <h3 class="text-base font-bold">📊 匯入 Google Sheet / Excel 原物料</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">自動辨識「食材・類型・價格・重量(g)・單價・庫存狀態（含充足／暫時不需要）」，匯入後自動同步至雲端</p>
+        </div>
+        <button data-close="modalImportSheet" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm px-2 py-1 cursor-pointer">✕</button>
+      </div>
+      <div class="modal-body p-5 space-y-4 text-xs">
+        <!-- Source Mode Switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5">
+            <button type="button" data-import-tab="paste" class="import-mode-tab px-3 py-1.5 rounded-md font-semibold transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+              📋 複製貼上（最快）
+            </button>
+            <button type="button" data-import-tab="file" class="import-mode-tab px-3 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              📁 上傳 .xlsx / .csv
+            </button>
+            <button type="button" data-import-tab="url" class="import-mode-tab px-3 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              🔗 Google Sheet 連結
+            </button>
+          </div>
+          <button id="btnDownloadSheetTemplate" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+            ⬇ 下載標準範本 (.csv)
+          </button>
+        </div>
+
+        <!-- Mode 1: Paste from Google Sheets / Excel -->
+        <div id="importPanePaste" class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="importPasteArea" class="text-[var(--muted-foreground)]">
+              在 Google Sheets（例如「材料成本」分頁）直接 <strong class="text-[var(--foreground)]">框選表格或按 Cmd/Ctrl + A 全選 → 複製 → 貼到下方</strong>：
+            </label>
+            <button id="btnClearImportPaste" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer shrink-0">清空</button>
+          </div>
+          <textarea id="importPasteArea" rows="5" placeholder="直接貼上 Google Sheet / Excel 表格內容…&#10;食材	類型	價格	重量(g)	單價(元/g)	庫存狀態&#10;金萱茶粉	茶粉	NT$800	200	NT$4.00	充足&#10;五十鈴抹茶	茶粉	NT$600	100	NT$6.00	暫時不需要" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono leading-relaxed"></textarea>
+        </div>
+
+        <!-- Mode 2: Upload .xlsx / .xls / .csv -->
+        <div id="importPaneFile" class="hidden space-y-2.5">
+          <div class="p-4 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="font-semibold text-[var(--foreground)]">選擇 Google Sheets 下載的 Excel（.xlsx）或 CSV 檔案</div>
+              <div class="text-[var(--muted-foreground)]">在 Google Sheets 點「檔案 → 下載 → Microsoft Excel (.xlsx) 或 逗號分隔值 (.csv)」，支援自動偵測「材料成本」工作表</div>
+            </div>
+            <label class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition cursor-pointer shrink-0 text-center">
+              選擇檔案
+              <input id="inputImportSheetFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
+            </label>
+          </div>
+          <div id="importSheetSelectWrap" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <span class="font-medium text-[var(--muted-foreground)]">選擇工作表（分頁）：</span>
+            <select id="importSheetSelect" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold"></select>
+            <span id="importFileNameTag" class="text-[var(--muted-foreground)] ml-auto"></span>
+          </div>
+        </div>
+
+        <!-- Mode 3: Public Google Sheet URL -->
+        <div id="importPaneUrl" class="hidden space-y-2">
+          <label for="importSheetUrlInput" class="block text-[var(--muted-foreground)]">
+            貼上 Google Sheets 網址（需先在試算表右上角「共用」開啟 <strong class="text-[var(--foreground)]">知道連結的任何人 → 檢視者</strong>；若想維持私人不公開，請改用「複製貼上」或「上傳 .xlsx」）：
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="importSheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+            <button id="btnFetchGoogleSheet" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition cursor-pointer shrink-0">
+              讀取試算表
+            </button>
+          </div>
+        </div>
+
+        <!-- Error / Status Notice -->
+        <div id="importStatusNotice" class="hidden p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--secondary)] font-medium leading-relaxed"></div>
+
+        <!-- Detected Column Mapping & Merge Options -->
+        <div id="importConfigSection" class="hidden space-y-3 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-[var(--foreground)]">欄位對應（系統已自動辨識，可微調）</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[var(--muted-foreground)]">重複品項處理：</span>
+              <select id="importMergeMode" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium">
+                <option value="update">同名更新價格、重量與庫存（保留既有營養標示）</option>
+                <option value="skip">同名略過不覆蓋（只新增不存在的原物料）</option>
+                <option value="replace">清空目前全部原物料後匯入（取代示範資料）</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            <div><label class="block text-[var(--muted-foreground)] mb-1">原物料名稱 *</label><select id="mapColName" class="import-col-map w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]"></select></div>
+            <div><label class="block text-[var(--muted-foreground)] mb-1">分類／類型</label><select id="mapColCategory" class="import-col-map w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]"></select></div>
+            <div><label class="block text-[var(--muted-foreground)] mb-1">進貨總價</label><select id="mapColPrice" class="import-col-map w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]"></select></div>
+            <div><label class="block text-[var(--muted-foreground)] mb-1">重量／規格</label><select id="mapColQty" class="import-col-map w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]"></select></div>
+            <div><label class="block text-[var(--muted-foreground)] mb-1">單位成本</label><select id="mapColUnitPrice" class="import-col-map w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]"></select></div>
+            <div><label class="block text-[var(--muted-foreground)] mb-1">庫存／狀態</label><select id="mapColStock" class="import-col-map w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]"></select></div>
+            <div><label class="block text-[var(--muted-foreground)] mb-1">單位（選填）</label><select id="mapColUnit" class="import-col-map w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]"></select></div>
+          </div>
+
+          <!-- Summary Pills -->
+          <div id="importSummaryBar" class="flex flex-wrap items-center gap-2"></div>
+
+          <!-- Preview Table -->
+          <div class="rounded-lg border border-[var(--card-border)] overflow-hidden">
+            <div class="overflow-x-auto max-h-64 overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-[var(--sidebar)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="py-2 px-2.5 font-medium">動作</th>
+                    <th class="py-2 px-2.5 font-medium">原物料名稱</th>
+                    <th class="py-2 px-2.5 font-medium">類型</th>
+                    <th class="py-2 px-2.5 font-medium text-right">進貨價／規格</th>
+                    <th class="py-2 px-2.5 font-medium text-right">單位成本</th>
+                    <th class="py-2 px-2.5 font-medium">庫存／狀態</th>
+                  </tr>
+                </thead>
+                <tbody id="importPreviewTbody" class="divide-y divide-[var(--card-border)]"></tbody>
+              </table>
+            </div>
+            <div id="importPreviewFooter" class="hidden px-3 py-1.5 bg-[var(--sidebar)] border-t border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer justify-between">
+        <span id="importFooterHint" class="text-xs text-[var(--muted-foreground)]">尚未載入表格資料</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button data-close="modalImportSheet" class="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
+          <button id="btnConfirmImportSheet" type="button" disabled class="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+            確認匯入並同步雲端
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2579,8 +2724,14 @@
     }
 
     function isMissingWorkspaceTableError(err) {
-      const msg = String(err?.message || err?.code || '').toLowerCase();
-      return msg.includes('studio_workspaces') || msg.includes('42p01') || msg.includes('pgrst205') || msg.includes('does not exist');
+      const code = String(err?.code || '').toLowerCase();
+      const msg = String(err?.message || '').toLowerCase();
+      if (code === '42501' || msg.includes('permission denied') || msg.includes('row-level security')) {
+        return false;
+      }
+      return code === '42p01' || code === 'pgrst205'
+        || msg.includes('does not exist')
+        || msg.includes('could not find the table');
     }
 
     function scheduleCloudPush() {
@@ -2804,6 +2955,29 @@
     const findProd = (id) => state.products.find(p => p.id === id);
     const uid = (p) => p + '_' + Math.random().toString(36).slice(2, 9);
     const NUT_KEYS = ['calories', 'protein', 'fat', 'satFat', 'transFat', 'carbs', 'sugar', 'sodium'];
+    const DEFAULT_ING_CATEGORIES = ['粉類', '油脂', '糖類', '乳製品', '蛋類', '堅果／風味', '茶粉', '風味粉', '包材', '其他'];
+    const isIngredientPaused = (i) => Boolean(i && i.stockStatus === 'paused');
+    const isIngredientLow = (i) => Boolean(i) && !isIngredientPaused(i) && Number(i.stock) <= Number(i.alertThreshold);
+
+    function syncIngredientCategoryOptions() {
+      const seen = new Set(DEFAULT_ING_CATEGORIES);
+      (state.ingredients || []).forEach(i => {
+        const c = (i.category || '').trim();
+        if (c) seen.add(c);
+      });
+      const cats = Array.from(seen);
+      const filterEl = $('filterCategory');
+      if (filterEl) {
+        const prev = filterEl.value || 'all';
+        filterEl.innerHTML = '<option value="all">全部分類</option>'
+          + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        filterEl.value = (prev === 'all' || seen.has(prev)) ? prev : 'all';
+      }
+      const listEl = $('ingCategorySuggestions');
+      if (listEl) {
+        listEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+      }
+    }
 
     // ==================== FINAL VERSION ENGINE ====================
     function isElementCurrentFinal(elem) {
@@ -3642,7 +3816,7 @@
     }
 
     function updateHeaderBadges() {
-      const lowCount = state.ingredients.filter(i => Number(i.stock) <= Number(i.alertThreshold)).length;
+      const lowCount = state.ingredients.filter(isIngredientLow).length;
       const bLow = $('badgeLowStock');
       if (bLow) {
         if (lowCount > 0) { bLow.textContent = lowCount; bLow.classList.remove('hidden'); }
@@ -4033,8 +4207,9 @@
     // ==================== RENDER TAB 1: INVENTORY ====================
     function renderInventory() {
       updateHeaderBadges();
+      syncIngredientCategoryOptions();
       const ings = state.ingredients;
-      const lowItems = ings.filter(i => Number(i.stock) <= Number(i.alertThreshold));
+      const lowItems = ings.filter(isIngredientLow);
 
       $('selectAuditDay').value = String(state.auditDay ?? 0);
       const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
@@ -4091,7 +4266,7 @@
       const lowOnly = $('filterLowOnly').checked;
       const filtered = ings.filter(i => {
         if (cat !== 'all' && i.category !== cat) return false;
-        if (lowOnly && Number(i.stock) > Number(i.alertThreshold)) return false;
+        if (lowOnly && !isIngredientLow(i)) return false;
         if (q && !(i.name.toLowerCase().includes(q) || i.unit.toLowerCase().includes(q) || (i.category || '').toLowerCase().includes(q))) return false;
         return true;
       });
@@ -4101,13 +4276,16 @@
         ? `<tr><td colspan="8" class="py-8 text-center text-[var(--muted-foreground)]">找不到符合條件的原物料</td></tr>`
         : filtered.map(i => {
             const uPrice = getUnitPrice(i);
-            const isOut = Number(i.stock) <= 0;
-            const isLow = Number(i.stock) <= Number(i.alertThreshold);
-            const statusBadge = isOut
-              ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--error)] text-white">已缺貨</span>`
-              : isLow
-                ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--warning)] text-black">需補貨</span>`
-                : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--success)]">充足</span>`;
+            const isPaused = isIngredientPaused(i);
+            const isOut = !isPaused && Number(i.stock) <= 0;
+            const isLow = isIngredientLow(i);
+            const statusBadge = isPaused
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--muted-foreground)]">暫時不需要</span>`
+              : isOut
+                ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--error)] text-white">已缺貨</span>`
+                : isLow
+                  ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--warning)] text-black">需補貨</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--success)]">充足</span>`;
             return `
               <tr class="hover:bg-[var(--background)]/60 transition">
                 <td class="py-3 px-4">
@@ -5044,6 +5222,7 @@
     function openIngredientModal(ingId = null, opts = {}) {
       const ing = ingId ? findIng(ingId) : null;
       pendingRecipeIngTarget = (!ing && opts && opts.recipeTarget) ? opts.recipeTarget : null;
+      syncIngredientCategoryOptions();
       resetNutrPhotoUI();
       $('modalIngTitle').textContent = ing
         ? '編輯原物料'
@@ -5061,6 +5240,7 @@
       $('ingStock').value = ing ? ing.stock : 0;
       $('ingAlertThreshold').value = ing ? ing.alertThreshold : 200;
       $('ingSupplier').value = ing ? (ing.supplier || '') : '';
+      if ($('ingStockPaused')) $('ingStockPaused').checked = isIngredientPaused(ing);
       const n = (ing && ing.nut) ? ing.nut : {};
       $('nutCalories').value = n.calories ?? 0; $('nutProtein').value = n.protein ?? 0;
       $('nutFat').value = n.fat ?? 0; $('nutSatFat').value = n.satFat ?? 0;
@@ -5079,7 +5259,7 @@
     }
 
     function togglePackagingNutritionUI() {
-      const isPack = $('ingIsPackaging').checked || $('ingCategory').value === '包材';
+      const isPack = $('ingIsPackaging').checked || $('ingCategory').value.trim() === '包材';
       $('ingNutritionSection').classList.toggle('opacity-40', isPack);
       if (isPack) $('ingGramsPerUnit').value = 0;
     }
@@ -5223,6 +5403,745 @@
       $('pasteElemName').value = ''; $('pasteElemText').value = '';
       renderRecipesWorkspace();
       showToast(`已匯入 ${parsedLines.length} 項原物料` + (created > 0 ? `（自動建立 ${created} 項新原料）` : ''));
+    }
+
+    // ==================== GOOGLE SHEET / EXCEL INGREDIENT IMPORT ENGINE ====================
+    let importSheetState = {
+      mode: 'paste',
+      workbook: null,
+      rawMatrix: [],
+      hasHeader: true,
+      headerRowIdx: 0,
+      headers: [],
+      dataRows: [],
+      mapping: { name: -1, category: -1, price: -1, qty: -1, unitPrice: -1, stock: -1, unit: -1 },
+      previewItems: [],
+      skippedEmptyCount: 0
+    };
+
+    function setImportStatusNotice(msg, kind = 'info') {
+      const el = $('importStatusNotice');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      const tone = kind === 'error'
+        ? 'text-[var(--error)] border-[var(--error)]/40'
+        : kind === 'success'
+          ? 'text-[var(--success)] border-[var(--success)]/40'
+          : 'text-[var(--foreground)] border-[var(--card-border)]';
+      el.className = 'p-2.5 rounded-lg border bg-[var(--secondary)] font-medium leading-relaxed ' + tone;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function parseDelimitedText(rawText) {
+      if (!rawText || typeof rawText !== 'string') return [];
+      const text = rawText.replace(/^\uFEFF/, '');
+      if (!text.trim()) return [];
+
+      // Detect delimiter from first non-empty line (Tab wins for Google Sheets / Excel clipboard paste)
+      const firstLines = text.split(/\r?\n/).filter(l => l.trim().length > 0).slice(0, 3).join('\n');
+      const tabCount = (firstLines.match(/\t/g) || []).length;
+      const commaCount = (firstLines.match(/,/g) || []).length;
+      const delim = tabCount > 0 ? '\t' : (commaCount > 0 ? ',' : '\t');
+
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (next === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"' && field.length === 0) {
+            inQuotes = true;
+          } else if (ch === delim) {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function normalizeHeaderText(h) {
+      return String(h || '')
+        .replace(/[\r\n\s]+/g, '')
+        .replace(/[（）()\[\]【】：:]/g, (m) => (m === '（' ? '(' : m === '）' ? ')' : m))
+        .toLowerCase();
+    }
+
+    function inferUnitFromHeader(headerText) {
+      const raw = String(headerText || '').trim();
+      const m = raw.match(/[（(]\s*([^）)\/\s]+)\s*[）)]/);
+      if (m) {
+        const u = m[1].toLowerCase();
+        if (u === 'g' || u === '公克' || u === '克') return 'g';
+        if (u === 'kg' || u === '公斤') return 'kg';
+        if (u === 'ml' || u === 'cc' || u === '毫升') return 'ml';
+        if (u === 'l' || u === '公升') return 'l';
+        if (/^(個|顆|張|包|罐|支|盒|袋|入|組|片|瓶)$/.test(m[1])) return m[1];
+      }
+      return '';
+    }
+
+    function parseNumericWithUnit(raw) {
+      if (typeof raw === 'number' && Number.isFinite(raw)) {
+        return { value: raw, unit: '', isNumeric: true };
+      }
+      let s = String(raw ?? '').trim();
+      if (!s) return { value: NaN, unit: '', isNumeric: false };
+      // Normalize fullwidth digits & decimal/comma
+      s = s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+           .replace(/，/g, ',')
+           .replace(/．/g, '.');
+      // Strip currency prefixes & commas
+      const cleaned = s
+        .replace(/^(nt\$?|ntd|twd|us\$?|\$|＄|台幣|新台幣)\s*/i, '')
+        .replace(/,/g, '')
+        .replace(/\s+/g, '');
+
+      const m = cleaned.match(/^(-?\d+(?:\.\d+)?)(kg|公斤|g|公克|克|ml|cc|毫升|l|公升|元\/g|元\/克|元|塊|個|顆|張|包|罐|支|盒|袋|入|組|片|條|瓶|桶)?$/i);
+      if (!m) return { value: NaN, unit: '', isNumeric: false };
+      let value = parseFloat(m[1]);
+      if (!Number.isFinite(value)) return { value: NaN, unit: '', isNumeric: false };
+      const suf = (m[2] || '').toLowerCase();
+      let unit = '';
+      if (suf === 'kg' || suf === '公斤') { value = value * 1000; unit = 'g'; }
+      else if (suf === 'l' || suf === '公升') { value = value * 1000; unit = 'ml'; }
+      else if (suf === 'g' || suf === '公克' || suf === '克') { unit = 'g'; }
+      else if (suf === 'ml' || suf === 'cc' || suf === '毫升') { unit = 'ml'; }
+      else if (suf && !suf.startsWith('元') && suf !== '塊') { unit = m[2]; }
+      return { value, unit, isNumeric: true };
+    }
+
+    function classifyHeaderField(rawHeader) {
+      const h = normalizeHeaderText(rawHeader);
+      if (!h) return null;
+      if (/單價|單位成本|每克成本|每克單價|元\/g|元\/克|unitprice|unitcost/.test(h)) return 'unitPrice';
+      if (/原物料名稱|原物料|食材|品名|原料名|原料|材料|項目|名稱|ingredient|itemname|^name$/.test(h)) return 'name';
+      if (/類型|分類|類別|品類|群組|category|^type$/.test(h)) return 'category';
+      if (/進貨總價|進貨價|價格|購入價|總價|金額|成本價|price/.test(h)) return 'price';
+      if (/進貨規格|進貨數量|重量|規格數量|規格|淨重|容量|克重|數量|weight|qty|quantity/.test(h)) return 'qty';
+      if (/庫存狀態|目前庫存|現有庫存|庫存數量|庫存|存貨|狀態|stock|status/.test(h)) return 'stock';
+      if (/自訂單位|計量單位|單位|unit/.test(h)) return 'unit';
+      return null;
+    }
+
+    function detectHeaderAndColumns(matrix) {
+      const nonEmptyIndices = [];
+      for (let r = 0; r < matrix.length; r++) {
+        if ((matrix[r] || []).some(c => String(c ?? '').trim() !== '')) {
+          nonEmptyIndices.push(r);
+          if (nonEmptyIndices.length >= 10) break;
+        }
+      }
+
+      let bestRowIdx = -1;
+      let bestScore = 0;
+      let bestMapping = null;
+
+      for (const r of nonEmptyIndices) {
+        const cells = matrix[r] || [];
+        const mapping = { name: -1, category: -1, price: -1, qty: -1, unitPrice: -1, stock: -1, unit: -1 };
+        let score = 0;
+        cells.forEach((cell, idx) => {
+          const field = classifyHeaderField(cell);
+          if (field && mapping[field] === -1) {
+            mapping[field] = idx;
+            score += (field === 'name' || field === 'price' || field === 'qty') ? 2 : 1;
+          }
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestRowIdx = r;
+          bestMapping = mapping;
+        }
+      }
+
+      const maxCols = matrix.reduce((m, r) => Math.max(m, (r || []).length), 0);
+
+      if (bestScore >= 3 && bestRowIdx >= 0) {
+        const headers = Array.from({ length: maxCols }, (_, idx) => {
+          const raw = String((matrix[bestRowIdx] || [])[idx] ?? '').replace(/[\r\n]+/g, ' ').trim();
+          return raw || `第 ${idx + 1} 欄`;
+        });
+        return {
+          hasHeader: true,
+          headerRowIdx: bestRowIdx,
+          headers,
+          dataRows: matrix.slice(bestRowIdx + 1),
+          mapping: bestMapping
+        };
+      }
+
+      // No header row detected: assume Google Sheet default order [食材, 類型, 價格, 重量(g), 單價, 庫存狀態]
+      const headers = Array.from({ length: maxCols }, (_, idx) => `第 ${idx + 1} 欄 (${String.fromCharCode(65 + (idx % 26))})`);
+      const fallback = {
+        name: maxCols > 0 ? 0 : -1,
+        category: maxCols > 1 ? 1 : -1,
+        price: maxCols > 2 ? 2 : -1,
+        qty: maxCols > 3 ? 3 : -1,
+        unitPrice: maxCols > 4 ? 4 : -1,
+        stock: maxCols > 5 ? 5 : -1,
+        unit: -1
+      };
+      return {
+        hasHeader: false,
+        headerRowIdx: -1,
+        headers,
+        dataRows: matrix,
+        mapping: fallback
+      };
+    }
+
+    function parseStockStatusCell(rawVal, purchaseQty, unit) {
+      const defaultFull = purchaseQty > 0 ? purchaseQty : ((unit === 'g' || unit === 'ml') ? 1000 : 10);
+      const defaultThresh = Math.max(1, Math.round(defaultFull * 0.2));
+      const str = String(rawVal ?? '').trim();
+
+      if (!str) {
+        return {
+          hasValue: false,
+          stock: defaultFull,
+          alertThreshold: defaultThresh,
+          stockStatus: '',
+          badgeKind: 'ok',
+          displayText: `預設充足 (${fmtNum(defaultFull)} ${unit})`
+        };
+      }
+
+      // 1. Numeric stock quantity
+      const parsedNum = parseNumericWithUnit(str);
+      if (parsedNum.isNumeric && parsedNum.value >= 0) {
+        const val = parsedNum.value;
+        const badgeKind = val <= 0 ? 'out' : (val <= defaultThresh ? 'low' : 'ok');
+        return {
+          hasValue: true,
+          stock: val,
+          alertThreshold: defaultThresh,
+          stockStatus: '',
+          badgeKind,
+          displayText: `${fmtNum(val)} ${unit}`
+        };
+      }
+
+      // 2. Text status (e.g. Google Sheets dropdowns: 充足 / 暫時不需要 / 不足 / 缺貨)
+      const lower = str.toLowerCase();
+      if (/暫時不需要|不需要|暫停|停用|不常備|備用|停售|paused|inactive/.test(lower)) {
+        return {
+          hasValue: true,
+          stock: 0,
+          alertThreshold: 0,
+          stockStatus: 'paused',
+          badgeKind: 'paused',
+          displayText: '暫時不需要'
+        };
+      }
+      if (/缺貨|無庫存|用完|歸零|沒有|^無$|out|empty/.test(lower)) {
+        return {
+          hasValue: true,
+          stock: 0,
+          alertThreshold: defaultThresh,
+          stockStatus: '',
+          badgeKind: 'out',
+          displayText: '已缺貨 (0)'
+        };
+      }
+      if (/不足|低庫存|需補貨|待補貨|補貨|偏低|快沒|快用完|少|low/.test(lower)) {
+        const lowStock = Math.max(1, Math.round(defaultThresh * 0.5));
+        return {
+          hasValue: true,
+          stock: lowStock,
+          alertThreshold: defaultThresh,
+          stockStatus: '',
+          badgeKind: 'low',
+          displayText: `需補貨 (${fmtNum(lowStock)} ${unit})`
+        };
+      }
+      if (/充足|有貨|正常|夠用|足夠|^有$|ok|good|in\s*stock/.test(lower)) {
+        return {
+          hasValue: true,
+          stock: defaultFull,
+          alertThreshold: defaultThresh,
+          stockStatus: '',
+          badgeKind: 'ok',
+          displayText: `充足 (${fmtNum(defaultFull)} ${unit})`
+        };
+      }
+
+      // Unrecognized non-empty text: keep as充足 default
+      return {
+        hasValue: true,
+        stock: defaultFull,
+        alertThreshold: defaultThresh,
+        stockStatus: '',
+        badgeKind: 'ok',
+        displayText: `${str} (${fmtNum(defaultFull)} ${unit})`
+      };
+    }
+
+    function populateImportColumnSelects() {
+      const headers = importSheetState.headers;
+      const fields = [
+        ['mapColName', 'name'],
+        ['mapColCategory', 'category'],
+        ['mapColPrice', 'price'],
+        ['mapColQty', 'qty'],
+        ['mapColUnitPrice', 'unitPrice'],
+        ['mapColStock', 'stock'],
+        ['mapColUnit', 'unit']
+      ];
+      const optionsHtml = '<option value="-1">（不對應）</option>' + headers.map((h, i) => {
+        const shortH = h.length > 18 ? h.slice(0, 18) + '…' : h;
+        return `<option value="${i}">${escapeHtml(shortH)}</option>`;
+      }).join('');
+      fields.forEach(([elId, key]) => {
+        const sel = $(elId);
+        if (!sel) return;
+        sel.innerHTML = optionsHtml;
+        const idx = importSheetState.mapping[key];
+        sel.value = (idx >= 0 && idx < headers.length) ? String(idx) : '-1';
+      });
+    }
+
+    function buildImportPreviewFromMapping() {
+      const m = importSheetState.mapping;
+      const mergeMode = $('importMergeMode') ? $('importMergeMode').value : 'update';
+      const qtyHeader = m.qty >= 0 ? (importSheetState.headers[m.qty] || '') : '';
+      const qtyHeaderUnit = inferUnitFromHeader(qtyHeader);
+
+      const existingByName = new Map();
+      (state.ingredients || []).forEach(ing => {
+        const key = (ing.name || '').trim().toLowerCase();
+        if (key && !existingByName.has(key)) existingByName.set(key, ing);
+      });
+
+      const deduped = new Map();
+      let skippedEmpty = 0;
+
+      importSheetState.dataRows.forEach((row) => {
+        const cells = Array.isArray(row) ? row : [];
+        const rawName = m.name >= 0 ? String(cells[m.name] ?? '').replace(/[\r\n]+/g, ' ').trim() : '';
+        if (!rawName || rawName === '食材' || rawName === '原物料名稱' || rawName === '品名') {
+          skippedEmpty++;
+          return;
+        }
+        const rawCat = m.category >= 0 ? String(cells[m.category] ?? '').replace(/[\r\n]+/g, ' ').trim() : '';
+        const rawPrice = m.price >= 0 ? cells[m.price] : '';
+        const rawQty = m.qty >= 0 ? cells[m.qty] : '';
+        const rawUnitPrice = m.unitPrice >= 0 ? cells[m.unitPrice] : '';
+        const rawStock = m.stock >= 0 ? cells[m.stock] : '';
+        const rawUnit = m.unit >= 0 ? String(cells[m.unit] ?? '').trim() : '';
+
+        const parsedPrice = parseNumericWithUnit(rawPrice);
+        const parsedQty = parseNumericWithUnit(rawQty);
+        const parsedUnitPrice = parseNumericWithUnit(rawUnitPrice);
+
+        const category = rawCat || '其他';
+        const isPackaging = /包材/.test(category);
+
+        let unit = rawUnit || parsedQty.unit || (qtyHeaderUnit === 'kg' ? 'g' : qtyHeaderUnit) || (isPackaging ? '個' : 'g');
+        if (unit === '公克' || unit === '克') unit = 'g';
+        if (unit === '毫升' || unit === 'cc') unit = 'ml';
+
+        let purchasePrice = parsedPrice.isNumeric && parsedPrice.value >= 0 ? parsedPrice.value : NaN;
+        let purchaseQty = parsedQty.isNumeric && parsedQty.value > 0 ? parsedQty.value : NaN;
+        if (qtyHeaderUnit === 'kg' && !parsedQty.unit && Number.isFinite(purchaseQty)) {
+          purchaseQty = purchaseQty * 1000;
+          unit = 'g';
+        }
+        const unitPriceVal = parsedUnitPrice.isNumeric && parsedUnitPrice.value >= 0 ? parsedUnitPrice.value : NaN;
+
+        if (!Number.isFinite(purchasePrice) && Number.isFinite(unitPriceVal)) {
+          if (Number.isFinite(purchaseQty) && purchaseQty > 0) {
+            purchasePrice = Math.round(unitPriceVal * purchaseQty * 100) / 100;
+          } else {
+            purchasePrice = unitPriceVal;
+            purchaseQty = 1;
+          }
+        }
+        if (Number.isFinite(purchasePrice) && !Number.isFinite(purchaseQty)) {
+          if (Number.isFinite(unitPriceVal) && unitPriceVal > 0) {
+            purchaseQty = Math.round((purchasePrice / unitPriceVal) * 100) / 100;
+          } else {
+            purchaseQty = (unit === 'g' || unit === 'ml') ? 1000 : 1;
+          }
+        }
+        if (!Number.isFinite(purchasePrice)) purchasePrice = 0;
+        if (!Number.isFinite(purchaseQty) || purchaseQty <= 0) purchaseQty = (unit === 'g' || unit === 'ml') ? 1000 : 1;
+
+        const stockInfo = parseStockStatusCell(rawStock, purchaseQty, unit);
+        const normKey = rawName.toLowerCase();
+        const existing = existingByName.get(normKey) || null;
+        let action = 'new';
+        if (mergeMode === 'replace') {
+          action = 'new';
+        } else if (existing) {
+          action = mergeMode === 'skip' ? 'skip' : 'update';
+        }
+
+        deduped.set(normKey, {
+          name: rawName,
+          category,
+          unit,
+          isPackaging,
+          gramsPerUnit: isPackaging ? 0 : (unit === 'g' || unit === 'ml' ? 1 : 1),
+          purchasePrice,
+          purchaseQty,
+          unitPrice: purchaseQty > 0 ? purchasePrice / purchaseQty : 0,
+          stockInfo,
+          existingId: existing ? existing.id : null,
+          action
+        });
+      });
+
+      importSheetState.previewItems = Array.from(deduped.values());
+      importSheetState.skippedEmptyCount = skippedEmpty;
+      renderImportPreviewUI();
+    }
+
+    function renderImportPreviewUI() {
+      const items = importSheetState.previewItems;
+      const cfgSec = $('importConfigSection');
+      const confirmBtn = $('btnConfirmImportSheet');
+      const hint = $('importFooterHint');
+
+      if (importSheetState.headers.length === 0) {
+        cfgSec.classList.add('hidden');
+        confirmBtn.disabled = true;
+        hint.textContent = '尚未載入表格資料';
+        return;
+      }
+      cfgSec.classList.remove('hidden');
+
+      const newCount = items.filter(i => i.action === 'new').length;
+      const updateCount = items.filter(i => i.action === 'update').length;
+      const skipCount = items.filter(i => i.action === 'skip').length;
+      const pausedCount = items.filter(i => i.stockInfo.badgeKind === 'paused').length;
+      const actionable = newCount + updateCount;
+
+      const pills = [
+        `<span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] font-semibold">有效原物料 ${items.length} 筆</span>`,
+        `<span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--primary)] font-semibold">＋ 新增 ${newCount} 筆</span>`
+      ];
+      if (updateCount > 0) pills.push(`<span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--success)] font-semibold">↻ 更新 ${updateCount} 筆</span>`);
+      if (skipCount > 0) pills.push(`<span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">略過重複 ${skipCount} 筆</span>`);
+      if (pausedCount > 0) pills.push(`<span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">暫時不需要 ${pausedCount} 筆</span>`);
+      if (importSheetState.skippedEmptyCount > 0) pills.push(`<span class="text-[var(--muted-foreground)]">（已自動略過空白列 ${importSheetState.skippedEmptyCount} 列）</span>`);
+      $('importSummaryBar').innerHTML = pills.join('');
+
+      const tbody = $('importPreviewTbody');
+      const MAX_PREVIEW = 50;
+      if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-[var(--muted-foreground)]">未解析到有效原物料，請確認上方「原物料名稱」欄位是否對應正確。</td></tr>';
+        $('importPreviewFooter').classList.add('hidden');
+      } else {
+        tbody.innerHTML = items.slice(0, MAX_PREVIEW).map(item => {
+          const actBadge = item.action === 'new'
+            ? '<span class="px-1.5 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-semibold">新增</span>'
+            : item.action === 'update'
+              ? '<span class="px-1.5 py-0.5 rounded bg-[var(--success)]/15 text-[var(--success)] font-semibold">更新</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">略過</span>';
+          const sKind = item.stockInfo.badgeKind;
+          const stockBadge = sKind === 'paused'
+            ? `<span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">${escapeHtml(item.stockInfo.displayText)}</span>`
+            : sKind === 'out'
+              ? `<span class="px-2 py-0.5 rounded-full bg-[var(--error)] text-white font-semibold">${escapeHtml(item.stockInfo.displayText)}</span>`
+              : sKind === 'low'
+                ? `<span class="px-2 py-0.5 rounded-full bg-[var(--warning)] text-black font-semibold">${escapeHtml(item.stockInfo.displayText)}</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] font-medium">${escapeHtml(item.stockInfo.displayText)}</span>`;
+          return `
+            <tr class="${item.action === 'skip' ? 'opacity-50' : ''}">
+              <td class="py-1.5 px-2.5 whitespace-nowrap">${actBadge}</td>
+              <td class="py-1.5 px-2.5 font-semibold">${escapeHtml(item.name)}</td>
+              <td class="py-1.5 px-2.5 text-[var(--muted-foreground)]">${escapeHtml(item.category)}</td>
+              <td class="py-1.5 px-2.5 text-right tabular-nums">${fmtMoney1(item.purchasePrice)} / ${fmtNum(item.purchaseQty)} ${escapeHtml(item.unit)}</td>
+              <td class="py-1.5 px-2.5 text-right font-bold tabular-nums">NT$ ${item.unitPrice.toFixed(item.unitPrice < 1 ? 3 : 2)}/${escapeHtml(item.unit)}</td>
+              <td class="py-1.5 px-2.5 whitespace-nowrap">${stockBadge}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const foot = $('importPreviewFooter');
+        if (items.length > MAX_PREVIEW) {
+          foot.textContent = `目前預覽前 ${MAX_PREVIEW} 筆，按下「確認匯入」將一次匯入全部 ${actionable} 筆原物料。`;
+          foot.classList.remove('hidden');
+        } else {
+          foot.classList.add('hidden');
+        }
+      }
+
+      confirmBtn.disabled = actionable === 0;
+      const mergeMode = $('importMergeMode') ? $('importMergeMode').value : 'update';
+      hint.textContent = actionable > 0
+        ? (mergeMode === 'replace'
+          ? `⚠️ 將清空現有原物料並匯入 ${newCount} 筆新資料`
+          : `準備就緒：將新增 ${newCount} 筆、更新 ${updateCount} 筆並自動同步雲端`)
+        : '沒有可匯入的項目（請貼上資料或調整欄位對應）';
+    }
+
+    function loadImportMatrix(matrix, sourceLabel = '') {
+      setImportStatusNotice('');
+      if (!Array.isArray(matrix) || matrix.length === 0) {
+        importSheetState.rawMatrix = [];
+        importSheetState.headers = [];
+        importSheetState.dataRows = [];
+        importSheetState.previewItems = [];
+        renderImportPreviewUI();
+        return;
+      }
+      const detected = detectHeaderAndColumns(matrix);
+      importSheetState.rawMatrix = matrix;
+      importSheetState.hasHeader = detected.hasHeader;
+      importSheetState.headerRowIdx = detected.headerRowIdx;
+      importSheetState.headers = detected.headers;
+      importSheetState.dataRows = detected.dataRows;
+      importSheetState.mapping = detected.mapping;
+      populateImportColumnSelects();
+      buildImportPreviewFromMapping();
+      if (sourceLabel) {
+        setImportStatusNotice(`✅ 已讀取「${sourceLabel}」，共解析 ${importSheetState.previewItems.length} 筆原物料（請確認下方預覽後點右下角匯入）。`, 'success');
+      }
+    }
+
+    function loadWorkbookSheetByName(sheetName) {
+      const wb = importSheetState.workbook;
+      if (!wb || !wb.Sheets[sheetName]) return;
+      const ws = wb.Sheets[sheetName];
+      const matrix = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+      loadImportMatrix(matrix, `工作表：${sheetName}`);
+    }
+
+    async function handleImportSheetFile(file) {
+      if (!file) return;
+      setImportStatusNotice('🔄 正在解析檔案…');
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      try {
+        if (ext === 'csv' || ext === 'tsv' || ext === 'txt') {
+          const text = await file.text();
+          importSheetState.workbook = null;
+          $('importSheetSelectWrap').classList.add('hidden');
+          const matrix = parseDelimitedText(text);
+          loadImportMatrix(matrix, file.name);
+        } else if (ext === 'xlsx' || ext === 'xls') {
+          if (typeof window.XLSX === 'undefined') {
+            setImportStatusNotice('⚠️ Excel 解析元件載入失敗（請檢查網路連線），建議改在 Google Sheets 選擇「下載 → CSV」或直接「複製貼上」。', 'error');
+            return;
+          }
+          const buf = await file.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array' });
+          importSheetState.workbook = wb;
+          const names = wb.SheetNames || [];
+          if (names.length === 0) {
+            setImportStatusNotice('⚠️ 此 Excel 檔案內沒有任何工作表。', 'error');
+            return;
+          }
+          const preferred = names.find(n => /材料|原料|原物料|庫存|成本/i.test(n)) || names[0];
+          $('importSheetSelect').innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+          $('importSheetSelect').value = preferred;
+          $('importFileNameTag').textContent = file.name;
+          $('importSheetSelectWrap').classList.remove('hidden');
+          loadWorkbookSheetByName(preferred);
+        } else {
+          setImportStatusNotice('⚠️ 不支援的檔案格式，請選擇 .xlsx、.xls 或 .csv 檔案。', 'error');
+        }
+      } catch (err) {
+        setImportStatusNotice('⚠️ 檔案解析失敗：' + (err?.message || '請確認檔案未損毀'), 'error');
+      }
+    }
+
+    async function fetchGoogleSheetFromUrl() {
+      const url = ($('importSheetUrlInput').value || '').trim();
+      if (!url) {
+        setImportStatusNotice('請先貼上 Google Sheets 網址。', 'error');
+        return;
+      }
+      const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (!idMatch) {
+        setImportStatusNotice('⚠️ 網址格式不正確，請貼上完整的 Google Sheets 網址（含 /spreadsheets/d/...）。', 'error');
+        return;
+      }
+      const sheetId = idMatch[1];
+      const gidMatch = url.match(/[#&?]gid=(\d+)/);
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv` + (gidMatch ? `&gid=${gidMatch[1]}` : '');
+
+      const btn = $('btnFetchGoogleSheet');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '讀取中…';
+      setImportStatusNotice('🔄 正在從 Google Sheets 讀取資料…');
+
+      try {
+        const resp = await fetch(csvUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const text = await resp.text();
+        if (/<!doctype html|<html/i.test(text.slice(0, 300))) {
+          setImportStatusNotice('⚠️ 這份 Google 試算表目前為「私人權限」，無法透過網址直接讀取。最簡單的方法：不用公開試算表，直接在試算表按 Cmd/Ctrl + A 複製，切回上方「📋 複製貼上」貼上即可！', 'error');
+          return;
+        }
+        const matrix = parseDelimitedText(text);
+        loadImportMatrix(matrix, 'Google 試算表連結');
+      } catch (e) {
+        setImportStatusNotice('⚠️ 無法直接讀取此 Google 試算表（可能是私人權限或瀏覽器跨網域限制）。建議直接在試算表全選複製，切回「📋 複製貼上」或下載 .xlsx/.csv 上傳！', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    function downloadSheetImportTemplate() {
+      const rows = [
+        ['食材', '類型', '價格', '重量(g)', '單價(元/g)', '庫存狀態'],
+        ['金萱茶粉', '茶粉', 'NT$800', '200', 'NT$4.00', '充足'],
+        ['五十鈴抹茶', '茶粉', 'NT$600', '100', 'NT$6.00', '暫時不需要'],
+        ['法國無鹽發酵奶油', '油脂', 'NT$260', '500', 'NT$0.52', '不足'],
+        ['4吋蛋糕盒', '包材', 'NT$180', '20個', 'NT$9.00', '30']
+      ];
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '原物料匯入範本.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('已下載原物料匯入範本 (.csv)');
+    }
+
+    function switchImportSheetTab(mode) {
+      importSheetState.mode = mode;
+      document.querySelectorAll('.import-mode-tab').forEach(btn => {
+        const active = btn.dataset.importTab === mode;
+        btn.className = 'import-mode-tab px-3 py-1.5 rounded-md transition cursor-pointer '
+          + (active
+            ? 'font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+      });
+      $('importPanePaste').classList.toggle('hidden', mode !== 'paste');
+      $('importPaneFile').classList.toggle('hidden', mode !== 'file');
+      $('importPaneUrl').classList.toggle('hidden', mode !== 'url');
+    }
+
+    function openImportSheetModal() {
+      importSheetState.workbook = null;
+      importSheetState.rawMatrix = [];
+      importSheetState.headers = [];
+      importSheetState.dataRows = [];
+      importSheetState.previewItems = [];
+      importSheetState.skippedEmptyCount = 0;
+      $('importPasteArea').value = '';
+      $('inputImportSheetFile').value = '';
+      $('importSheetUrlInput').value = '';
+      $('importSheetSelectWrap').classList.add('hidden');
+      $('importMergeMode').value = 'update';
+      setImportStatusNotice('');
+      switchImportSheetTab('paste');
+      renderImportPreviewUI();
+      $('modalImportSheet').classList.remove('hidden');
+      setTimeout(() => $('importPasteArea')?.focus(), 50);
+    }
+
+    function executeImportSheetCommit() {
+      const items = importSheetState.previewItems;
+      const mergeMode = $('importMergeMode').value;
+      if (items.length === 0) return;
+
+      if (mergeMode === 'replace') {
+        state.ingredients = [];
+      }
+
+      let added = 0;
+      let updated = 0;
+      const existingByName = new Map();
+      state.ingredients.forEach((ing, idx) => {
+        const k = (ing.name || '').trim().toLowerCase();
+        if (k && !existingByName.has(k)) existingByName.set(k, idx);
+      });
+
+      items.forEach(item => {
+        const key = item.name.trim().toLowerCase();
+        const existingIdx = existingByName.has(key) ? existingByName.get(key) : -1;
+
+        if (existingIdx >= 0 && mergeMode === 'skip') return;
+
+        if (existingIdx >= 0 && mergeMode === 'update') {
+          const old = state.ingredients[existingIdx];
+          old.category = item.category || old.category || '其他';
+          old.unit = item.unit || old.unit || 'g';
+          old.purchasePrice = item.purchasePrice;
+          old.purchaseQty = item.purchaseQty;
+          if (item.stockInfo.hasValue) {
+            old.stock = item.stockInfo.stock;
+            old.alertThreshold = item.stockInfo.alertThreshold;
+            old.stockStatus = item.stockInfo.stockStatus;
+          }
+          if (item.isPackaging) {
+            old.isPackaging = true;
+            old.gramsPerUnit = 0;
+          }
+          updated++;
+        } else {
+          const newIng = {
+            id: uid('ing'),
+            name: item.name,
+            category: item.category || '其他',
+            unit: item.unit || 'g',
+            gramsPerUnit: item.isPackaging ? 0 : (item.gramsPerUnit ?? 1),
+            isPackaging: item.isPackaging,
+            purchasePrice: item.purchasePrice,
+            purchaseQty: item.purchaseQty,
+            stock: item.stockInfo.stock,
+            alertThreshold: item.stockInfo.alertThreshold,
+            stockStatus: item.stockInfo.stockStatus,
+            supplier: '',
+            nut: { calories: 0, protein: 0, fat: 0, satFat: 0, transFat: 0, carbs: 0, sugar: 0, sodium: 0 }
+          };
+          state.ingredients.push(newIng);
+          existingByName.set(key, state.ingredients.length - 1);
+          added++;
+        }
+      });
+
+      saveState();
+      $('modalImportSheet').classList.add('hidden');
+      renderInventory();
+      if (state.activeTopTab === 'recipes') renderRecipesWorkspace();
+      const parts = [];
+      if (added > 0) parts.push(`新增 ${added} 筆`);
+      if (updated > 0) parts.push(`更新 ${updated} 筆`);
+      showToast(`✅ 原物料匯入完成（${parts.join('、')}），已自動同步雲端！`);
     }
 
     function buildLabelText(prod) {
@@ -5468,7 +6387,7 @@
           if (ing) ing.stock = Math.max(0, Number(inp.value) || 0);
         });
         const todayStr = new Date().toISOString().slice(0, 10);
-        const lowCount = state.ingredients.filter(i => Number(i.stock) <= Number(i.alertThreshold)).length;
+        const lowCount = state.ingredients.filter(isIngredientLow).length;
         state.lastAuditDate = todayStr;
         state.auditLogs.unshift({ date: todayStr, lowCount, note: $('auditNote').value.trim() });
         saveState(); $('modalAudit').classList.add('hidden'); renderInventory();
@@ -5476,6 +6395,57 @@
       });
       ['searchIngredient', 'filterCategory', 'filterLowOnly'].forEach(id => $(id).addEventListener(id === 'searchIngredient' ? 'input' : 'change', renderInventory));
       $('btnAddIngredient').addEventListener('click', () => openIngredientModal(null));
+      $('btnImportSheet').addEventListener('click', openImportSheetModal);
+      document.querySelectorAll('.import-mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchImportSheetTab(btn.dataset.importTab));
+      });
+      $('btnDownloadSheetTemplate').addEventListener('click', downloadSheetImportTemplate);
+      $('btnClearImportPaste').addEventListener('click', () => {
+        $('importPasteArea').value = '';
+        loadImportMatrix([]);
+        $('importPasteArea').focus();
+      });
+      $('importPasteArea').addEventListener('input', () => {
+        const raw = $('importPasteArea').value || '';
+        if (!raw.trim()) { loadImportMatrix([]); return; }
+        loadImportMatrix(parseDelimitedText(raw));
+      });
+      $('inputImportSheetFile').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleImportSheetFile(f);
+        e.target.value = '';
+      });
+      $('importSheetSelect').addEventListener('change', (e) => {
+        loadWorkbookSheetByName(e.target.value);
+      });
+      $('btnFetchGoogleSheet').addEventListener('click', fetchGoogleSheetFromUrl);
+      $('importSheetUrlInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); fetchGoogleSheetFromUrl(); }
+      });
+      const colMapPairs = [
+        ['mapColName', 'name'], ['mapColCategory', 'category'], ['mapColPrice', 'price'],
+        ['mapColQty', 'qty'], ['mapColUnitPrice', 'unitPrice'], ['mapColStock', 'stock'], ['mapColUnit', 'unit']
+      ];
+      colMapPairs.forEach(([elId, key]) => {
+        $(elId).addEventListener('change', () => {
+          importSheetState.mapping[key] = Number($(elId).value);
+          buildImportPreviewFromMapping();
+        });
+      });
+      $('importMergeMode').addEventListener('change', buildImportPreviewFromMapping);
+      $('btnConfirmImportSheet').addEventListener('click', () => {
+        if (importSheetState.previewItems.length === 0) return;
+        const mergeMode = $('importMergeMode').value;
+        if (mergeMode === 'replace') {
+          askConfirm(
+            '清空並取代現有原物料',
+            `確定要清空目前的 ${state.ingredients.length} 項原物料，改為匯入這 ${importSheetState.previewItems.length} 項新原物料嗎？（建議先按左下角「匯出備份」保留一份）`,
+            executeImportSheetCommit
+          );
+        } else {
+          executeImportSheetCommit();
+        }
+      });
 
       const markStockRowDirty = (ingId, isDirty) => {
         const tbody = $('ingredientsTbody');
@@ -5545,7 +6515,7 @@
         const rs = e.target.closest('[data-restock]');
         if (rs) {
           const ing = findIng(rs.dataset.restock);
-          if (ing) { ing.stock = Number(ing.stock) + (Number(ing.purchaseQty) || 1); saveState(); renderInventory(); showToast(`已補貨「${ing.name}」`); }
+          if (ing) { ing.stock = Number(ing.stock) + (Number(ing.purchaseQty) || 1); ing.stockStatus = ''; saveState(); renderInventory(); showToast(`已補貨「${ing.name}」`); }
           return;
         }
         const ed = e.target.closest('[data-edit-ing]');
@@ -5642,6 +6612,7 @@
       ['ingPurchasePrice', 'ingPurchaseQty', 'ingUnit'].forEach(id => $(id).addEventListener('input', updateUnitPricePreview));
       $('ingIsPackaging').addEventListener('change', togglePackagingNutritionUI);
       $('ingCategory').addEventListener('change', togglePackagingNutritionUI);
+      $('ingCategory').addEventListener('input', togglePackagingNutritionUI);
       $('btnDeleteIngInModal').addEventListener('click', () => {
         const id = $('ingId').value;
         const ing = findIng(id);
@@ -5655,14 +6626,17 @@
       });
       $('btnSubmitIngredient').addEventListener('click', () => {
         const name = $('ingName').value.trim(); const unit = $('ingUnit').value.trim();
+        const category = $('ingCategory').value.trim() || '其他';
         const purchasePrice = Number($('ingPurchasePrice').value); const purchaseQty = Number($('ingPurchaseQty').value);
         if (!name || !unit || isNaN(purchasePrice) || purchaseQty <= 0) { showToast('請填寫名稱、單位、進貨價與數量'); return; }
-        const isPackaging = $('ingIsPackaging').checked || $('ingCategory').value === '包材';
+        const isPackaging = $('ingIsPackaging').checked || category === '包材';
         const data = {
-          id: $('ingId').value || uid('ing'), name, category: $('ingCategory').value, unit,
+          id: $('ingId').value || uid('ing'), name, category, unit,
           gramsPerUnit: isPackaging ? 0 : Math.max(0, Number($('ingGramsPerUnit').value) || 0),
           isPackaging, purchasePrice, purchaseQty, stock: Math.max(0, Number($('ingStock').value) || 0),
-          alertThreshold: Math.max(0, Number($('ingAlertThreshold').value) || 0), supplier: $('ingSupplier').value.trim(),
+          alertThreshold: Math.max(0, Number($('ingAlertThreshold').value) || 0),
+          stockStatus: $('ingStockPaused')?.checked ? 'paused' : '',
+          supplier: $('ingSupplier').value.trim(),
           nut: {
             calories: Number($('nutCalories').value) || 0, protein: Number($('nutProtein').value) || 0,
             fat: Number($('nutFat').value) || 0, satFat: Number($('nutSatFat').value) || 0,

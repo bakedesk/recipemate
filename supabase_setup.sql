@@ -31,6 +31,12 @@ create trigger trg_studio_workspaces_updated_at
 -- 3. 啟用 Row Level Security (RLS)：確保每間烘焙工作室「只能讀取與修改自己的資料」
 alter table public.studio_workspaces enable row level security;
 
+-- 開放已登入使用者（authenticated）存取資料表並封鎖未登入訪客（anon）；實際讀寫範圍仍受下方 RLS 嚴格隔離
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.studio_workspaces to authenticated;
+grant execute on function public.handle_studio_updated_at() to authenticated;
+revoke all on table public.studio_workspaces from anon;
+
 drop policy if exists "Users can view own studio workspace" on public.studio_workspaces;
 create policy "Users can view own studio workspace"
   on public.studio_workspaces
