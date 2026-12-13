@@ -534,8 +534,8 @@
           </div>
         </div>
         <div id="topFlavorActions" class="flex items-center gap-1.5 shrink-0">
-          <button id="btnDownloadProdDoc" type="button" class="px-2.5 py-1 text-xs font-medium rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="下載完整口味 Word 文件（含配方、Unox 烤溫、流程、最終版售價與營養標示）">
-            下載 .doc
+          <button id="btnDownloadProdDoc" type="button" class="px-2.5 py-1 text-xs font-medium rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="開啟排版好的完整食譜作業單，支援 Mac / Windows 一鍵列印或另存 PDF">
+            📄 列印 / PDF
           </button>
           <button id="btnDownloadProdMd" type="button" class="px-2.5 py-1 text-xs font-medium rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="匯出 Markdown 檔，可直接貼入 Notion">
             匯出 .md
@@ -738,8 +738,8 @@
                     <span id="elemFinalHint" class="text-xs text-[var(--muted-foreground)]"></span>
                   </div>
                   <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button id="btnDownloadElemDoc" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="下載半成品 Word 食譜文件（含配方、Unox 三段烤溫與製作流程）">
-                      下載半成品 (.doc)
+                    <button id="btnDownloadElemDoc" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="開啟半成品食譜作業單預覽，支援 Mac / Windows 一鍵列印或另存 PDF">
+                      📄 列印 / 存 PDF
                     </button>
                     <button id="btnDownloadElemMd" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="下載 Markdown 檔">
                       匯出 (.md)
@@ -1082,14 +1082,11 @@
                   <div class="studio-card-header">
                     <div class="flex items-center gap-2">
                       <span class="step-badge">1</span>
-                      <h2 class="text-sm font-bold">規格設定與庫存扣除</h2>
+                      <h2 class="text-sm font-bold">規格設定與組裝人力</h2>
                     </div>
                     <div class="flex items-center gap-2">
                       <button id="btnDeleteVariant" type="button" class="hidden px-2.5 py-1.5 text-xs font-medium rounded-lg text-[var(--error)] hover:bg-[var(--secondary)] transition cursor-pointer">
                         刪除此規格
-                      </button>
-                      <button id="btnDeductProdStock" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-                        製作並扣底層庫存
                       </button>
                     </div>
                   </div>
@@ -1380,10 +1377,10 @@
 
                       <div class="flex flex-wrap gap-2">
                         <button id="btnCopyLabelText" class="flex-1 px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
-                          複製純文字標示
+                          📋 只複製營養標示
                         </button>
-                        <button id="btnDownloadLabelSvg" class="flex-1 px-3 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-                          下載標示圖檔 (.svg)
+                        <button id="btnDownloadLabelSvg" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                          下載向量 (.svg)
                         </button>
                       </div>
 
@@ -1393,8 +1390,59 @@
                     </div>
                   </div>
 
-                  <!-- Right: Weight-Sorted Ingredient List (TFDA) + Nutrition Sources Breakdown -->
+                  <!-- Right: NIIMBOT Sticker Studio Card + Weight-Sorted Ingredient List + Sources -->
                   <div class="xl:col-span-6 space-y-7">
+                    <!-- 🏷️ 精臣貼紙機（NIIMBOT）一鍵套版與輸出 -->
+                    <div class="studio-card">
+                      <div class="studio-card-header">
+                        <h2 class="text-sm font-bold">🏷️ 精臣貼紙機（NIIMBOT）一鍵套版</h2>
+                        <button id="btnOpenLabelSettings" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                          ⚙️ 設定工作室格式
+                        </button>
+                      </div>
+                      <div class="p-4 space-y-3 text-xs">
+                        <!-- Sticker Size Picker -->
+                        <div class="flex flex-wrap items-center gap-2">
+                          <label for="niimbotStickerSize" class="text-[var(--muted-foreground)] font-medium shrink-0">貼紙尺寸：</label>
+                          <select id="niimbotStickerSize" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">
+                            <option value="50x70">50 × 70 mm（目前使用）</option>
+                            <option value="50x80">50 × 80 mm（寬裕標準）</option>
+                            <option value="40x60">40 × 60 mm（精巧小貼紙）</option>
+                            <option value="50x50">50 × 50 mm（方形貼紙）</option>
+                            <option value="custom">自訂尺寸 (mm)</option>
+                          </select>
+                          <div id="niimbotCustomSizeWrap" class="hidden inline-flex items-center gap-1">
+                            <input id="niimbotCustomW" type="number" min="25" max="120" step="1" value="50" class="w-14 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
+                            <span class="text-[var(--muted-foreground)]">×</span>
+                            <input id="niimbotCustomH" type="number" min="25" max="150" step="1" value="70" class="w-14 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
+                            <span class="text-[var(--muted-foreground)]">mm</span>
+                          </div>
+                        </div>
+                        <div id="niimbotSizeTip" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+
+                        <!-- Auto-filled Copy Text Live Preview -->
+                        <div class="space-y-1">
+                          <div class="flex items-center justify-between">
+                            <span class="font-medium text-[var(--muted-foreground)]">已自動帶入此產品資料（可直接一鍵複製貼至精臣 App）：</span>
+                          </div>
+                          <pre id="niimbotCopyPreview" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] font-mono text-xs leading-relaxed whitespace-pre-wrap break-words max-h-56 overflow-y-auto select-all"></pre>
+                        </div>
+
+                        <!-- Primary NIIMBOT Actions -->
+                        <div class="flex flex-wrap gap-2 pt-0.5">
+                          <button id="btnCopyNiimbotFull" type="button" class="flex-1 px-3 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                            📋 一鍵複製精臣完整文字
+                          </button>
+                          <button id="btnDownloadNiimbotPng" type="button" class="flex-1 px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                            🖨️ 下載精臣黑白貼紙圖 (.png)
+                          </button>
+                        </div>
+                        <div class="text-[var(--muted-foreground)] leading-relaxed">
+                          小技巧：下載純黑白 300 DPI PNG 後，在精臣 App 直接選「插入圖片」滿版列印，不用在手機裡慢慢拉表格對齊！
+                        </div>
+                      </div>
+                    </div>
+
                     <!-- 食品成分清單（依重量由高到低） -->
                     <div class="studio-card">
                       <div class="studio-card-header">
@@ -1796,23 +1844,93 @@
     </div>
   </div>
 
-  <!-- Deduct Product Batch Modal -->
-  <div id="modalDeductProd" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="modal-card max-w-sm w-full animate-in">
+  <!-- Studio Label & NIIMBOT Format Settings Modal -->
+  <div id="modalLabelSettings" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="modal-card max-w-2xl w-full animate-in">
       <div class="studio-card-header shrink-0">
-        <h3 class="text-sm font-bold">製作成品並扣除底層庫存</h3>
-        <button data-close="modalDeductProd" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm px-2 py-1 cursor-pointer">✕</button>
+        <div>
+          <h3 class="text-base font-bold">⚙️ 工作室營養標示與精臣貼紙格式設定</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">設定一次即同步雲端，全品項營養標示頁都會自動套用此工作室資訊與複製格式</p>
+        </div>
+        <button data-close="modalLabelSettings" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm px-2 py-1 cursor-pointer">✕</button>
       </div>
-      <div class="modal-body p-5 space-y-4">
-        <p id="deductProdDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
-        <div class="text-xs">
-          <label class="block font-medium text-[var(--muted-foreground)] mb-1">本次製作數量（份／顆）</label>
-          <input id="deductProdCount" type="number" min="1" step="1" value="6" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums font-bold" />
+      <div class="modal-body p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="lblSetStudioName" class="block font-medium text-[var(--muted-foreground)] mb-1">負責廠商／工作室名稱</label>
+            <input id="lblSetStudioName" type="text" placeholder="例：焙茶甜點工作室" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold" />
+          </div>
+          <div>
+            <label for="lblSetPhone" class="block font-medium text-[var(--muted-foreground)] mb-1">聯絡電話（選填，留空自動隱藏）</label>
+            <input id="lblSetPhone" type="text" placeholder="例：0912-345-678" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+          <div>
+            <label for="lblSetOrigin" class="block font-medium text-[var(--muted-foreground)] mb-1">原產地</label>
+            <input id="lblSetOrigin" type="text" placeholder="台灣" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+          <div>
+            <label for="lblSetAddress" class="block font-medium text-[var(--muted-foreground)] mb-1">地址（選填，留空自動隱藏）</label>
+            <input id="lblSetAddress" type="text" placeholder="例：台北市大安區…" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="lblSetAllergens" class="block font-medium text-[var(--muted-foreground)] mb-1">過敏原警語（台灣食安法規建議標示）</label>
+            <input id="lblSetAllergens" type="text" placeholder="例：本產品含有蛋、奶製品、麩質穀物，不適合對其過敏體質者食用" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="lblSetShelfLife" class="block font-medium text-[var(--muted-foreground)] mb-1">預設保存方式／有效日期（若該規格有填寫備註，會優先帶入該規格備註）</label>
+            <input id="lblSetShelfLife" type="text" placeholder="例：常溫密封 7 天，冷藏 14 天（有效日期標示於包裝）" class="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="lblSetTemplate" class="font-bold text-[var(--foreground)]">一鍵複製文字版型範本（依台灣食藥署法規基本格式，可自由調整順序）</label>
+            <button id="btnResetLabelTemplate" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer">恢復法規預設範本</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="text-[var(--muted-foreground)]">點變數可插入：</span>
+            <button type="button" data-insert-tpl="{品名}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{品名}</button>
+            <button type="button" data-insert-tpl="{成分}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{成分}</button>
+            <button type="button" data-insert-tpl="{淨重}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{淨重}</button>
+            <button type="button" data-insert-tpl="{過敏原}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{過敏原}</button>
+            <button type="button" data-insert-tpl="{保存方式}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{保存方式}</button>
+            <button type="button" data-insert-tpl="{負責廠商}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{負責廠商}</button>
+            <button type="button" data-insert-tpl="{電話}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{電話}</button>
+            <button type="button" data-insert-tpl="{地址}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{地址}</button>
+            <button type="button" data-insert-tpl="{原產地}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{原產地}</button>
+            <button type="button" data-insert-tpl="{營養標示表}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{營養標示表}</button>
+          </div>
+          <textarea id="lblSetTemplate" rows="9" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono leading-relaxed"></textarea>
+          <div class="text-[var(--muted-foreground)]">提示：若某欄位（例如電話或地址）留空，該整行會自動隱藏，不會留下空白標題。</div>
         </div>
       </div>
       <div class="modal-footer">
-        <button data-close="modalDeductProd" class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
-        <button id="btnConfirmDeductProd" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">確認扣除庫存</button>
+        <button data-close="modalLabelSettings" class="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
+        <button id="btnSaveLabelSettings" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">儲存工作室格式並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe Document Print / PDF Preview Modal (Mac / Windows / Mobile Universal) -->
+  <div id="modalRecipePreview" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-card max-w-4xl w-full h-[90vh] flex flex-col animate-in">
+      <div class="studio-card-header shrink-0 flex-wrap gap-2">
+        <div class="min-w-0">
+          <h3 id="recipePreviewTitle" class="text-sm font-bold truncate">📄 食譜作業單預覽</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Mac 點「列印 / 另存 PDF」後，於列印視窗左下角選「PDF → 儲存為 PDF」即可存檔</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnRecipePreviewPrint" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            🖨️ 列印 / 另存 PDF
+          </button>
+          <button id="btnRecipePreviewHtml" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+            ⬇ 下載網頁檔 (.html)
+          </button>
+          <button data-close="modalRecipePreview" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm px-2 py-1 cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0 bg-[#f8fafc] overflow-hidden rounded-b-xl">
+        <iframe id="recipePreviewFrame" title="食譜作業單預覽" class="w-full h-full border-0 bg-white"></iframe>
       </div>
     </div>
   </div>
@@ -3663,36 +3781,62 @@
       `;
     }
 
-    function wrapWordDoc(title, bodyHtml) {
+    let lastRecipePreviewDoc = { title: '', fileBaseName: '食譜作業單', html: '' };
+
+    function wrapPrintableRecipeHtml(title, bodyHtml) {
       const today = new Date().toISOString().slice(0, 10);
-      return '\ufeff' + `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="zh-Hant">
+      const studioTitle = escapeHtml(currentStudioName || '烘焙工作室');
+      return `<!DOCTYPE html>
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
   <style>
-    body { font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; color: #1f2937; font-size: 14px; line-height: 1.65; margin: 28px; }
-    h1 { font-size: 22px; margin-bottom: 4px; color: #111827; }
-    h2 { font-size: 17px; color: #111827; }
-    h3 { font-size: 14px; margin: 16px 0 6px; color: #374151; }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 13px; }
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "PingFang TC", "Hiragino Sans TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: #1f2937; background: #f8fafc; font-size: 14px; line-height: 1.65; margin: 0; padding: 20px; }
+    .sheet { max-width: 780px; margin: 0 auto; background: #ffffff; padding: 30px 36px; border-radius: 10px; border: 1px solid #e2e8f0; }
+    h1 { font-size: 21px; margin: 0 0 4px; color: #111827; }
+    h2 { font-size: 16px; color: #111827; page-break-after: avoid; }
+    h3 { font-size: 14px; margin: 16px 0 6px; color: #374151; page-break-after: avoid; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 13px; page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 10px; }
     th { background: #f1f5f9; font-weight: bold; text-align: left; }
     .meta { color: #64748b; font-size: 12px; margin-bottom: 18px; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .sheet { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+    }
   </style>
 </head>
 <body>
-  <h1>${escapeHtml(title)}</h1>
-  <div class="meta">烘焙工作室標準作業與食譜文件｜匯出日期：${today}</div>
-  ${bodyHtml}
+  <article class="sheet">
+    <h1>${escapeHtml(title)}</h1>
+    <div class="meta">${studioTitle}｜烘焙標準作業與食譜文件｜匯出日期：${today}</div>
+    ${bodyHtml}
+  </article>
 </body>
 </html>`;
     }
 
+    function openRecipePrintPreview(title, bodyHtml, fileBaseName) {
+      const fullHtml = wrapPrintableRecipeHtml(title, bodyHtml);
+      lastRecipePreviewDoc = { title, fileBaseName, html: fullHtml };
+      const titleEl = $('recipePreviewTitle');
+      if (titleEl) titleEl.textContent = `📄 ${title}`;
+      const frame = $('recipePreviewFrame');
+      if (frame) {
+        frame.srcdoc = fullHtml;
+      }
+      $('modalRecipePreview').classList.remove('hidden');
+    }
+
     function downloadElementWordDoc(elem) {
-      const doc = wrapWordDoc(`${elem.name}｜烘焙食譜與作業單`, buildElementDocHtml(elem));
-      downloadBlob(doc, `${elem.name}_${elem.currentVersion || 'v1.0'}_食譜文件.doc`, 'application/msword;charset=utf-8');
-      showToast(`已下載「${elem.name}」食譜文件 (.doc)！`);
+      const title = `${elem.name}｜烘焙食譜與作業單`;
+      const fileBase = `${elem.name}_${elem.currentVersion || 'v1.0'}_食譜作業單`;
+      openRecipePrintPreview(title, buildElementDocHtml(elem), fileBase);
     }
 
     function downloadElementMarkdown(elem) {
@@ -3767,7 +3911,7 @@
             </p>
             ${v.notes ? `<p style="font-size:13px;color:#444;">保存／出貨備註：${escapeHtml(v.notes)}</p>` : ''}
             <table>
-              <thead><tr><th>類型</th><th>品項</th><th style="text-align:right;">重量／數量</th><th style="text-align:right;">食材／包材費</th><th style="text-align:right;">含人力電費</th></tr></thead>
+              <thead><tr><th>類型</th><th>品項</th><th style="text-align:right;">每${escapeHtml(v.servingUnit || '份')}重量／數量</th><th style="text-align:right;">食材／包材費</th><th style="text-align:right;">含人力電費</th></tr></thead>
               <tbody>${compRows}</tbody>
             </table>
             <p style="font-size:13px;background:#f7f7f5;padding:8px 10px;border-radius:4px;"><strong>${escapeHtml(calc.ingredientListText)}</strong></p>
@@ -3791,9 +3935,9 @@
       }
 
       const body = `${topOverview}${elemSections}`;
-      const doc = wrapWordDoc(`${prod.name}｜烘焙食譜文件`, body);
-      downloadBlob(doc, `${prod.name}_${status.ready ? '最終版' : '草稿'}_完整食譜文件.doc`, 'application/msword;charset=utf-8');
-      showToast(`已下載「${prod.name}」完整食譜文件 (.doc)！`);
+      const title = `${prod.name}｜烘焙食譜作業單`;
+      const fileBase = `${prod.name}_${status.ready ? '最終版' : '草稿'}_完整食譜作業單`;
+      openRecipePrintPreview(title, body, fileBase);
     }
 
     function downloadProductMarkdown(prod) {
@@ -5104,6 +5248,7 @@
           }).join('');
         }
       }
+      renderNiimbotCard(prod);
       renderVariantTabs(prod);
     }
 
@@ -6375,21 +6520,401 @@
       showToast(`✅ 原物料匯入完成（${parts.join('、')}），已自動同步雲端！`);
     }
 
-    function buildLabelText(prod) {
+    const DEFAULT_LABEL_TEMPLATE = [
+      '品名：{品名}',
+      '成分：{成分}',
+      '淨重：{淨重}',
+      '過敏原：{過敏原}',
+      '保存方式：{保存方式}',
+      '負責廠商：{負責廠商}',
+      '電話：{電話}',
+      '地址：{地址}',
+      '原產地：{原產地}',
+      '──────────',
+      '{營養標示表}'
+    ].join('\n');
+
+    function getLabelProfile() {
+      const p = (state && state.labelProfile && typeof state.labelProfile === 'object') ? state.labelProfile : {};
+      return {
+        studioName: p.studioName !== undefined ? p.studioName : (currentStudioName || '烘焙工作室'),
+        phone: p.phone || '',
+        address: p.address || '',
+        origin: p.origin !== undefined ? p.origin : '台灣',
+        allergens: p.allergens !== undefined ? p.allergens : '本產品含有蛋、奶製品、麩質穀物，不適合對其過敏體質者食用',
+        shelfLife: p.shelfLife !== undefined ? p.shelfLife : '常溫密封 7 天，冷藏 14 天（有效日期標示於包裝）',
+        stickerSize: p.stickerSize || '50x70',
+        customWidthMm: Math.max(25, Math.min(120, Number(p.customWidthMm) || 50)),
+        customHeightMm: Math.max(25, Math.min(150, Number(p.customHeightMm) || 70)),
+        textTemplate: (typeof p.textTemplate === 'string' && p.textTemplate.trim()) ? p.textTemplate : DEFAULT_LABEL_TEMPLATE
+      };
+    }
+
+    function getStickerDimensionsMm(profile = getLabelProfile()) {
+      const presets = {
+        '50x70': { widthMm: 50, heightMm: 70, label: '50 × 70 mm' },
+        '50x80': { widthMm: 50, heightMm: 80, label: '50 × 80 mm' },
+        '40x60': { widthMm: 40, heightMm: 60, label: '40 × 60 mm' },
+        '50x50': { widthMm: 50, heightMm: 50, label: '50 × 50 mm' }
+      };
+      if (profile.stickerSize === 'custom') {
+        return {
+          widthMm: profile.customWidthMm,
+          heightMm: profile.customHeightMm,
+          label: `${profile.customWidthMm} × ${profile.customHeightMm} mm`
+        };
+      }
+      return presets[profile.stickerSize] || presets['50x70'];
+    }
+
+    function buildNutritionTableText(prod, compact = false) {
       const v = getActiveVariant(prod);
       const calc = calculateProduct(prod, v);
-      const applyZero = $('chkTfdaZero').checked;
+      const applyZero = $('chkTfdaZero') ? $('chkTfdaZero').checked : true;
       const rows = [
         ['熱量', 'calories', '大卡'], ['蛋白質', 'protein', '公克'], ['脂肪', 'fat', '公克'],
         ['  飽和脂肪', 'satFat', '公克'], ['  反式脂肪', 'transFat', '公克'],
         ['碳水化合物', 'carbs', '公克'], ['  糖', 'sugar', '公克'], ['鈉', 'sodium', '毫克']
       ];
-      const titleSuffix = v && v.name ? `｜${v.name}` : '';
-      let out = `【${prod.name}${titleSuffix}】營養標示\n${calc.ingredientListText}\n每一份量 ${fmtNum(calc.servingWeight, 1)} 公克\n本包裝含 ${calc.packServings} 份\n────────────────────────\n項目\t每份\t每100公克\n`;
+      const sep = compact ? '──────────' : '────────────────────────';
+      let out = `營養標示\n每一份量 ${fmtNum(calc.servingWeight, 1)} 公克\n本包裝含 ${calc.packServings} 份\n${sep}\n項目\t每份\t每100公克\n`;
       rows.forEach(([l, k, u]) => {
-        out += `${l}\t${formatTfdaValue(k, calc.perServing[k], applyZero)} ${u}\t${formatTfdaValue(k, calc.per100g[k], applyZero)} ${u}\n`;
+        out += `${l}\t${formatTfdaValue(k, calc.perServing[k], applyZero)}${compact ? '' : ' '}${u}\t${formatTfdaValue(k, calc.per100g[k], applyZero)}${compact ? '' : ' '}${u}\n`;
+      });
+      return out.trimEnd();
+    }
+
+    function buildLabelText(prod) {
+      const v = getActiveVariant(prod);
+      const titleSuffix = v && v.name && !/^標準/.test(v.name) ? `｜${v.name}` : '';
+      return `【${prod.name}${titleSuffix}】\n${buildNutritionTableText(prod, false)}`;
+    }
+
+    function buildNiimbotFullText(prod) {
+      const v = getActiveVariant(prod);
+      const calc = calculateProduct(prod, v);
+      const profile = getLabelProfile();
+      const dim = getStickerDimensionsMm(profile);
+      const compact = dim.heightMm <= 70 || dim.widthMm <= 45;
+      const prodDisplayName = (v && v.name && !/^標準/.test(v.name))
+        ? `${prod.name}（${v.name}）`
+        : prod.name;
+      const ingText = calc.ingredientsByWeight.length > 0
+        ? calc.ingredientsByWeight.map(x => x.name).join('、')
+        : '—';
+      const shelfText = (v && v.notes && v.notes.trim()) ? v.notes.trim() : (profile.shelfLife || '');
+
+      const tokens = {
+        '{品名}': prodDisplayName,
+        '{成分}': ingText,
+        '{淨重}': `${fmtNum(calc.unitWeightG, 1)} 公克`,
+        '{過敏原}': (profile.allergens || '').trim(),
+        '{保存方式}': shelfText,
+        '{負責廠商}': (profile.studioName || '').trim(),
+        '{電話}': (profile.phone || '').trim(),
+        '{地址}': (profile.address || '').trim(),
+        '{原產地}': (profile.origin || '').trim(),
+        '{每一份量}': `${fmtNum(calc.servingWeight, 1)} 公克`,
+        '{本包裝含}': `${calc.packServings} 份`,
+        '{營養標示表}': buildNutritionTableText(prod, compact)
+      };
+
+      const lines = (profile.textTemplate || DEFAULT_LABEL_TEMPLATE).split(/\r?\n/);
+      const outLines = [];
+      lines.forEach(line => {
+        const foundKeys = Object.keys(tokens).filter(k => line.includes(k));
+        if (foundKeys.length > 0 && foundKeys.every(k => !tokens[k])) {
+          return; // Skip lines whose placeholders are all blank (e.g. empty phone/address)
+        }
+        let replaced = line;
+        foundKeys.forEach(k => { replaced = replaced.split(k).join(tokens[k]); });
+        outLines.push(replaced);
+      });
+      return outLines.join('\n').trim();
+    }
+
+    function renderNiimbotCard(prod) {
+      if (!prod) return;
+      const profile = getLabelProfile();
+      const sel = $('niimbotStickerSize');
+      if (sel) sel.value = profile.stickerSize;
+      const customWrap = $('niimbotCustomSizeWrap');
+      if (customWrap) customWrap.classList.toggle('hidden', profile.stickerSize !== 'custom');
+      if ($('niimbotCustomW')) $('niimbotCustomW').value = profile.customWidthMm;
+      if ($('niimbotCustomH')) $('niimbotCustomH').value = profile.customHeightMm;
+
+      const dim = getStickerDimensionsMm(profile);
+      const wPx = Math.round((dim.widthMm / 25.4) * 300);
+      const hPx = Math.round((dim.heightMm / 25.4) * 300);
+      const tipEl = $('niimbotSizeTip');
+      if (tipEl) {
+        const densityNote = (dim.heightMm <= 70 || dim.widthMm <= 45)
+          ? '已自動套用緊湊字距（未來換 50×80mm 可直接切換成寬裕版型）'
+          : '寬裕版型，字體更清晰易讀';
+        tipEl.textContent = `目前設定：${dim.label}（300 DPI：${wPx} × ${hPx} px）｜${densityNote}`;
+      }
+      const prevEl = $('niimbotCopyPreview');
+      if (prevEl) prevEl.textContent = buildNiimbotFullText(prod);
+    }
+
+    function openLabelSettingsModal() {
+      const p = getLabelProfile();
+      $('lblSetStudioName').value = p.studioName;
+      $('lblSetPhone').value = p.phone;
+      $('lblSetOrigin').value = p.origin;
+      $('lblSetAddress').value = p.address;
+      $('lblSetAllergens').value = p.allergens;
+      $('lblSetShelfLife').value = p.shelfLife;
+      $('lblSetTemplate').value = p.textTemplate;
+      $('modalLabelSettings').classList.remove('hidden');
+    }
+
+    function saveLabelSettings() {
+      const prev = getLabelProfile();
+      state.labelProfile = {
+        ...prev,
+        studioName: $('lblSetStudioName').value.trim(),
+        phone: $('lblSetPhone').value.trim(),
+        origin: $('lblSetOrigin').value.trim() || '台灣',
+        address: $('lblSetAddress').value.trim(),
+        allergens: $('lblSetAllergens').value.trim(),
+        shelfLife: $('lblSetShelfLife').value.trim(),
+        textTemplate: $('lblSetTemplate').value.trim() || DEFAULT_LABEL_TEMPLATE
+      };
+      saveState();
+      $('modalLabelSettings').classList.add('hidden');
+      const prod = findProd(state.activeProductId);
+      if (prod) renderNiimbotCard(prod);
+      showToast('✅ 已儲存工作室貼紙格式並同步雲端！');
+    }
+
+    function wrapCjkCanvasLines(ctx, text, maxW) {
+      const out = [];
+      const paragraphs = String(text || '').split('\n');
+      paragraphs.forEach(para => {
+        if (!para) return;
+        let line = '';
+        for (const ch of para) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxW && line.length > 0) {
+            out.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) out.push(line);
       });
       return out;
+    }
+
+    function downloadNiimbotPng(prod) {
+      const v = getActiveVariant(prod);
+      const calc = calculateProduct(prod, v);
+      const profile = getLabelProfile();
+      const dim = getStickerDimensionsMm(profile);
+      const applyZero = $('chkTfdaZero') ? $('chkTfdaZero').checked : true;
+
+      // 300 DPI thermal-printer-ready pure black & white canvas
+      const wPx = Math.round((dim.widthMm / 25.4) * 300);
+      const hPx = Math.round((dim.heightMm / 25.4) * 300);
+      const canvas = document.createElement('canvas');
+      canvas.width = wPx;
+      canvas.height = hPx;
+      const ctx = canvas.getContext('2d');
+      const FONT = '"PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, wPx, hPx);
+      ctx.fillStyle = '#000000';
+      ctx.strokeStyle = '#000000';
+      ctx.textBaseline = 'top';
+
+      const padX = Math.max(18, Math.round(wPx * 0.042));
+      const padY = Math.max(16, Math.round(hPx * 0.024));
+      const contentW = wPx - padX * 2;
+      const scale = Math.min(wPx / 590, hPx / 827);
+
+      // Reserve bottom area for crisp Taiwan TFDA bordered nutrition table
+      const tfdaHeight = Math.round(hPx * (dim.heightMm <= 60 ? 0.54 : (dim.heightMm <= 70 ? 0.50 : 0.46)));
+      const tfdaTop = hPx - padY - tfdaHeight;
+      const topAvailH = tfdaTop - padY - Math.round(10 * scale);
+
+      // Build top info lines
+      const prodDisplayName = (v && v.name && !/^標準/.test(v.name))
+        ? `${prod.name}（${v.name}）`
+        : prod.name;
+      const ingText = calc.ingredientsByWeight.length > 0
+        ? calc.ingredientsByWeight.map(x => x.name).join('、')
+        : '—';
+      const shelfText = (v && v.notes && v.notes.trim()) ? v.notes.trim() : (profile.shelfLife || '');
+      const metaEntries = [
+        `成分：${ingText}`,
+        `淨重：${fmtNum(calc.unitWeightG, 1)} 公克`,
+        profile.allergens ? `過敏原：${profile.allergens}` : '',
+        shelfText ? `保存方式：${shelfText}` : '',
+        [profile.studioName ? `負責廠商：${profile.studioName}` : '', profile.origin ? `原產地：${profile.origin}` : ''].filter(Boolean).join('｜'),
+        profile.phone ? `電話：${profile.phone}` : '',
+        profile.address ? `地址：${profile.address}` : ''
+      ].filter(Boolean);
+
+      // Adaptive font size for top section so nothing ever clips on 50x70mm or 40x60mm
+      let titleFont = Math.round(28 * scale);
+      let bodyFont = Math.round(19 * scale);
+      let titleLines = [];
+      let bodyLines = [];
+      let lineH = 0;
+      let titleLineH = 0;
+
+      for (let attempt = 0; attempt < 12; attempt++) {
+        ctx.font = `700 ${titleFont}px ${FONT}`;
+        titleLines = wrapCjkCanvasLines(ctx, prodDisplayName, contentW);
+        titleLineH = Math.round(titleFont * 1.25);
+
+        ctx.font = `500 ${bodyFont}px ${FONT}`;
+        bodyLines = [];
+        metaEntries.forEach(entry => {
+          wrapCjkCanvasLines(ctx, entry, contentW).forEach(l => bodyLines.push(l));
+        });
+        lineH = Math.round(bodyFont * 1.32);
+
+        const neededH = titleLines.length * titleLineH + Math.round(8 * scale) + bodyLines.length * lineH;
+        if (neededH <= topAvailH || bodyFont <= 11) break;
+        bodyFont -= 1;
+        titleFont = Math.max(16, titleFont - 1);
+      }
+
+      // Draw top section
+      let curY = padY;
+      ctx.font = `700 ${titleFont}px ${FONT}`;
+      ctx.textAlign = 'left';
+      titleLines.forEach(line => {
+        ctx.fillText(line, padX, curY);
+        curY += titleLineH;
+      });
+      curY += Math.round(4 * scale);
+      ctx.lineWidth = Math.max(2, Math.round(2 * scale));
+      ctx.beginPath();
+      ctx.moveTo(padX, curY);
+      ctx.lineTo(wPx - padX, curY);
+      ctx.stroke();
+      curY += Math.round(6 * scale);
+
+      ctx.font = `500 ${bodyFont}px ${FONT}`;
+      bodyLines.forEach(line => {
+        if (curY + lineH <= tfdaTop - 4) {
+          ctx.fillText(line, padX, curY);
+          curY += lineH;
+        }
+      });
+
+      // Draw official Taiwan TFDA nutrition box at bottom
+      const boxX = padX;
+      const boxY = tfdaTop;
+      const boxW = contentW;
+      const boxH = tfdaHeight;
+      ctx.lineWidth = Math.max(2, Math.round(2.5 * scale));
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      const innerPad = Math.round(12 * scale);
+      const tfdaRows = [
+        ['熱量', 'calories', '大卡', false],
+        ['蛋白質', 'protein', '公克', false],
+        ['脂肪', 'fat', '公克', false],
+        ['飽和脂肪', 'satFat', '公克', true],
+        ['反式脂肪', 'transFat', '公克', true],
+        ['碳水化合物', 'carbs', '公克', false],
+        ['糖', 'sugar', '公克', true],
+        ['鈉', 'sodium', '毫克', false]
+      ];
+
+      // Vertical rhythm inside TFDA box (header + serving + col header + 8 rows = 11.4 units)
+      const headH = Math.round(boxH * 0.105);
+      const servH = Math.round(boxH * 0.145);
+      const colH = Math.round(boxH * 0.085);
+      const rowsAvailH = boxH - headH - servH - colH;
+      const rowH = rowsAvailH / tfdaRows.length;
+
+      // 1. Header: 營養標示
+      const hdrFont = Math.max(15, Math.min(Math.round(headH * 0.62), Math.round(24 * scale)));
+      ctx.font = `700 ${hdrFont}px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('營養標示', boxX + boxW / 2, boxY + headH / 2);
+
+      const yAfterHead = boxY + headH;
+      ctx.lineWidth = Math.max(2, Math.round(2 * scale));
+      ctx.beginPath();
+      ctx.moveTo(boxX, yAfterHead);
+      ctx.lineTo(boxX + boxW, yAfterHead);
+      ctx.stroke();
+
+      // 2. Serving size & servings per package
+      const srvFont = Math.max(12, Math.min(Math.round(servH * 0.34), Math.round(18 * scale)));
+      ctx.font = `500 ${srvFont}px ${FONT}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`每一份量 ${fmtNum(calc.servingWeight, 1)} 公克`, boxX + innerPad, yAfterHead + servH * 0.30);
+      ctx.fillText(`本包裝含 ${calc.packServings} 份`, boxX + innerPad, yAfterHead + servH * 0.72);
+
+      const yAfterServ = yAfterHead + servH;
+      ctx.lineWidth = Math.max(3, Math.round(4 * scale));
+      ctx.beginPath();
+      ctx.moveTo(boxX, yAfterServ);
+      ctx.lineTo(boxX + boxW, yAfterServ);
+      ctx.stroke();
+
+      // 3. Column headers: 每份 | 每100公克
+      const tblFont = Math.max(12, Math.min(Math.round(rowH * 0.58), Math.round(18 * scale)));
+      const col1Right = boxX + Math.round(boxW * 0.66);
+      const col2Right = boxX + boxW - innerPad;
+      ctx.font = `700 ${tblFont}px ${FONT}`;
+      ctx.textAlign = 'right';
+      ctx.fillText('每份', col1Right, yAfterServ + colH / 2);
+      ctx.fillText('每100公克', col2Right, yAfterServ + colH / 2);
+
+      const yAfterCol = yAfterServ + colH;
+      ctx.lineWidth = Math.max(1.5, Math.round(2 * scale));
+      ctx.beginPath();
+      ctx.moveTo(boxX, yAfterCol);
+      ctx.lineTo(boxX + boxW, yAfterCol);
+      ctx.stroke();
+
+      // 4. 8 Nutrition Rows
+      tfdaRows.forEach(([label, key, unit, indent], idx) => {
+        const yMid = yAfterCol + rowH * (idx + 0.5);
+        const sVal = `${formatTfdaValue(key, calc.perServing[key], applyZero)} ${unit}`;
+        const hVal = `${formatTfdaValue(key, calc.per100g[key], applyZero)} ${unit}`;
+
+        ctx.font = `${indent ? '500' : '600'} ${tblFont}px ${FONT}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(label, boxX + innerPad + (indent ? Math.round(18 * scale) : 0), yMid);
+
+        ctx.font = `500 ${tblFont}px ${FONT}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(sVal, col1Right, yMid);
+        ctx.fillText(hVal, col2Right, yMid);
+
+        if (idx < tfdaRows.length - 1) {
+          const yLine = yAfterCol + rowH * (idx + 1);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(boxX + innerPad * 0.5, yLine);
+          ctx.lineTo(boxX + boxW - innerPad * 0.5, yLine);
+          ctx.stroke();
+        }
+      });
+
+      const suffix = v && v.name ? `_${v.name}` : '';
+      const fileName = `${prod.name}${suffix}_精臣貼紙_${dim.widthMm}x${dim.heightMm}mm.png`;
+      canvas.toBlob((blob) => {
+        if (!blob) { showToast('貼紙圖檔產生失敗，請稍後再試'); return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast(`✅ 已下載精臣黑白貼紙圖 (${dim.label} .png)！`);
+      }, 'image/png');
     }
 
     function downloadLabelSvg(prod) {
@@ -7592,41 +8117,6 @@
         showToast(`已將「${p.name}」移至「${cat.name}」類別`);
       });
 
-      $('btnDeductProdStock').addEventListener('click', () => {
-        const p = findProd(state.activeProductId);
-        const v = getActiveVariant(p);
-        if (!p || !v || !v.items.length) return;
-        $('deductProdDesc').textContent = `系統會依「${p.name}（${v.name}）」每 1 ${v.servingUnit || '份'}的最終版半成品重量與包材數量，乘以本次製作數量拆解並扣除底層原物料庫存。`;
-        $('deductProdCount').value = Math.max(1, Number(v.servings) || 1);
-        $('modalDeductProd').classList.remove('hidden');
-      });
-      $('btnConfirmDeductProd').addEventListener('click', () => {
-        const p = findProd(state.activeProductId);
-        const v = getActiveVariant(p);
-        if (!p || !v) return;
-        const count = Math.max(1, Number($('deductProdCount').value) || 1);
-        (v.items || []).forEach(it => {
-          const totalQty = (Number(it.qty) || 0) * count;
-          if (it.kind === 'element') {
-            const el = findElem(it.refId);
-            if (!el) return;
-            const fs = getElementFinalSource(el);
-            const src = fs ? fs.source : el;
-            const ec = calculateElement(src);
-            const ratio = ec.yieldG > 0 ? totalQty / ec.yieldG : 0;
-            (src.lines || []).forEach(l => {
-              const ing = findIng(l.ingId);
-              if (ing) ing.stock = Math.max(0, Number(ing.stock) - (Number(l.qty) || 0) * ratio);
-            });
-          } else {
-            const ing = findIng(it.refId);
-            if (ing) ing.stock = Math.max(0, Number(ing.stock) - totalQty);
-          }
-        });
-        saveState(); $('modalDeductProd').classList.add('hidden'); updateHeaderBadges();
-        showToast(`已依「${p.name}｜${v.name}」最終版比例扣除製作 ${count} ${v.servingUnit || '份'} 所需的原物料與包材庫存！`);
-      });
-
       $('prodName').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
         if (!p) return;
@@ -7748,10 +8238,77 @@
         const v = getActiveVariant(p);
         if (!p || !v) return;
         const txt = buildLabelText(p);
-        try { await navigator.clipboard.writeText(txt); showToast(`已複製「${v.name}」營養標示與成分文字！`); }
+        try { await navigator.clipboard.writeText(txt); showToast(`已複製「${v.name}」營養標示文字！`); }
         catch { downloadBlob(txt, `${p.name}_${v.name}_營養標示.txt`, 'text/plain;charset=utf-8'); showToast('已下載營養標示純文字檔'); }
       });
       $('btnDownloadLabelSvg').addEventListener('click', () => { const p = findProd(state.activeProductId); if (p) downloadLabelSvg(p); });
+
+      // Studio Label Format & NIIMBOT Sticker Listeners
+      $('btnOpenLabelSettings').addEventListener('click', openLabelSettingsModal);
+      $('btnSaveLabelSettings').addEventListener('click', saveLabelSettings);
+      $('btnResetLabelTemplate').addEventListener('click', () => {
+        $('lblSetTemplate').value = DEFAULT_LABEL_TEMPLATE;
+        showToast('已恢復台灣食藥署法規預設範本（記得按儲存）');
+      });
+      document.querySelectorAll('[data-insert-tpl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ta = $('lblSetTemplate');
+          if (!ta) return;
+          const token = btn.dataset.insertTpl || '';
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+          ta.focus();
+          ta.selectionStart = ta.selectionEnd = start + token.length;
+        });
+      });
+
+      const updateNiimbotSizeProfile = () => {
+        const prev = getLabelProfile();
+        state.labelProfile = {
+          ...prev,
+          stickerSize: $('niimbotStickerSize').value,
+          customWidthMm: Math.max(25, Math.min(120, Number($('niimbotCustomW').value) || 50)),
+          customHeightMm: Math.max(25, Math.min(150, Number($('niimbotCustomH').value) || 70))
+        };
+        saveState();
+        const p = findProd(state.activeProductId);
+        if (p) renderNiimbotCard(p);
+      };
+      $('niimbotStickerSize').addEventListener('change', updateNiimbotSizeProfile);
+      $('niimbotCustomW').addEventListener('input', updateNiimbotSizeProfile);
+      $('niimbotCustomH').addEventListener('input', updateNiimbotSizeProfile);
+
+      $('btnCopyNiimbotFull').addEventListener('click', async () => {
+        const p = findProd(state.activeProductId);
+        const v = getActiveVariant(p);
+        if (!p || !v) return;
+        const txt = buildNiimbotFullText(p);
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast(`✅ 已複製「${p.name}」精臣完整貼紙文字！`);
+        } catch {
+          downloadBlob(txt, `${p.name}_${v.name}_精臣貼紙文字.txt`, 'text/plain;charset=utf-8');
+          showToast('已下載精臣貼紙文字檔 (.txt)');
+        }
+      });
+      $('btnDownloadNiimbotPng').addEventListener('click', () => {
+        const p = findProd(state.activeProductId);
+        if (p) downloadNiimbotPng(p);
+      });
+
+      $('btnRecipePreviewPrint').addEventListener('click', () => {
+        const frame = $('recipePreviewFrame');
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        }
+      });
+      $('btnRecipePreviewHtml').addEventListener('click', () => {
+        if (!lastRecipePreviewDoc.html) return;
+        downloadBlob(lastRecipePreviewDoc.html, `${lastRecipePreviewDoc.fileBaseName}.html`, 'text/html;charset=utf-8');
+        showToast('已下載食譜作業單 (.html)，Mac 雙擊即可用瀏覽器開啟！');
+      });
 
       // Cloud Auth & Sync UI Listeners
       $('btnAuthAction').addEventListener('click', () => {
