@@ -781,18 +781,55 @@
                         從此口味移除
                       </button>
                     </div>
-                    <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                      <div class="sm:col-span-2">
-                        <label class="block font-medium text-[var(--muted-foreground)] mb-1">半成品名稱</label>
-                        <input id="elemName" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+                    <div class="p-4 space-y-3.5 text-xs">
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                          <label class="block font-medium text-[var(--muted-foreground)] mb-1">半成品名稱</label>
+                          <input id="elemName" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+                        </div>
+                        <div>
+                          <label class="block font-medium text-[var(--muted-foreground)] mb-1" title="過篩、蒸發或烘烤後的實際可用總重">實得可用總重 (g)</label>
+                          <input id="elemYieldG" type="number" min="1" step="1" class="w-full px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--background)] tabular-nums font-bold" />
+                        </div>
                       </div>
-                      <div>
-                        <label class="block font-medium text-[var(--muted-foreground)] mb-1" title="過篩、蒸發或烘烤後的實際可用總重">實得可用總重 (g)</label>
-                        <input id="elemYieldG" type="number" min="1" step="1" class="w-full px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--background)] tabular-nums font-bold" />
-                      </div>
-                      <div>
-                        <label class="block font-medium text-[var(--muted-foreground)] mb-1">整鍋人力＋電費 (NT$)</label>
-                        <input id="elemOverhead" type="number" min="0" step="0.5" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums font-semibold" />
+
+                      <!-- Labor & Electricity Calculator -->
+                      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
+                            <span>⚡ 整鍋人力與電費試算</span>
+                            <span class="font-normal text-[var(--muted-foreground)] hidden sm:inline">（自動換算整鍋人力＋電費成本）</span>
+                          </div>
+                          <span id="elemOverheadTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] font-bold text-[var(--primary)] tabular-nums">合計 NT$ 0</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                          <div>
+                            <label for="elemLaborHours" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">人力工時 (小時)</label>
+                            <input id="elemLaborHours" type="number" min="0" step="0.1" placeholder="例：0.5" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
+                          </div>
+                          <div>
+                            <label for="elemHourlyWage" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">想要的時薪 (NT$/時)</label>
+                            <input id="elemHourlyWage" type="number" min="0" step="10" placeholder="例：250" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
+                          </div>
+                          <div>
+                            <label for="elemElecPerHour" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap" title="烤箱每小時電費，例如 Unox 小四 3kW × 每度 5 元 ≈ 15 元/小時">電費 (NT$/小時)</label>
+                            <input id="elemElecPerHour" type="number" min="0" step="1" placeholder="例：15" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
+                          </div>
+                          <div>
+                            <label for="elemBakeMinutes" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">烤多久 (分鐘)</label>
+                            <input id="elemBakeMinutes" type="number" min="0" step="1" placeholder="例：30" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
+                          </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+                          <span id="elemOverheadFormulaText" class="text-[var(--muted-foreground)] tabular-nums">人力 NT$ 0 ＋ 電費 NT$ 0 ＝ NT$ 0</span>
+                          <div class="flex flex-wrap items-center gap-3 shrink-0">
+                            <button id="btnSyncBakeMinFromUnox" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer" title="自動帶入下方 Unox 小四各段加總時間">帶入 Unox 烤時</button>
+                            <span class="text-[var(--border)]">|</span>
+                            <button id="btnApplyRatesAllElems" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer">套用時薪與電費到全部食譜</button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -842,6 +879,7 @@
                 <div class="kpi-tile">
                   <div class="text-xs text-[var(--muted-foreground)]">整鍋含人力電費</div>
                   <div id="elemBatchFullCost" class="text-base font-bold mt-0.5 tabular-nums">NT$ 0</div>
+                  <div id="elemBatchOverheadSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">人力電費 NT$ 0</div>
                 </div>
                 <div class="kpi-tile kpi-primary">
                   <div class="text-xs font-semibold text-[var(--primary)]">每 100g 單位成本</div>
@@ -2174,6 +2212,7 @@
           finalVersionTag: 'v1.0',
           yieldG: 900,
           overheadCost: 120,
+          overheadDetail: { laborHours: 0.5, hourlyWage: 230, elecPerHour: 15, bakeMinutes: 20 },
           unox: makeUnoxRef('P2'),
           steps: [
             '奶油乳酪室溫軟化後與細砂糖拌勻至滑順無顆粒。',
@@ -2190,7 +2229,9 @@
           versions: [
             {
               tag: 'v1.0', createdAt: daysAgo(0) + ' 10:00', memo: '示範初版配方（可自由修改或匯入您的工作室備份）',
-              yieldG: 900, overheadCost: 120, unox: JSON.parse(JSON.stringify(snapBasque)),
+              yieldG: 900, overheadCost: 120,
+              overheadDetail: { laborHours: 0.5, hourlyWage: 230, elecPerHour: 15, bakeMinutes: 20 },
+              unox: JSON.parse(JSON.stringify(snapBasque)),
               steps: ['奶油乳酪軟化拌糖，依序加入蛋液、鮮奶油與麵粉過篩入模高溫烘烤。'],
               lines: [
                 { ingId: 'ing_cream_cheese', qty: 400 }, { ingId: 'ing_cream', qty: 220 },
@@ -2208,6 +2249,7 @@
           finalVersionTag: 'v1.0',
           yieldG: 600,
           overheadCost: 80,
+          overheadDetail: { laborHours: 0.3, hourlyWage: 230, elecPerHour: 15, bakeMinutes: 44 },
           unox: makeUnoxRef('P1'),
           steps: [
             '鮮奶與鮮奶油加熱至微冒煙，分次沖入蛋糖液輕拌後過篩 2 次。',
@@ -2222,7 +2264,9 @@
           versions: [
             {
               tag: 'v1.0', createdAt: daysAgo(0) + ' 10:00', memo: '示範初版',
-              yieldG: 600, overheadCost: 80, unox: JSON.parse(JSON.stringify(snapPudding)),
+              yieldG: 600, overheadCost: 80,
+              overheadDetail: { laborHours: 0.3, hourlyWage: 230, elecPerHour: 15, bakeMinutes: 44 },
+              unox: JSON.parse(JSON.stringify(snapPudding)),
               steps: ['奶液加熱沖入蛋糖液過篩入杯水浴烘烤。'],
               lines: [
                 { ingId: 'ing_milk', qty: 300 }, { ingId: 'ing_cream', qty: 120 },
@@ -3042,6 +3086,7 @@
         memo: existingIdx >= 0 ? (elem.versions[existingIdx].memo || memoFallback) : memoFallback,
         yieldG: elem.yieldG,
         overheadCost: elem.overheadCost,
+        overheadDetail: elem.overheadDetail ? { ...elem.overheadDetail } : null,
         unox: JSON.parse(JSON.stringify({ ...resolvedUnox, timeOverrides: [...ref.timeOverrides] })),
         steps: JSON.parse(JSON.stringify(elem.steps || [])),
         lines: JSON.parse(JSON.stringify(elem.lines || [])),
@@ -3178,6 +3223,82 @@
         })
         .filter(Boolean);
       return [head, ...activeStages].filter(Boolean).join(' → ') || '未設定';
+    }
+
+    function getOverheadDefaults() {
+      const def = state && state.overheadDefaults ? state.overheadDefaults : {};
+      const hourlyWage = Number(def.hourlyWage);
+      const elecPerHour = Number(def.elecPerHour);
+      return {
+        hourlyWage: (Number.isFinite(hourlyWage) && hourlyWage >= 0) ? hourlyWage : 250,
+        elecPerHour: (Number.isFinite(elecPerHour) && elecPerHour >= 0) ? elecPerHour : 15
+      };
+    }
+
+    function getUnoxTotalMinutes(elem) {
+      const u = getResolvedUnox(elem);
+      if (!u || !Array.isArray(u.stages)) return 0;
+      return u.stages.reduce((sum, s) => {
+        const m = parseFloat(String(s?.time || '').replace(/[^\d.]/g, ''));
+        return sum + (Number.isFinite(m) && m > 0 ? m : 0);
+      }, 0);
+    }
+
+    function computeOverheadFromDetail(detail) {
+      const laborHours = Math.max(0, Number(detail?.laborHours) || 0);
+      const hourlyWage = Math.max(0, Number(detail?.hourlyWage) || 0);
+      const elecPerHour = Math.max(0, Number(detail?.elecPerHour) || 0);
+      const bakeMinutes = Math.max(0, Number(detail?.bakeMinutes) || 0);
+      const laborCost = Math.round(laborHours * hourlyWage * 100) / 100;
+      const elecCost = Math.round((bakeMinutes / 60) * elecPerHour * 100) / 100;
+      const total = Math.round((laborCost + elecCost) * 100) / 100;
+      return { laborHours, hourlyWage, elecPerHour, bakeMinutes, laborCost, elecCost, total };
+    }
+
+    function getElementOverheadBreakdown(elem) {
+      if (elem && elem.overheadDetail && typeof elem.overheadDetail === 'object') {
+        return { hasDetail: true, ...computeOverheadFromDetail(elem.overheadDetail) };
+      }
+      return {
+        hasDetail: false,
+        total: Math.max(0, Number(elem?.overheadCost) || 0),
+        laborCost: null,
+        elecCost: null
+      };
+    }
+
+    function renderElementOverheadSummary(elem) {
+      const badge = $('elemOverheadTotalBadge');
+      const formula = $('elemOverheadFormulaText');
+      const syncBtn = $('btnSyncBakeMinFromUnox');
+      if (!elem) return;
+
+      const unoxMin = getUnoxTotalMinutes(elem);
+      if (syncBtn) {
+        syncBtn.textContent = unoxMin > 0 ? `帶入 Unox 烤時 (${fmtNum(unoxMin)}分)` : '帶入 Unox 烤時';
+      }
+
+      const ob = getElementOverheadBreakdown(elem);
+      if (badge) badge.textContent = `合計 ${fmtMoney(ob.total)}`;
+      if (formula) {
+        if (ob.hasDetail) {
+          formula.textContent = `人力 ${fmtMoney(ob.laborCost)}（${fmtNum(ob.laborHours, 2)}h × ${fmtMoney(ob.hourlyWage)}）＋ 電費 ${fmtMoney(ob.elecCost)}（${fmtNum(ob.bakeMinutes)}分 × ${fmtMoney(ob.elecPerHour)}/時）＝ ${fmtMoney(ob.total)}`;
+        } else if (ob.total > 0) {
+          formula.textContent = `目前沿用舊版設定 ${fmtMoney(ob.total)}（輸入上方人力工時或烘烤時間即改依明細自動換算）`;
+        } else {
+          formula.textContent = '請輸入人力工時、時薪、電費與烘烤時間，系統將自動換算整鍋人力＋電費';
+        }
+      }
+    }
+
+    function populateElementOverheadInputs(elem) {
+      const def = getOverheadDefaults();
+      const d = (elem && elem.overheadDetail && typeof elem.overheadDetail === 'object') ? elem.overheadDetail : null;
+      if ($('elemLaborHours')) $('elemLaborHours').value = d ? (d.laborHours ?? '') : '';
+      if ($('elemHourlyWage')) $('elemHourlyWage').value = d ? (d.hourlyWage ?? def.hourlyWage) : def.hourlyWage;
+      if ($('elemElecPerHour')) $('elemElecPerHour').value = d ? (d.elecPerHour ?? def.elecPerHour) : def.elecPerHour;
+      if ($('elemBakeMinutes')) $('elemBakeMinutes').value = d ? (d.bakeMinutes ?? '') : (getUnoxTotalMinutes(elem) || '');
+      renderElementOverheadSummary(elem);
     }
 
     function showToast(msg) {
@@ -4334,6 +4455,7 @@
     // ==================== RENDER TAB 2: SEMI-FINISHED ELEMENTS ====================
     function updateUnoxSummary(elem) {
       $('elemUnoxSummary').textContent = formatUnoxSummaryText(elem);
+      renderElementOverheadSummary(elem);
     }
 
     function updateUnoxSharedInfo(elem) {
@@ -4469,7 +4591,7 @@
 
       $('elemName').value = elem.name;
       $('elemYieldG').value = elem.yieldG;
-      $('elemOverhead').value = elem.overheadCost ?? 0;
+      populateElementOverheadInputs(elem);
 
       renderUnoxStages(elem);
       renderElementSteps(elem);
@@ -4643,6 +4765,13 @@
       $('elemLossBadge').textContent = calc.lossPct > 0.05 ? `損耗／蒸發 ${calc.lossPct.toFixed(1)}%` : '無損耗';
       $('elemBatchIngCost').textContent = fmtMoney(calc.batchIngCost);
       $('elemBatchFullCost').textContent = fmtMoney(calc.batchFullCost);
+      const ob = getElementOverheadBreakdown(elem);
+      const obSub = $('elemBatchOverheadSub');
+      if (obSub) {
+        obSub.textContent = ob.hasDetail
+          ? `人力 ${fmtMoney(ob.laborCost)} · 電費 ${fmtMoney(ob.elecCost)}`
+          : `人力電費 ${fmtMoney(calc.overhead)}`;
+      }
       $('elemPer100gFull').textContent = fmtMoney(calc.fullCostPerG * 100);
       $('elemPer100gIng').textContent = `純食材 ${fmtMoney(calc.ingCostPerG * 100)}`;
 
@@ -5014,10 +5143,16 @@
     function createBlankElement(name, categoryId = null) {
       const catId = categoryId || state.activeCategoryId || ensureCategories()[0].id;
       const defaultProg = catId === 'cat_pound_cake' ? 'P4' : (catId === 'cat_cookie' ? 'P5' : 'P1');
+      const unoxRef = makeUnoxRef(defaultProg);
+      const def = getOverheadDefaults();
+      const tempElem = { unox: unoxRef };
+      const bakeMinutes = getUnoxTotalMinutes(tempElem);
+      const detail = { laborHours: 0.5, hourlyWage: def.hourlyWage, elecPerHour: def.elecPerHour, bakeMinutes };
+      const computed = computeOverheadFromDetail(detail);
       return {
         id: uid('elem'), categoryId: catId, name, currentVersion: 'v1.0', finalVersionTag: null,
-        yieldG: 500, overheadCost: 100,
-        unox: makeUnoxRef(defaultProg),
+        yieldG: 500, overheadCost: computed.total, overheadDetail: detail,
+        unox: unoxRef,
         steps: [''], lines: [], versions: []
       };
     }
@@ -5332,6 +5467,7 @@
       const ref = ensureElemUnoxRef(target);
       const snap = {
         tag, createdAt: ts, memo, yieldG: target.yieldG, overheadCost: target.overheadCost,
+        overheadDetail: target.overheadDetail ? { ...target.overheadDetail } : null,
         unox: JSON.parse(JSON.stringify({ ...resolvedUnox, timeOverrides: [...ref.timeOverrides] })),
         steps: JSON.parse(JSON.stringify(target.steps || [])),
         lines: JSON.parse(JSON.stringify(target.lines || [])),
@@ -6767,7 +6903,78 @@
       };
       bindElemInput('elemName', 'name', false);
       bindElemInput('elemYieldG', 'yieldG', true);
-      bindElemInput('elemOverhead', 'overheadCost', true);
+
+      const recalcElementOverheadFromInputs = (updateStudioDefaults = false) => {
+        const el = findElem(state.activeElementId);
+        if (!el) return;
+        const detail = {
+          laborHours: Math.max(0, Number($('elemLaborHours').value) || 0),
+          hourlyWage: Math.max(0, Number($('elemHourlyWage').value) || 0),
+          elecPerHour: Math.max(0, Number($('elemElecPerHour').value) || 0),
+          bakeMinutes: Math.max(0, Number($('elemBakeMinutes').value) || 0)
+        };
+        const computed = computeOverheadFromDetail(detail);
+        el.overheadDetail = detail;
+        el.overheadCost = computed.total;
+        if (updateStudioDefaults) {
+          state.overheadDefaults = {
+            hourlyWage: detail.hourlyWage,
+            elecPerHour: detail.elecPerHour
+          };
+        }
+        renderElementOverheadSummary(el);
+        saveState();
+        renderElementCalculations(el, true);
+      };
+
+      ['elemLaborHours', 'elemBakeMinutes'].forEach(id => {
+        $(id).addEventListener('input', () => recalcElementOverheadFromInputs(false));
+      });
+      ['elemHourlyWage', 'elemElecPerHour'].forEach(id => {
+        $(id).addEventListener('input', () => recalcElementOverheadFromInputs(true));
+      });
+      $('btnSyncBakeMinFromUnox').addEventListener('click', () => {
+        const el = findElem(state.activeElementId);
+        if (!el) return;
+        const totalMin = getUnoxTotalMinutes(el);
+        if (totalMin <= 0) {
+          showToast('下方 Unox 烤溫目前尚未設定時間（分鐘）');
+          return;
+        }
+        $('elemBakeMinutes').value = totalMin;
+        recalcElementOverheadFromInputs(false);
+        showToast(`已帶入 Unox 總烘烤時間：${fmtNum(totalMin)} 分鐘`);
+      });
+      $('btnApplyRatesAllElems').addEventListener('click', () => {
+        const hourlyWage = Math.max(0, Number($('elemHourlyWage').value) || 0);
+        const elecPerHour = Math.max(0, Number($('elemElecPerHour').value) || 0);
+        const targetElems = (state.elements || []).filter(e => e.overheadDetail);
+        askConfirm(
+          '套用時薪與電費到全部食譜',
+          `確定將「時薪 ${fmtMoney(hourlyWage)}/時、電費 ${fmtMoney(elecPerHour)}/時」設為工作室預設值，並同步更新所有已設定明細的半成品食譜（共 ${targetElems.length} 份）嗎？`,
+          () => {
+            state.overheadDefaults = { hourlyWage, elecPerHour };
+            targetElems.forEach(e => {
+              e.overheadDetail.hourlyWage = hourlyWage;
+              e.overheadDetail.elecPerHour = elecPerHour;
+              e.overheadCost = computeOverheadFromDetail(e.overheadDetail).total;
+            });
+            const cur = findElem(state.activeElementId);
+            if (cur) {
+              if (!cur.overheadDetail) {
+                recalcElementOverheadFromInputs(true);
+              } else {
+                populateElementOverheadInputs(cur);
+                renderElementCalculations(cur, true);
+                saveState();
+              }
+            } else {
+              saveState();
+            }
+            showToast(`已套用時薪 ${fmtMoney(hourlyWage)} 與電費 ${fmtMoney(elecPerHour)}/時 至全部食譜！`);
+          }
+        );
+      });
 
       // Unox 小四 Shared Memory Programs + Per-Recipe Time Fine-Tuning
       const notifySharedSync = (progId, detail) => {
@@ -7200,6 +7407,7 @@
         askConfirm('還原版本', `確定將「${el.name}」還原為 ${ver.tag}（${ver.createdAt || ''}）嗎？現有版本紀錄不會遺失。`, () => {
           el.lines = JSON.parse(JSON.stringify(ver.lines || []));
           el.yieldG = ver.yieldG; el.overheadCost = ver.overheadCost;
+          el.overheadDetail = ver.overheadDetail ? { ...ver.overheadDetail } : null;
           if (ver.unox) {
             const progId = ver.unox.programId || ver.unox.mode || 'P1';
             const progs = ensureUnoxPrograms();
