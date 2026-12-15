@@ -1569,13 +1569,14 @@
             </div>
           </div>
 
-          <!-- Uploaded Photo Preview with Rotate & Zoom -->
+          <!-- Uploaded Photo Preview with Rotate, Zoom & Re-run OCR -->
           <div id="nutrPhotoPreviewWrap" class="hidden space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="nutrScanStatus" class="font-semibold text-[var(--primary)]">已載入照片</span>
               <div class="flex items-center gap-1.5">
                 <button id="btnRotateNutrPhoto" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">↻ 旋轉 90°</button>
                 <button id="btnZoomNutrPhoto" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">🔍 放大檢視</button>
+                <button id="btnRerunNutrOcr" type="button" class="px-2 py-1 rounded border border-[var(--primary)] text-[var(--primary)] font-semibold bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">🔄 重新 OCR 辨識</button>
               </div>
             </div>
             <div id="nutrPhotoViewport" class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2 overflow-auto max-h-56 flex items-center justify-center">
@@ -5557,26 +5558,46 @@
       $('nutrPhotoPreviewImg').classList.remove('max-w-none', 'w-[180%]');
       $('nutrPhotoPreviewImg').classList.add('max-h-52');
       $('btnZoomNutrPhoto').textContent = '🔍 放大檢視';
+      if ($('btnRerunNutrOcr')) {
+        $('btnRerunNutrOcr').disabled = false;
+        $('btnRerunNutrOcr').textContent = '🔄 重新 OCR 辨識';
+      }
       $('nutrOcrPasteText').value = '';
       $('nutrParseFeedback').classList.add('hidden');
       $('nutrParseFeedback').textContent = '';
     }
 
     function parseNutritionLabelText(rawText) {
-      // Normalize full-width digits/punctuation & whitespace
-      const norm = String(rawText || '')
+      // Normalize full-width digits/punctuation, CJK OCR spacing, and common OCR character typos
+      let norm = String(rawText || '')
         .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
         .replace(/．/g, '.')
         .replace(/：/g, ':')
         .replace(/，/g, ',')
         .replace(/\u3000/g, ' ');
 
+      // Collapse spaces inserted by OCR between CJK characters (e.g., "蛋 白 質" -> "蛋白質", "公 克" -> "公克")
+      for (let i = 0; i < 4; i++) {
+        norm = norm.replace(/([\u4e00-\u9fff])[ \t]+([\u4e00-\u9fff])/g, '$1$2');
+      }
+      // Collapse OCR spaces inside decimals (e.g., "0 . 7" -> "0.7") and common O/o -> 0 before units
+      norm = norm
+        .replace(/(\d)[ \t]*\.[ \t]*(\d)/g, '$1.$2')
+        .replace(/\b[Oo○](?=(?:\.\d+)?[ \t]*(?:公克|克|毫克|大卡|kcal|mg|g\b))/g, '0')
+        .replace(/(\d)[Oo○]+(?=(?:\.\d+)?[ \t]*(?:公克|克|毫克|大卡|kcal|mg|g\b))/g, (m, d) => d + '0'.repeat(m.length - 1))
+        .replace(/碳水化[台合舍]物|炭水化合物/g, '碳水化合物')
+        .replace(/熱[重童量]/g, '熱量')
+        .replace(/蛋[白自日][質賃]/g, '蛋白質')
+        .replace(/飽[和利][脂指][肪防]/g, '飽和脂肪')
+        .replace(/反[式武][脂指][肪防]/g, '反式脂肪')
+        .replace(/(^|[\n\r\s|｜])納(?=\s*[:：]?\s*\d)/g, '$1鈉');
+
       const result = { name: '', servingGrams: null, usedPer100gColumn: false, convertedFromServing: false, nut: {}, matchedCount: 0 };
 
       // 1. Extract product/ingredient name if explicitly labeled (品名/產品名稱/名稱)
-      const nameMatch = norm.match(/(?:品\s*名|產品名稱|商品名稱|名\s*稱)\s*[:\-]?\s*([^\n\r|｜]{2,30})/);
+      const nameMatch = norm.match(/(?:品名|產品名稱|商品名稱|名稱)\s*[:\-]?\s*([^\n\r|｜]{2,30})/);
       if (nameMatch) {
-        result.name = nameMatch[1].replace(/(?:營養標示|成分|淨重|重量).*$/, '').trim();
+        result.name = nameMatch[1].replace(/(?:營養標示|成分|淨重|重量|規格).*$/, '').trim();
       } else {
         const firstLine = norm.split(/\r?\n/).map(s => s.trim()).find(s =>
           s.length >= 2 && s.length <= 28 &&
@@ -5586,28 +5607,32 @@
         if (firstLine) result.name = firstLine;
       }
 
+      // Scope nutrition parsing after "營養標示" header when present so top-of-label names/weights never pollute values
+      const nutrIdx = norm.search(/營養標示|Nutrition\s*Facts/i);
+      const nutrScope = nutrIdx >= 0 ? norm.slice(nutrIdx) : norm;
+
       // 2. Detect serving size (每一份量 XX 公克/毫升/g/ml)
-      const srvMatch = norm.match(/每一?份量\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:公克|克|毫升|g|ml)/i);
+      const srvMatch = nutrScope.match(/每一?份量\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:公克|克|毫升|g|ml)/i);
       if (srvMatch) result.servingGrams = parseFloat(srvMatch[1]);
 
       // Detect whether text has both 每份 and 每100公克 columns, or only 每100公克
-      const hasPer100Header = /每\s*100\s*(?:公克|克|毫升|g|ml)/i.test(norm);
-      const hasPerServingHeader = /每\s*份(?!量)/.test(norm);
+      const hasPer100Header = /每\s*1\s*0\s*0\s*(?:公克|克|毫升|g|ml)/i.test(nutrScope);
+      const hasPerServingHeader = /每\s*份(?!量)/.test(nutrScope);
 
       // 3. Extract each of the 8 Taiwan TFDA fields
       const specs = [
-        { key: 'calories', re: /(?:熱\s*量|Calories|Energy)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:大卡|kcal|千卡)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:大卡|kcal|千卡)?)?/i },
-        { key: 'protein', re: /(?:蛋\s*白\s*質|Protein)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
-        { key: 'satFat', re: /(?:飽\s*和\s*脂\s*肪|Saturated\s*Fat)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
-        { key: 'transFat', re: /(?:反\s*式\s*脂\s*肪|Trans\s*Fat)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
-        { key: 'fat', re: /(?:(?<![飽和反式])脂\s*肪|Total\s*Fat|總脂肪)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
-        { key: 'carbs', re: /(?:碳\s*水\s*化\s*合\s*物|Carbohydrate[s]?)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
-        { key: 'sugar', re: /(?:(?<![碳水])糖|Sugars?)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
-        { key: 'sodium', re: /(?:鈉|Sodium)[^\d\n\r]{0,12}(\d+(?:\.\d+)?)\s*(?:毫克|mg)?(?:\s*[\/|｜\s]\s*(\d+(?:\.\d+)?)\s*(?:毫克|mg)?)?/i }
+        { key: 'calories', re: /(?:熱量|Calories|Energy)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:大卡|kcal|千卡)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:大卡|kcal|千卡)?)?/i },
+        { key: 'protein', re: /(?:蛋白質|Protein)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
+        { key: 'satFat', re: /(?:飽和脂肪|Saturated\s*Fat)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
+        { key: 'transFat', re: /(?:反式脂肪|Trans\s*Fat)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
+        { key: 'fat', re: /(?:(?<![飽和反式])脂肪|Total\s*Fat|總脂肪)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
+        { key: 'carbs', re: /(?:碳水化合物|Carbohydrate[s]?)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
+        { key: 'sugar', re: /(?:(?<![\u4e00-\u9fff])糖|Sugars?)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:公克|克|g)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:公克|克|g)?)?/i },
+        { key: 'sodium', re: /(?:鈉|Sodium)[^\d\n\r]{0,16}(\d+(?:\.\d+)?)\s*(?:毫克|mg)?(?:\s*[\/|｜,\s]\s*(\d+(?:\.\d+)?)\s*(?:毫克|mg)?)?/i }
       ];
 
       specs.forEach(({ key, re }) => {
-        const m = norm.match(re);
+        const m = nutrScope.match(re);
         if (!m) return;
         const v1 = parseFloat(m[1]);
         const v2 = m[2] !== undefined ? parseFloat(m[2]) : null;
@@ -7677,12 +7702,168 @@
         }
       });
 
-      // Ingredient Modal: Photo Nutrition Label Scanner & Smart Parser
+      // Ingredient Modal: Real Browser OCR (Tesseract.js chi_tra+eng, lazy-loaded) + Smart Parser
+      let tesseractLoadPromise = null;
+      let ocrWorkerPromise = null;
+      let ocrLoggerCallback = null;
+      let ocrRunSeq = 0;
+
+      function loadTesseractLib() {
+        if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') {
+          return Promise.resolve(window.Tesseract);
+        }
+        if (tesseractLoadPromise) return tesseractLoadPromise;
+        const urls = [
+          'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+          'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
+        ];
+        tesseractLoadPromise = new Promise((resolve, reject) => {
+          const tryNext = (idx) => {
+            if (idx >= urls.length) {
+              tesseractLoadPromise = null;
+              reject(new Error('無法載入 OCR 引擎（請確認網路連線）'));
+              return;
+            }
+            const s = document.createElement('script');
+            s.src = urls[idx];
+            s.async = true;
+            s.onload = () => {
+              if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') {
+                resolve(window.Tesseract);
+              } else {
+                tryNext(idx + 1);
+              }
+            };
+            s.onerror = () => tryNext(idx + 1);
+            document.head.appendChild(s);
+          };
+          tryNext(0);
+        });
+        return tesseractLoadPromise;
+      }
+
+      async function getOcrWorker() {
+        if (ocrWorkerPromise) return ocrWorkerPromise;
+        ocrWorkerPromise = (async () => {
+          const Tesseract = await loadTesseractLib();
+          return await Tesseract.createWorker('chi_tra+eng', 1, {
+            logger: (m) => { if (typeof ocrLoggerCallback === 'function') ocrLoggerCallback(m); }
+          });
+        })().catch((err) => {
+          ocrWorkerPromise = null;
+          throw err;
+        });
+        return ocrWorkerPromise;
+      }
+
+      function prepareOcrCanvas(imgEl, rotateDeg) {
+        const natW = imgEl.naturalWidth || imgEl.width || 800;
+        const natH = imgEl.naturalHeight || imgEl.height || 800;
+        const longEdge = Math.max(natW, natH);
+        const targetLong = longEdge < 1000 ? 1400 : Math.min(longEdge, 1800);
+        const scale = targetLong / Math.max(1, longEdge);
+        const drawW = Math.max(1, Math.round(natW * scale));
+        const drawH = Math.max(1, Math.round(natH * scale));
+        const rad = ((rotateDeg % 360) + 360) % 360;
+        const swap = rad === 90 || rad === 270;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = swap ? drawH : drawW;
+        canvas.height = swap ? drawW : drawH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((rad * Math.PI) / 180);
+        ctx.drawImage(imgEl, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+
+        // Grayscale + gentle contrast boost to make packaging text sharper for OCR
+        try {
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          const contrast = 1.32;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const adj = Math.max(0, Math.min(255, (lum - 128) * contrast + 132));
+            d[i] = d[i + 1] = d[i + 2] = adj;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        } catch {}
+        return canvas;
+      }
+
+      async function runNutritionPhotoOcr() {
+        const img = $('nutrPhotoPreviewImg');
+        if (!img || !img.src) return;
+        const mySeq = ++ocrRunSeq;
+        const status = $('nutrScanStatus');
+        const rerunBtn = $('btnRerunNutrOcr');
+        if (rerunBtn) { rerunBtn.disabled = true; rerunBtn.textContent = '⏳ 辨識中…'; }
+        status.textContent = '正在啟動繁體中文 OCR 引擎（首次使用約需數秒下載字庫）…';
+
+        try {
+          await new Promise((res) => {
+            if (img.complete && img.naturalWidth > 0) return res();
+            img.onload = () => res();
+            img.onerror = () => res();
+          });
+          if (mySeq !== ocrRunSeq) return;
+
+          const canvas = prepareOcrCanvas(img, nutrPhotoRotateDeg);
+
+          ocrLoggerCallback = (m) => {
+            if (mySeq !== ocrRunSeq || !m) return;
+            const pct = typeof m.progress === 'number' ? Math.round(m.progress * 100) : null;
+            if (m.status === 'loading language traineddata') {
+              status.textContent = `正在下載繁體中文 OCR 字庫${pct !== null ? ` (${pct}%)` : ''}…（下次開啟將自動快取免重載）`;
+            } else if (m.status === 'initializing api' || m.status === 'initializing tesseract') {
+              status.textContent = '正在初始化繁體中文 OCR 模型…';
+            } else if (m.status === 'recognizing text') {
+              status.textContent = `正在辨識營養標示文字${pct !== null ? ` (${pct}%)` : ''}…`;
+            }
+          };
+
+          const worker = await getOcrWorker();
+          if (mySeq !== ocrRunSeq) return;
+          const result = await worker.recognize(canvas);
+          if (mySeq !== ocrRunSeq) return;
+
+          const ocrText = (result && result.data && result.data.text ? result.data.text : '').trim();
+          if (ocrText) {
+            $('nutrOcrPasteText').value = ocrText;
+            const parsed = applyParsedNutritionToModal(ocrText);
+            if (parsed.matchedCount > 0) {
+              status.textContent = `✅ OCR 自動辨識成功！已填入 ${parsed.matchedCount} 項數值，請對照照片核對`;
+            } else {
+              status.textContent = '已完成圖片文字辨識，但未偵測到完整營養欄位（若照片方向歪斜，請先旋轉 90° 再點「重新 OCR 辨識」）';
+            }
+          } else {
+            status.textContent = '未偵測到清晰文字，建議拍近一點、避免反光，或貼上手機「原況文字」一鍵解析';
+          }
+        } catch (err) {
+          if (mySeq !== ocrRunSeq) return;
+          console.warn('OCR failed:', err);
+          status.textContent = '無法啟動線上 OCR 引擎（可能離線或網路受阻），可改貼 iPhone／Mac「原況文字」一鍵解析';
+          const fb = $('nutrParseFeedback');
+          fb.classList.remove('hidden');
+          fb.className = 'text-xs text-[var(--muted-foreground)]';
+          fb.textContent = '提示：確認連網後可按右上角「🔄 重新 OCR 辨識」，或用 iPhone／Mac 照片複製文字貼入上方框即自動填入！';
+        } finally {
+          if (mySeq === ocrRunSeq && rerunBtn) {
+            rerunBtn.disabled = false;
+            rerunBtn.textContent = '🔄 重新 OCR 辨識';
+          }
+        }
+      }
+
       $('inputNutrPhoto').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = async () => {
+        reader.onload = () => {
           nutrPhotoRotateDeg = 0;
           nutrPhotoZoomed = false;
           const img = $('nutrPhotoPreviewImg');
@@ -7690,43 +7871,21 @@
           img.style.transform = '';
           $('nutrPhotoPreviewWrap').classList.remove('hidden');
           $('btnClearNutrPhoto').classList.remove('hidden');
-          const status = $('nutrScanStatus');
-          status.textContent = '正在嘗試辨識圖片中的營養標示文字…';
-
-          // Attempt browser-native TextDetector API (zero external CDN, works offline in supported Chrome/Edge)
-          let autoDetectedText = '';
-          try {
-            if (typeof window !== 'undefined' && 'TextDetector' in window) {
-              await new Promise(res => { img.onload = res; if (img.complete) res(); });
-              const detector = new window.TextDetector();
-              const blocks = await detector.detect(img);
-              autoDetectedText = blocks.map(b => b.rawValue).filter(Boolean).join('\n');
-            }
-          } catch (err) {
-            autoDetectedText = '';
-          }
-
-          if (autoDetectedText.trim()) {
-            $('nutrOcrPasteText').value = autoDetectedText;
-            const parsed = applyParsedNutritionToModal(autoDetectedText);
-            status.textContent = parsed.matchedCount > 0
-              ? `✅ 已從照片自動辨識 ${parsed.matchedCount} 項數值！請對照圖片核對`
-              : '已讀取圖片文字，可微調下方文字後再點「解析並填入」';
-          } else {
-            status.textContent = '已載入營養標示照片！目前瀏覽器無內建中文 OCR，可對照照片填寫或貼上手機「原況文字」一鍵解析';
-            const fb = $('nutrParseFeedback');
-            fb.classList.remove('hidden');
-            fb.className = 'text-xs text-[var(--muted-foreground)]';
-            fb.textContent = '提示：用 iPhone／Mac 照片複製文字貼入上方框即自動填入；或直接將這張照片傳到聊天視窗給我，我幫您直接辨識建檔！';
-          }
+          runNutritionPhotoOcr();
         };
         reader.readAsDataURL(file);
       });
 
-      $('btnClearNutrPhoto').addEventListener('click', resetNutrPhotoUI);
+      $('btnClearNutrPhoto').addEventListener('click', () => {
+        ocrRunSeq++;
+        resetNutrPhotoUI();
+      });
       $('btnRotateNutrPhoto').addEventListener('click', () => {
         nutrPhotoRotateDeg = (nutrPhotoRotateDeg + 90) % 360;
         $('nutrPhotoPreviewImg').style.transform = `rotate(${nutrPhotoRotateDeg}deg)`;
+      });
+      $('btnRerunNutrOcr').addEventListener('click', () => {
+        runNutritionPhotoOcr();
       });
       $('btnZoomNutrPhoto').addEventListener('click', () => {
         nutrPhotoZoomed = !nutrPhotoZoomed;
