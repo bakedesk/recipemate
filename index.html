@@ -1145,7 +1145,7 @@
                     </div>
 
                     <div>
-                      <label class="block font-medium text-[var(--muted-foreground)] mb-1">保存方式／此規格出貨備註</label>
+                      <label class="block font-medium text-[var(--muted-foreground)] mb-1">保存方式／品項共用備註（本口味所有規格共用，同步至貼紙）</label>
                       <input id="prodNotes" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
                     </div>
                   </div>
@@ -1313,15 +1313,100 @@
                   <span class="text-[var(--muted-foreground)]">符合台灣食藥署包裝食品營養標示格式</span>
                 </div>
 
-                <!-- Variant Switcher Bar + Quick Weight Adjust -->
-                <div id="nutritionVariantBar" class="space-y-3 pb-3 border-b border-[var(--card-border)]">
+                <!-- STEP 1: 品項共用貼紙與標示設定（全規格共用，不用重複填寫） -->
+                <div class="studio-card">
+                  <div class="studio-card-header">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="step-badge">1</span>
+                      <h2 class="text-sm font-bold">品項共用貼紙設定</h2>
+                      <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-[var(--secondary)] text-[var(--primary)]">本口味所有規格共用（單片／罐裝／禮盒免重填）</span>
+                    </div>
+                    <button id="btnOpenLabelSettings" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer shrink-0">
+                      ⚙️ 設定工作室格式
+                    </button>
+                  </div>
+                  <div class="p-4 space-y-3 text-xs">
+                    <!-- Row 1 & 2: Sticker Size, Layout Mode, Storage Note & Shelf Period -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                      <div>
+                        <label for="niimbotStickerSize" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙尺寸（寬 × 高）</label>
+                        <select id="niimbotStickerSize" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">
+                          <option value="70x50">70 × 50 mm 橫式（目前使用・單張左右）</option>
+                          <option value="80x50">80 × 50 mm 橫式（未來升級・全 ≥2mm）</option>
+                          <option value="60x40">60 × 40 mm 橫式（小包裝）</option>
+                          <option value="50x70">50 × 70 mm 直式（上下排版）</option>
+                          <option value="50x80">50 × 80 mm 直式（上下排版）</option>
+                          <option value="custom">自訂尺寸 (mm)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="niimbotLayoutMode" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙排版模式</label>
+                        <select id="niimbotLayoutMode" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">
+                          <option value="landscape">單張橫式・左右雙欄（推薦・只要貼一張）</option>
+                          <option value="single">單張直式・上下排版</option>
+                          <option value="split">拆成兩張（貼紙①基本 ＋ 貼紙②營養）</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="niimbotStorageNote" class="block text-[var(--muted-foreground)] font-medium mb-1">保存方式／食用說明（全規格共用・清空即不印）</label>
+                        <input id="niimbotStorageNote" type="text" placeholder="例：食用前退冰到常溫／陰涼乾燥處" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium" />
+                      </div>
+                      <div>
+                        <label for="niimbotShelfPeriod" class="block text-[var(--muted-foreground)] font-medium mb-1">保存期限（全規格共用・清空即不印）</label>
+                        <input id="niimbotShelfPeriod" type="text" placeholder="例：冷藏 14 天 / 冷凍 30 天" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold" />
+                      </div>
+                    </div>
+
+                    <div id="niimbotCustomSizeWrap" class="hidden flex items-center gap-1.5">
+                      <span class="text-[var(--muted-foreground)]">自訂寬 × 高：</span>
+                      <input id="niimbotCustomW" type="number" min="25" max="150" step="1" value="70" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
+                      <span class="text-[var(--muted-foreground)]">×</span>
+                      <input id="niimbotCustomH" type="number" min="25" max="150" step="1" value="50" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
+                      <span class="text-[var(--muted-foreground)]">mm</span>
+                    </div>
+
+                    <!-- Row 2: Reusable NIIMBOT Template Mode Switcher -->
+                    <div class="pt-2.5 border-t border-[var(--card-border)] space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[var(--muted-foreground)] font-medium">有效日期印製方式（全規格共用）：</span>
+                        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-[11px] font-semibold">
+                          <button id="btnDateModeTemplate" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">🏷️ 精臣範本底圖（日期留白）</button>
+                          <button id="btnDateModeFixed" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">📅 本批直接印出日期</button>
+                        </div>
+                      </div>
+
+                      <!-- Template mode tip -->
+                      <div id="niimbotTemplateModeTip" class="hidden p-2 rounded-md bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+                        💡 <strong>在精臣 App 存成固定範本（以後免再重新做圖）</strong>：把這張「日期留白底圖」設為滿版背景，再於「有效日期：」後方空白處疊加一個精臣「<strong>日期／時間</strong>」文字框（可設自動＋天數）並存成商品範本，每批出爐直接開啟範本列印即可！
+                      </div>
+
+                      <!-- Fixed date input + quick buttons -->
+                      <div id="niimbotFixedDateWrap" class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <input id="niimbotExpiryDate" type="text" placeholder="例：2026/12/29（可點右側快算）" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold tabular-nums" />
+                          <div class="flex flex-wrap items-center gap-1 text-[11px]">
+                            <span class="text-[var(--muted-foreground)]">快算：</span>
+                            <button type="button" data-exp-days="4" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+4天</button>
+                            <button type="button" data-exp-days="7" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+7天</button>
+                            <button type="button" data-exp-days="14" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+14天</button>
+                            <button type="button" data-exp-days="30" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+30天</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- STEP 2: 選擇或新增各規格（自動沿用上方貼紙與保存說明，僅調整重量／份數） -->
+                <div id="nutritionVariantBar" class="studio-card p-4 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">產品規格：</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="step-badge">2</span>
+                      <span class="text-sm font-bold">選擇或新增產品規格</span>
                       <div id="nutritionVariantTabs" class="flex flex-wrap items-center gap-1.5"></div>
                     </div>
-                    <button id="btnAddVariantNutrition" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
-                      ＋ 新增規格
+                    <button id="btnAddVariantNutrition" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                      ＋ 新增規格（自動沿用共用設定）
                     </button>
                   </div>
                   <div id="nutritionVariantQuickEdit" class="notion-callout flex flex-wrap items-center gap-3 text-xs">
@@ -1390,101 +1475,23 @@
                     </div>
                   </div>
 
-                  <!-- Right: NIIMBOT Sticker Studio Card + Weight-Sorted Ingredient List + Sources -->
+                  <!-- Right: NIIMBOT Live Sticker Preview & Output + Weight-Sorted Ingredient List + Sources -->
                   <div class="xl:col-span-6 space-y-7">
-                    <!-- 🏷️ 精臣貼紙機（NIIMBOT）一鍵套版與輸出 -->
+                    <!-- 🏷️ 精臣實印貼紙即時預覽與下載（依目前規格自動套入） -->
                     <div class="studio-card">
                       <div class="studio-card-header">
-                        <h2 class="text-sm font-bold">🏷️ 精臣貼紙機（NIIMBOT）一鍵套版</h2>
-                        <button id="btnOpenLabelSettings" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
-                          ⚙️ 設定工作室格式
-                        </button>
+                        <h2 class="text-sm font-bold">🏷️ 精臣貼紙即時預覽與下載</h2>
+                        <span id="niimbotActiveVariantBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-[var(--secondary)] text-[var(--primary)] tabular-nums">目前規格</span>
                       </div>
                       <div class="p-4 space-y-3 text-xs">
-                        <!-- Sticker Size & Layout Mode Picker -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div>
-                            <label for="niimbotStickerSize" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙尺寸（寬 × 高）</label>
-                            <select id="niimbotStickerSize" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">
-                              <option value="70x50">70 × 50 mm 橫式（目前使用・單張左右）</option>
-                              <option value="80x50">80 × 50 mm 橫式（未來升級・全 ≥2mm）</option>
-                              <option value="60x40">60 × 40 mm 橫式（小包裝）</option>
-                              <option value="50x70">50 × 70 mm 直式（上下排版）</option>
-                              <option value="50x80">50 × 80 mm 直式（上下排版）</option>
-                              <option value="custom">自訂尺寸 (mm)</option>
-                            </select>
-                          </div>
-                          <div>
-                            <label for="niimbotLayoutMode" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙排版模式</label>
-                            <select id="niimbotLayoutMode" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">
-                              <option value="landscape">單張橫式・左右雙欄（推薦・只要貼一張）</option>
-                              <option value="single">單張直式・上下排版</option>
-                              <option value="split">拆成兩張（貼紙①基本 ＋ 貼紙②營養）</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div id="niimbotCustomSizeWrap" class="hidden flex items-center gap-1.5">
-                          <span class="text-[var(--muted-foreground)]">自訂寬 × 高：</span>
-                          <input id="niimbotCustomW" type="number" min="25" max="150" step="1" value="70" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
-                          <span class="text-[var(--muted-foreground)]">×</span>
-                          <input id="niimbotCustomH" type="number" min="25" max="150" step="1" value="50" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
-                          <span class="text-[var(--muted-foreground)]">mm</span>
-                        </div>
-
                         <!-- Live Taiwan TFDA 2mm Font-Size Compliance Banner -->
                         <div id="niimbotComplianceBox" class="p-2.5 rounded-lg border text-xs leading-relaxed"></div>
 
-                        <!-- Per-Variant Storage Note, Shelf Life & Reusable Template / Date Mode -->
-                        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-2.5">
-                          <!-- Storage Note + Shelf Period (both editable right here and reflected live on sticker) -->
-                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
-                            <div>
-                              <label for="niimbotStorageNote" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">保存方式／食用說明（清空即不印）</label>
-                              <input id="niimbotStorageNote" type="text" placeholder="例：食用前退冰到常溫／陰涼乾燥處" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-medium" />
-                            </div>
-                            <div>
-                              <label for="niimbotShelfPeriod" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">保存期限（直接印在貼紙上）</label>
-                              <input id="niimbotShelfPeriod" type="text" placeholder="例：冷藏 14 天 / 冷凍 30 天" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold" />
-                            </div>
-                          </div>
-
-                          <!-- Reusable NIIMBOT Template Mode Switcher -->
-                          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                              <span class="text-[var(--muted-foreground)] font-medium">有效日期印製方式：</span>
-                              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-[11px] font-semibold">
-                                <button id="btnDateModeTemplate" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">🏷️ 精臣範本底圖（日期留白）</button>
-                                <button id="btnDateModeFixed" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">📅 本批直接印出日期</button>
-                              </div>
-                            </div>
-
-                            <!-- Template mode tip -->
-                            <div id="niimbotTemplateModeTip" class="hidden p-2 rounded-md bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)] leading-relaxed">
-                              💡 <strong>在精臣 App 存成固定範本（以後免再重新做圖）</strong>：把這張「日期留白底圖」設為滿版背景，再於「有效日期：」後方空白處疊加一個精臣「<strong>日期／時間</strong>」文字框（可設自動＋天數）並存成商品範本，每批出爐直接開啟範本列印即可！
-                            </div>
-
-                            <!-- Fixed date input + quick buttons -->
-                            <div id="niimbotFixedDateWrap" class="space-y-1.5">
-                              <div class="flex flex-wrap items-center gap-2">
-                                <input id="niimbotExpiryDate" type="text" placeholder="例：2026/12/29（可點右側快算）" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold tabular-nums" />
-                                <div class="flex flex-wrap items-center gap-1 text-[11px]">
-                                  <span class="text-[var(--muted-foreground)]">快算：</span>
-                                  <button type="button" data-exp-days="4" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+4天</button>
-                                  <button type="button" data-exp-days="7" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+7天</button>
-                                  <button type="button" data-exp-days="14" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+14天</button>
-                                  <button type="button" data-exp-days="30" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+30天</button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
                         <!-- Live Visual Sticker Preview (Exact 300 DPI WYSIWYG) -->
                         <div class="space-y-1.5">
-                          <div class="flex items-center justify-between">
-                            <span class="font-medium text-[var(--muted-foreground)]">精臣實印貼紙即時預覽（純黑白 300 DPI）：</span>
-                            <span id="niimbotCanvasDimLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">70 × 50 mm</span>
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-medium text-[var(--muted-foreground)]">實印貼紙即時預覽（純黑白 300 DPI）：</span>
+                            <span id="niimbotCanvasDimLabel" class="font-mono text-[11px] text-[var(--muted-foreground)] text-right">70 × 50 mm</span>
                           </div>
                           <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] flex items-center justify-center">
                             <canvas id="niimbotLiveCanvas" class="max-w-full h-auto rounded-lg shadow-sm border border-[#d4d4d0] bg-white" style="max-height: 290px;"></canvas>
@@ -2859,7 +2866,7 @@
         targetMarginPct: base ? (base.targetMarginPct ?? 55) : 55,
         channelFeePct: base ? (base.channelFeePct ?? 0) : 0,
         actualPrice: base ? (base.actualPrice ?? 0) : 0,
-        notes: base ? (base.notes || '') : '',
+        notes: prod.storageNoteSet ? String(prod.storageNote || '') : (base ? (base.notes || '') : ''),
         items: base ? JSON.parse(JSON.stringify(base.items || [])) : []
       };
       vars.push(newVar);
@@ -2870,7 +2877,7 @@
         $(focusInputId).focus();
         if (typeof $(focusInputId).select === 'function') $(focusInputId).select();
       }
-      showToast(`已新增「${newVar.name}」，可修改規格名稱與各半成品重量！`);
+      showToast(`已新增「${newVar.name}」（自動沿用品項共用貼紙與保存說明），可調整規格名稱與重量！`);
       return newVar;
     }
 
@@ -4559,7 +4566,7 @@
         `<option value="${escapeHtml(c.id)}" ${c.id === prod.categoryId ? 'selected' : ''}>${escapeHtml((c.icon || '🍰') + ' ' + c.name)}</option>`
       ).join('');
       populateVariantAssemblyInputs(v);
-      $('prodNotes').value = v.notes || '';
+      $('prodNotes').value = getProductSharedLabelFields(prod).storageNote;
       $('priceTargetMargin').value = v.targetMarginPct ?? 55;
       $('labelTargetMargin').textContent = (v.targetMarginPct ?? 55) + '%';
       $('priceChannelFee').value = v.channelFeePct ?? 0;
@@ -6730,25 +6737,81 @@
       return { widthMm: w, heightMm: h, label: `${w} × ${h} mm ${orientTag}` };
     }
 
+    function getProductSharedLabelFields(prod, profile = getLabelProfile()) {
+      const vars = (prod && Array.isArray(prod.variants)) ? prod.variants : [];
+      const activeV = prod ? getActiveVariant(prod) : null;
+
+      // 1. Shared storageNote (保存方式／食用說明) across all variants of this product
+      let storageNote = '';
+      if (prod && prod.storageNoteSet) {
+        storageNote = String(prod.storageNote || '').trim();
+      } else if (prod && typeof prod.storageNote === 'string' && prod.storageNote.trim()) {
+        storageNote = prod.storageNote.trim();
+      } else {
+        const legacyNoteVar = (activeV && (activeV.notesSet || (typeof activeV.notes === 'string' && activeV.notes.trim())))
+          ? activeV
+          : vars.find(x => x && (x.notesSet || (typeof x.notes === 'string' && x.notes.trim())));
+        if (legacyNoteVar) {
+          storageNote = String(legacyNoteVar.notes || '').trim();
+        } else {
+          storageNote = (profile.shelfLife || '').trim();
+        }
+      }
+
+      // 2. Shared shelfPeriod (保存期限) across all variants of this product
+      let shelfPeriod = '';
+      if (prod && prod.shelfPeriodSet) {
+        shelfPeriod = String(prod.shelfPeriod || '').trim();
+      } else if (prod && typeof prod.shelfPeriod === 'string' && prod.shelfPeriod.trim()) {
+        shelfPeriod = prod.shelfPeriod.trim();
+      } else {
+        const legacySpVar = (activeV && (activeV.shelfPeriodSet || (typeof activeV.shelfPeriod === 'string' && activeV.shelfPeriod.trim())))
+          ? activeV
+          : vars.find(x => x && (x.shelfPeriodSet || (typeof x.shelfPeriod === 'string' && x.shelfPeriod.trim())));
+        if (legacySpVar) {
+          shelfPeriod = String(legacySpVar.shelfPeriod || '').trim();
+        } else {
+          shelfPeriod = (profile.shelfPeriod || '').trim();
+        }
+      }
+
+      // 3. Shared expiryDate (有效日期) across all variants of this product
+      let expiryDateRaw = '';
+      if (prod && typeof prod.expiryDate === 'string' && prod.expiryDate.trim()) {
+        expiryDateRaw = prod.expiryDate.trim();
+      } else {
+        const legacyEdVar = (activeV && typeof activeV.expiryDate === 'string' && activeV.expiryDate.trim())
+          ? activeV
+          : vars.find(x => x && typeof x.expiryDate === 'string' && x.expiryDate.trim());
+        if (legacyEdVar) expiryDateRaw = legacyEdVar.expiryDate.trim();
+      }
+
+      return { storageNote, shelfPeriod, expiryDateRaw };
+    }
+
     function getVariantLabelFields(prod, v, profile = getLabelProfile()) {
       const calc = calculateProduct(prod, v);
+      const shared = getProductSharedLabelFields(prod, profile);
       const prodDisplayName = (v && v.name && !/^標準/.test(v.name))
         ? `${prod.name}（${v.name}）`
         : prod.name;
       const ingText = calc.ingredientsByWeight.length > 0
         ? calc.ingredientsByWeight.map(x => x.name).join('、')
         : '—';
-      const shelfPeriod = (v && (v.shelfPeriodSet || (typeof v.shelfPeriod === 'string' && v.shelfPeriod.trim())))
-        ? String(v.shelfPeriod || '').trim()
-        : (profile.shelfPeriod || '');
       const isBlankDate = Boolean(profile.blankExpiryTemplate);
       const expiryDate = isBlankDate
         ? ''
-        : ((v && typeof v.expiryDate === 'string' && v.expiryDate.trim()) ? v.expiryDate.trim() : '詳見包裝標示');
-      const shelfLife = (v && (v.notesSet || (typeof v.notes === 'string' && v.notes.trim())))
-        ? String(v.notes || '').trim()
-        : (profile.shelfLife || '');
-      return { calc, prodDisplayName, ingText, shelfPeriod, expiryDate, isBlankDate, shelfLife };
+        : (shared.expiryDateRaw || '詳見包裝標示');
+      return {
+        calc,
+        prodDisplayName,
+        ingText,
+        shelfPeriod: shared.shelfPeriod,
+        expiryDate,
+        expiryDateRaw: shared.expiryDateRaw,
+        isBlankDate,
+        shelfLife: shared.storageNote
+      };
     }
 
     function buildNutritionTableText(prod, compact = false) {
@@ -7263,7 +7326,7 @@
       if ($('niimbotSplitDownloadRow')) $('niimbotSplitDownloadRow').classList.toggle('hidden', profile.layoutMode !== 'split');
       if ($('niimbotSingleDownloadRow')) $('niimbotSingleDownloadRow').classList.toggle('hidden', profile.layoutMode === 'split');
 
-      // Populate per-variant storage note, shelf period & expiry date inputs (without clobbering active typing)
+      // Populate shared product-level storage note, shelf period & expiry date inputs (without clobbering active typing)
       const snEl = $('niimbotStorageNote');
       if (snEl && document.activeElement !== snEl) {
         snEl.value = f.shelfLife;
@@ -7274,7 +7337,11 @@
       }
       const edEl = $('niimbotExpiryDate');
       if (edEl && document.activeElement !== edEl) {
-        edEl.value = (v && typeof v.expiryDate === 'string') ? v.expiryDate : '';
+        edEl.value = f.expiryDateRaw || '';
+      }
+      const activeVarBadge = $('niimbotActiveVariantBadge');
+      if (activeVarBadge && v) {
+        activeVarBadge.textContent = `目前規格：${v.name} · ${fmtNum(f.calc.unitWeightG, 0)}g`;
       }
 
       // Sync Reusable Template vs Fixed Date mode pills & hints
@@ -8815,10 +8882,10 @@
 
       $('prodNotes').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
-        const v = getActiveVariant(p);
-        if (!p || !v) return;
-        v.notes = e.target.value;
-        v.notesSet = true;
+        if (!p) return;
+        p.storageNote = e.target.value;
+        p.storageNoteSet = true;
+        ensureProductVariants(p).forEach(vr => { vr.notes = e.target.value; vr.notesSet = true; });
         saveState();
         renderProductCalculations(p, true);
       });
@@ -8956,22 +9023,21 @@
 
       $('niimbotStorageNote').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
-        const v = getActiveVariant(p);
-        if (!p || !v) return;
-        v.notes = e.target.value;
-        v.notesSet = true;
+        if (!p) return;
+        p.storageNote = e.target.value;
+        p.storageNoteSet = true;
+        ensureProductVariants(p).forEach(vr => { vr.notes = e.target.value; vr.notesSet = true; });
         if ($('prodNotes') && document.activeElement !== $('prodNotes')) {
-          $('prodNotes').value = v.notes;
+          $('prodNotes').value = p.storageNote;
         }
         saveState();
         renderNiimbotCard(p);
       });
       $('niimbotShelfPeriod').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
-        const v = getActiveVariant(p);
-        if (!p || !v) return;
-        v.shelfPeriod = e.target.value;
-        v.shelfPeriodSet = true;
+        if (!p) return;
+        p.shelfPeriod = e.target.value;
+        p.shelfPeriodSet = true;
         saveState();
         renderNiimbotCard(p);
       });
@@ -8991,9 +9057,8 @@
 
       $('niimbotExpiryDate').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
-        const v = getActiveVariant(p);
-        if (!p || !v) return;
-        v.expiryDate = e.target.value;
+        if (!p) return;
+        p.expiryDate = e.target.value;
         saveState();
         renderNiimbotCard(p);
       });
@@ -9004,9 +9069,8 @@
           d.setDate(d.getDate() + days);
           const dateStr = formatDateYmd(d);
           const p = findProd(state.activeProductId);
-          const v = getActiveVariant(p);
-          if (!p || !v) return;
-          v.expiryDate = dateStr;
+          if (!p) return;
+          p.expiryDate = dateStr;
           $('niimbotExpiryDate').value = dateStr;
           const prev = getLabelProfile();
           if (prev.blankExpiryTemplate) {
@@ -9014,7 +9078,7 @@
           }
           saveState();
           renderNiimbotCard(p);
-          showToast(`已設定有效日期：${dateStr}（今天 +${days} 天）`);
+          showToast(`已設定全規格共用有效日期：${dateStr}（今天 +${days} 天）`);
         });
       });
 
