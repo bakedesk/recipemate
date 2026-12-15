@@ -1435,24 +1435,48 @@
                         <!-- Live Taiwan TFDA 2mm Font-Size Compliance Banner -->
                         <div id="niimbotComplianceBox" class="p-2.5 rounded-lg border text-xs leading-relaxed"></div>
 
-                        <!-- Per-Variant Shelf Life & Expiry Date Quick Inputs -->
-                        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+                        <!-- Per-Variant Storage Note, Shelf Life & Reusable Template / Date Mode -->
+                        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-2.5">
+                          <!-- Storage Note + Shelf Period (both editable right here and reflected live on sticker) -->
                           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                             <div>
-                              <label for="niimbotShelfPeriod" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">保存期限（直接印在貼紙上）</label>
-                              <input id="niimbotShelfPeriod" type="text" placeholder="例：冷凍有效期限 / 常溫 7 天" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold" />
+                              <label for="niimbotStorageNote" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">保存方式／食用說明（清空即不印）</label>
+                              <input id="niimbotStorageNote" type="text" placeholder="例：食用前退冰到常溫／陰涼乾燥處" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-medium" />
                             </div>
                             <div>
-                              <label for="niimbotExpiryDate" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">有效日期（自動帶入貼紙）</label>
-                              <input id="niimbotExpiryDate" type="text" placeholder="例：2026/12/21（可點下方快算）" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold tabular-nums" />
+                              <label for="niimbotShelfPeriod" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">保存期限（直接印在貼紙上）</label>
+                              <input id="niimbotShelfPeriod" type="text" placeholder="例：冷藏 14 天 / 冷凍 30 天" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold" />
                             </div>
                           </div>
-                          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                            <span class="text-[var(--muted-foreground)]">有效日期快算（以今天起算）：</span>
-                            <button type="button" data-exp-days="4" class="px-2 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+4天</button>
-                            <button type="button" data-exp-days="7" class="px-2 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+7天</button>
-                            <button type="button" data-exp-days="14" class="px-2 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+14天</button>
-                            <button type="button" data-exp-days="30" class="px-2 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+30天</button>
+
+                          <!-- Reusable NIIMBOT Template Mode Switcher -->
+                          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <span class="text-[var(--muted-foreground)] font-medium">有效日期印製方式：</span>
+                              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-[11px] font-semibold">
+                                <button id="btnDateModeTemplate" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">🏷️ 精臣範本底圖（日期留白）</button>
+                                <button id="btnDateModeFixed" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">📅 本批直接印出日期</button>
+                              </div>
+                            </div>
+
+                            <!-- Template mode tip -->
+                            <div id="niimbotTemplateModeTip" class="hidden p-2 rounded-md bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+                              💡 <strong>在精臣 App 存成固定範本（以後免再重新做圖）</strong>：把這張「日期留白底圖」設為滿版背景，再於「有效日期：」後方空白處疊加一個精臣「<strong>日期／時間</strong>」文字框（可設自動＋天數）並存成商品範本，每批出爐直接開啟範本列印即可！
+                            </div>
+
+                            <!-- Fixed date input + quick buttons -->
+                            <div id="niimbotFixedDateWrap" class="space-y-1.5">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <input id="niimbotExpiryDate" type="text" placeholder="例：2026/12/29（可點右側快算）" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold tabular-nums" />
+                                <div class="flex flex-wrap items-center gap-1 text-[11px]">
+                                  <span class="text-[var(--muted-foreground)]">快算：</span>
+                                  <button type="button" data-exp-days="4" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+4天</button>
+                                  <button type="button" data-exp-days="7" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+7天</button>
+                                  <button type="button" data-exp-days="14" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+14天</button>
+                                  <button type="button" data-exp-days="30" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+30天</button>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         </div>
 
@@ -6675,6 +6699,7 @@
         shelfLife: p.shelfLife !== undefined ? p.shelfLife : '請置於陰涼乾燥處，避免陽光直射，開封後請儘速食用',
         stickerSize,
         layoutMode,
+        blankExpiryTemplate: p.blankExpiryTemplate !== undefined ? Boolean(p.blankExpiryTemplate) : true,
         customWidthMm: Math.max(25, Math.min(150, Number(p.customWidthMm) || 70)),
         customHeightMm: Math.max(25, Math.min(150, Number(p.customHeightMm) || 50)),
         textTemplate: tpl,
@@ -6713,16 +6738,17 @@
       const ingText = calc.ingredientsByWeight.length > 0
         ? calc.ingredientsByWeight.map(x => x.name).join('、')
         : '—';
-      const shelfPeriod = (v && typeof v.shelfPeriod === 'string' && v.shelfPeriod.trim())
-        ? v.shelfPeriod.trim()
+      const shelfPeriod = (v && (v.shelfPeriodSet || (typeof v.shelfPeriod === 'string' && v.shelfPeriod.trim())))
+        ? String(v.shelfPeriod || '').trim()
         : (profile.shelfPeriod || '');
-      const expiryDate = (v && typeof v.expiryDate === 'string' && v.expiryDate.trim())
-        ? v.expiryDate.trim()
-        : '詳見包裝標示';
-      const shelfLife = (v && v.notes && v.notes.trim())
-        ? v.notes.trim()
+      const isBlankDate = Boolean(profile.blankExpiryTemplate);
+      const expiryDate = isBlankDate
+        ? ''
+        : ((v && typeof v.expiryDate === 'string' && v.expiryDate.trim()) ? v.expiryDate.trim() : '詳見包裝標示');
+      const shelfLife = (v && (v.notesSet || (typeof v.notes === 'string' && v.notes.trim())))
+        ? String(v.notes || '').trim()
         : (profile.shelfLife || '');
-      return { calc, prodDisplayName, ingText, shelfPeriod, expiryDate, shelfLife };
+      return { calc, prodDisplayName, ingText, shelfPeriod, expiryDate, isBlankDate, shelfLife };
     }
 
     function buildNutritionTableText(prod, compact = false) {
@@ -6764,7 +6790,7 @@
 
       const tailLines = [];
       if (f.shelfPeriod) tailLines.push(`保存期限：${f.shelfPeriod}`);
-      if (f.expiryDate) tailLines.push(`有效日期：${f.expiryDate}`);
+      tailLines.push(f.isBlankDate ? '有效日期：' : `有效日期：${f.expiryDate}`);
       if (profile.studioName) tailLines.push(`負責廠商：${profile.studioName}`);
       if (profile.phone) tailLines.push(`電話：${profile.phone}`);
       if (profile.address) tailLines.push(`地址：${profile.address}`);
@@ -6785,7 +6811,7 @@
         '{淨重}': `${fmtNum(f.calc.unitWeightG, 1)} 公克`,
         '{過敏原}': (profile.allergens || '').trim(),
         '{保存期限}': f.shelfPeriod,
-        '{有效日期}': f.expiryDate,
+        '{有效日期}': f.isBlankDate ? '（精臣範本留白）' : f.expiryDate,
         '{保存方式}': f.shelfLife,
         '{負責廠商}': (profile.studioName || '').trim(),
         '{電話}': (profile.phone || '').trim(),
@@ -6956,6 +6982,7 @@
       ctx.save();
       const f = getVariantLabelFields(prod, v, profile);
       const isLandscape = Boolean(opts.landscapeStyle);
+      const isPreview = Boolean(opts.isPreview);
       const metaLine = [
         `淨重：${fmtNum(f.calc.unitWeightG, 1)}公克`,
         profile.origin ? `原產地：${profile.origin}` : ''
@@ -6972,7 +6999,9 @@
         profile.allergens ? { text: `過敏原：${profile.allergens}`, mandatory: false, gapAfter: 2 } : null,
         f.shelfLife ? { text: isLandscape ? f.shelfLife : `保存方式：${f.shelfLife}`, mandatory: false, gapAfter: isLandscape ? 8 : 2 } : null,
         f.shelfPeriod ? { text: `保存期限：${f.shelfPeriod}`, mandatory: false, gapAfter: 2 } : null,
-        f.expiryDate ? { text: `有效日期：${f.expiryDate}`, mandatory: true, gapAfter: 2 } : null,
+        f.isBlankDate
+          ? { text: '有效日期：2026/12/29', mandatory: true, isBlankExpiry: true, gapAfter: 4 }
+          : (f.expiryDate ? { text: `有效日期：${f.expiryDate}`, mandatory: true, gapAfter: 2 } : null),
         profile.studioName ? { text: `負責廠商：${profile.studioName}`, mandatory: true, gapAfter: 2 } : null,
         contactLine ? { text: contactLine, mandatory: false, gapAfter: 0 } : null
       ].filter(Boolean);
@@ -6996,7 +7025,7 @@
           const lines = wrapCjkCanvasLines(ctx, entry.text, contentW);
           const lh = Math.round(ef * (isLandscape ? 1.24 : 1.26));
           neededH += lines.length * lh + (entry.gapAfter || 0);
-          return { lines, font: ef, weight, lh, gapAfter: entry.gapAfter || 0 };
+          return { lines, font: ef, weight, lh, gapAfter: entry.gapAfter || 0, isBlankExpiry: Boolean(entry.isBlankExpiry) };
         });
 
         if (neededH <= availH || bodyFont <= 13) {
@@ -7018,8 +7047,42 @@
 
           renderedBlocks.forEach(blk => {
             ctx.font = `${blk.weight} ${blk.font}px ${fontStack}`;
+            if (blk.isBlankExpiry) {
+              // Reusable NIIMBOT template mode: print ONLY "有效日期：" and reserve pure white space for NIIMBOT date object
+              if (curY + blk.lh <= topY + availH + 4) {
+                ctx.fillStyle = '#000000';
+                ctx.fillText('有效日期：', padX, curY);
+                if (isPreview) {
+                  // On-screen preview ONLY (never drawn on exported .png): show subtle dashed guide where NIIMBOT date goes
+                  const lblW = ctx.measureText('有效日期：').width;
+                  const sameLine = blk.lines.length <= 1 && (contentW - lblW) >= Math.round(blk.font * 4.5);
+                  const boxX = sameLine ? (padX + lblW + 4) : padX;
+                  const boxY = sameLine ? (curY - 1) : (curY + blk.lh);
+                  const boxW = sameLine ? Math.max(80, contentW - lblW - 4) : contentW;
+                  const boxH = Math.max(22, blk.lh - 2);
+                  ctx.save();
+                  ctx.strokeStyle = '#60a5fa';
+                  ctx.fillStyle = 'rgba(239, 246, 255, 0.85)';
+                  ctx.lineWidth = 2;
+                  ctx.setLineDash([6, 4]);
+                  ctx.fillRect(boxX, boxY, boxW, boxH);
+                  ctx.strokeRect(boxX, boxY, boxW, boxH);
+                  ctx.setLineDash([]);
+                  ctx.fillStyle = '#2563eb';
+                  ctx.font = `600 ${Math.max(15, Math.round(blk.font * 0.62))}px ${fontStack}`;
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText('精臣留白（疊放日期）', boxX + boxW / 2, boxY + boxH / 2, boxW - 8);
+                  ctx.restore();
+                }
+                curY += blk.lines.length * blk.lh;
+              }
+              curY += blk.gapAfter;
+              return;
+            }
             blk.lines.forEach(l => {
               if (curY + blk.lh <= topY + availH + 4) {
+                ctx.fillStyle = '#000000';
                 ctx.fillText(l, padX, curY);
                 curY += blk.lh;
               }
@@ -7035,7 +7098,7 @@
       return { bodyFont, titleFont, mandatoryFont: Math.max(TFDA_MIN_FONT_PX, bodyFont) };
     }
 
-    function renderLandscapeStickerCanvas(canvas, prod) {
+    function renderLandscapeStickerCanvas(canvas, prod, opts = {}) {
       const v = getActiveVariant(prod);
       const calc = calculateProduct(prod, v);
       const profile = getLabelProfile();
@@ -7058,7 +7121,7 @@
       const rightW = Math.round(innerW * 0.525);
       const leftW = innerW - rightW - gapX;
 
-      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, leftW, innerH, NIIMBOT_FONT_STACK, { landscapeStyle: true });
+      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, leftW, innerH, NIIMBOT_FONT_STACK, { landscapeStyle: true, isPreview: Boolean(opts.isPreview) });
       const nutrRes = drawTfdaBoxOnCanvas(ctx, calc, applyZero, padX + leftW + gapX, padY, rightW, innerH, NIIMBOT_FONT_STACK, { compactSpace: true });
 
       return {
@@ -7073,7 +7136,7 @@
       };
     }
 
-    function renderSinglePortraitStickerCanvas(canvas, prod) {
+    function renderSinglePortraitStickerCanvas(canvas, prod, opts = {}) {
       const v = getActiveVariant(prod);
       const calc = calculateProduct(prod, v);
       const profile = getLabelProfile();
@@ -7096,7 +7159,7 @@
       const tfdaTop = hPx - padY - tfdaHeight;
       const topAvailH = tfdaTop - padY - 10;
 
-      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, contentW, topAvailH, NIIMBOT_FONT_STACK, { landscapeStyle: false });
+      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, contentW, topAvailH, NIIMBOT_FONT_STACK, { landscapeStyle: false, isPreview: Boolean(opts.isPreview) });
       const nutrRes = drawTfdaBoxOnCanvas(ctx, calc, applyZero, padX, tfdaTop, contentW, tfdaHeight, NIIMBOT_FONT_STACK, { compactSpace: true });
 
       return {
@@ -7111,7 +7174,7 @@
       };
     }
 
-    function renderSplitInfoCanvas(canvas, prod) {
+    function renderSplitInfoCanvas(canvas, prod, opts = {}) {
       const v = getActiveVariant(prod);
       const profile = getLabelProfile();
       const dim = getStickerDimensionsMm(profile);
@@ -7124,7 +7187,7 @@
       ctx.fillRect(0, 0, wPx, hPx);
       const padX = Math.max(18, Math.round(wPx * 0.04));
       const padY = Math.max(16, Math.round(hPx * 0.024));
-      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, wPx - padX * 2, hPx - padY * 2, NIIMBOT_FONT_STACK, { landscapeStyle: false });
+      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, wPx - padX * 2, hPx - padY * 2, NIIMBOT_FONT_STACK, { landscapeStyle: false, isPreview: Boolean(opts.isPreview) });
       return { dim, wPx, hPx, infoRes };
     }
 
@@ -7161,7 +7224,7 @@
     function renderSplitPreviewCanvas(canvas, prod) {
       const c1 = document.createElement('canvas');
       const c2 = document.createElement('canvas');
-      const r1 = renderSplitInfoCanvas(c1, prod);
+      const r1 = renderSplitInfoCanvas(c1, prod, { isPreview: true });
       const r2 = renderSplitNutrCanvas(c2, prod);
       const gap = 28;
       canvas.width = c1.width + c2.width + gap;
@@ -7189,6 +7252,7 @@
       if (!prod) return;
       const v = getActiveVariant(prod);
       const profile = getLabelProfile();
+      const f = getVariantLabelFields(prod, v, profile);
       if ($('niimbotStickerSize')) $('niimbotStickerSize').value = profile.stickerSize;
       if ($('niimbotLayoutMode')) $('niimbotLayoutMode').value = profile.layoutMode;
       if ($('niimbotCustomSizeWrap')) $('niimbotCustomSizeWrap').classList.toggle('hidden', profile.stickerSize !== 'custom');
@@ -7198,32 +7262,61 @@
       if ($('niimbotSplitDownloadRow')) $('niimbotSplitDownloadRow').classList.toggle('hidden', profile.layoutMode !== 'split');
       if ($('niimbotSingleDownloadRow')) $('niimbotSingleDownloadRow').classList.toggle('hidden', profile.layoutMode === 'split');
 
-      // Populate per-variant shelf life & expiry date inputs (without clobbering active typing)
+      // Populate per-variant storage note, shelf period & expiry date inputs (without clobbering active typing)
+      const snEl = $('niimbotStorageNote');
+      if (snEl && document.activeElement !== snEl) {
+        snEl.value = f.shelfLife;
+      }
       const spEl = $('niimbotShelfPeriod');
       if (spEl && document.activeElement !== spEl) {
-        spEl.value = (v && typeof v.shelfPeriod === 'string' && v.shelfPeriod) ? v.shelfPeriod : (profile.shelfPeriod || '');
+        spEl.value = f.shelfPeriod;
       }
       const edEl = $('niimbotExpiryDate');
       if (edEl && document.activeElement !== edEl) {
         edEl.value = (v && typeof v.expiryDate === 'string') ? v.expiryDate : '';
       }
 
+      // Sync Reusable Template vs Fixed Date mode pills & hints
+      const isTpl = Boolean(profile.blankExpiryTemplate);
+      const btnTpl = $('btnDateModeTemplate');
+      const btnFix = $('btnDateModeFixed');
+      const activeCls = 'px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm';
+      const inactiveCls = 'px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      if (btnTpl) btnTpl.className = isTpl ? activeCls : inactiveCls;
+      if (btnFix) btnFix.className = isTpl ? inactiveCls : activeCls;
+      if ($('niimbotTemplateModeTip')) $('niimbotTemplateModeTip').classList.toggle('hidden', !isTpl);
+      if ($('niimbotFixedDateWrap')) $('niimbotFixedDateWrap').classList.toggle('hidden', isTpl);
+
+      const dlSingleBtn = $('btnDownloadNiimbotPng');
+      if (dlSingleBtn) {
+        dlSingleBtn.textContent = isTpl
+          ? '🖨️ 下載精臣範本底圖 (.png)（日期留白・存成精臣固定範本）'
+          : `🖨️ 下載本批貼紙圖 (.png)（含有效日期：${f.expiryDate}）`;
+      }
+      const dlInfoBtn = $('btnDownloadNiimbotInfoPng');
+      if (dlInfoBtn) {
+        dlInfoBtn.textContent = isTpl
+          ? '🖨️ 下載貼紙① 範本底圖 (.png・日期留白)'
+          : '🖨️ 下載貼紙① 基本標示 (.png)';
+      }
+
       // Draw live 300 DPI WYSIWYG sticker preview & measure exact real font heights
       const liveCanvas = $('niimbotLiveCanvas') || document.createElement('canvas');
       let m;
       if (profile.layoutMode === 'landscape') {
-        m = renderLandscapeStickerCanvas(liveCanvas, prod);
+        m = renderLandscapeStickerCanvas(liveCanvas, prod, { isPreview: true });
       } else if (profile.layoutMode === 'split') {
         m = renderSplitPreviewCanvas(liveCanvas, prod);
       } else {
-        m = renderSinglePortraitStickerCanvas(liveCanvas, prod);
+        m = renderSinglePortraitStickerCanvas(liveCanvas, prod, { isPreview: true });
       }
 
       const dimLbl = $('niimbotCanvasDimLabel');
       if (dimLbl) {
+        const tplSuffix = isTpl ? '・範本底圖（藍框僅供預覽，下載圖為純白）' : '';
         dimLbl.textContent = m.mode === 'split'
-          ? `${m.dim.label} × 2 張（${m.wPx} × ${m.hPx} px）`
-          : `${m.dim.label}・單張（${m.wPx} × ${m.hPx} px）`;
+          ? `${m.dim.label} × 2 張（${m.wPx} × ${m.hPx} px）${tplSuffix}`
+          : `${m.dim.label}・單張（${m.wPx} × ${m.hPx} px）${tplSuffix}`;
       }
 
       // Render live TFDA 2mm compliance status based on actual drawn canvas font sizes
@@ -7298,13 +7391,17 @@
 
     function downloadNiimbotInfoPng(prod) {
       const v = getActiveVariant(prod);
+      const profile = getLabelProfile();
       const canvas = document.createElement('canvas');
-      const res = renderSplitInfoCanvas(canvas, prod);
+      const res = renderSplitInfoCanvas(canvas, prod, { isPreview: false });
       const suffix = v && v.name ? `_${v.name}` : '';
+      const modeTag = profile.blankExpiryTemplate ? '範本底圖_日期留白' : '貼紙1_基本標示';
       exportCanvasPng(
         canvas,
-        `${prod.name}${suffix}_精臣貼紙1_基本標示_${res.dim.widthMm}x${res.dim.heightMm}mm.png`,
-        `✅ 已下載貼紙① 基本標示+保存期限 (${res.dim.label} .png)！`
+        `${prod.name}${suffix}_精臣${modeTag}_${res.dim.widthMm}x${res.dim.heightMm}mm.png`,
+        profile.blankExpiryTemplate
+          ? `✅ 已下載貼紙① 範本底圖（日期純白留空，${res.dim.label} .png）！`
+          : `✅ 已下載貼紙① 基本標示+保存期限 (${res.dim.label} .png)！`
       );
     }
 
@@ -7325,13 +7422,16 @@
       const profile = getLabelProfile();
       const canvas = document.createElement('canvas');
       const res = (profile.layoutMode === 'landscape')
-        ? renderLandscapeStickerCanvas(canvas, prod)
-        : renderSinglePortraitStickerCanvas(canvas, prod);
+        ? renderLandscapeStickerCanvas(canvas, prod, { isPreview: false })
+        : renderSinglePortraitStickerCanvas(canvas, prod, { isPreview: false });
       const suffix = v && v.name ? `_${v.name}` : '';
+      const modeTag = profile.blankExpiryTemplate ? '精臣範本底圖_日期留白' : '精臣單張貼紙';
       exportCanvasPng(
         canvas,
-        `${prod.name}${suffix}_精臣單張貼紙_${res.dim.widthMm}x${res.dim.heightMm}mm.png`,
-        `✅ 已下載精臣單張黑白貼紙圖 (${res.dim.label} .png)！`
+        `${prod.name}${suffix}_${modeTag}_${res.dim.widthMm}x${res.dim.heightMm}mm.png`,
+        profile.blankExpiryTemplate
+          ? `✅ 已下載精臣範本底圖（日期已純白留空，可在精臣 App 存成固定範本！）`
+          : `✅ 已下載精臣單張黑白貼紙圖 (${res.dim.label} .png)！`
       );
     }
 
@@ -8712,7 +8812,15 @@
       $('prodAssemblyMinutes').addEventListener('input', () => recalcVariantAssemblyFromInputs(false));
       $('prodAssemblyWage').addEventListener('input', () => recalcVariantAssemblyFromInputs(true));
 
-      bindVariantInput('prodNotes', 'notes', false);
+      $('prodNotes').addEventListener('input', (e) => {
+        const p = findProd(state.activeProductId);
+        const v = getActiveVariant(p);
+        if (!p || !v) return;
+        v.notes = e.target.value;
+        v.notesSet = true;
+        saveState();
+        renderProductCalculations(p, true);
+      });
       bindVariantInput('priceTargetMargin', 'targetMarginPct', true);
       bindVariantInput('priceChannelFee', 'channelFeePct', true);
       bindVariantInput('priceActual', 'actualPrice', true);
@@ -8845,14 +8953,41 @@
       $('niimbotCustomW').addEventListener('input', () => updateNiimbotSizeProfile(false));
       $('niimbotCustomH').addEventListener('input', () => updateNiimbotSizeProfile(false));
 
+      $('niimbotStorageNote').addEventListener('input', (e) => {
+        const p = findProd(state.activeProductId);
+        const v = getActiveVariant(p);
+        if (!p || !v) return;
+        v.notes = e.target.value;
+        v.notesSet = true;
+        if ($('prodNotes') && document.activeElement !== $('prodNotes')) {
+          $('prodNotes').value = v.notes;
+        }
+        saveState();
+        renderNiimbotCard(p);
+      });
       $('niimbotShelfPeriod').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
         const v = getActiveVariant(p);
         if (!p || !v) return;
         v.shelfPeriod = e.target.value;
+        v.shelfPeriodSet = true;
         saveState();
         renderNiimbotCard(p);
       });
+      const setNiimbotDateMode = (blankTemplate) => {
+        const prev = getLabelProfile();
+        state.labelProfile = {
+          ...prev,
+          blankExpiryTemplate: Boolean(blankTemplate),
+          layoutV3: true
+        };
+        saveState();
+        const p = findProd(state.activeProductId);
+        if (p) renderNiimbotCard(p);
+      };
+      $('btnDateModeTemplate').addEventListener('click', () => setNiimbotDateMode(true));
+      $('btnDateModeFixed').addEventListener('click', () => setNiimbotDateMode(false));
+
       $('niimbotExpiryDate').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
         const v = getActiveVariant(p);
@@ -8872,6 +9007,10 @@
           if (!p || !v) return;
           v.expiryDate = dateStr;
           $('niimbotExpiryDate').value = dateStr;
+          const prev = getLabelProfile();
+          if (prev.blankExpiryTemplate) {
+            state.labelProfile = { ...prev, blankExpiryTemplate: false, layoutV3: true };
+          }
           saveState();
           renderNiimbotCard(p);
           showToast(`已設定有效日期：${dateStr}（今天 +${days} 天）`);
