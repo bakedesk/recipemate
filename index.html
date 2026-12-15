@@ -7113,12 +7113,13 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, wPx, hPx);
 
-      const padX = Math.max(18, Math.round(wPx * 0.026));
-      const padY = Math.max(14, Math.round(hPx * 0.026));
-      const gapX = Math.max(14, Math.round(wPx * 0.02));
+      // Safe thermal-printer bleed margins (3.5mm left/right, 2.0mm top/bottom) so edges never clip
+      const padX = Math.max(36, Math.round(3.5 * NIIMBOT_PX_PER_MM));
+      const padY = Math.max(20, Math.round(2.0 * NIIMBOT_PX_PER_MM));
+      const gapX = Math.max(14, Math.round(1.5 * NIIMBOT_PX_PER_MM));
       const innerW = wPx - padX * 2;
       const innerH = hPx - padY * 2;
-      const rightW = Math.round(innerW * 0.525);
+      const rightW = Math.round(innerW * 0.53);
       const leftW = innerW - rightW - gapX;
 
       const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, leftW, innerH, NIIMBOT_FONT_STACK, { landscapeStyle: true, isPreview: Boolean(opts.isPreview) });
@@ -7151,8 +7152,8 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, wPx, hPx);
 
-      const padX = Math.max(16, Math.round(wPx * 0.036));
-      const padY = Math.max(14, Math.round(hPx * 0.02));
+      const padX = Math.max(32, Math.round(3.2 * NIIMBOT_PX_PER_MM));
+      const padY = Math.max(20, Math.round(2.0 * NIIMBOT_PX_PER_MM));
       const contentW = wPx - padX * 2;
 
       const tfdaHeight = Math.round(hPx * (dim.heightMm >= 90 ? 0.44 : (dim.heightMm >= 80 ? 0.47 : 0.48)));
@@ -7185,8 +7186,8 @@
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, wPx, hPx);
-      const padX = Math.max(18, Math.round(wPx * 0.04));
-      const padY = Math.max(16, Math.round(hPx * 0.024));
+      const padX = Math.max(32, Math.round(3.2 * NIIMBOT_PX_PER_MM));
+      const padY = Math.max(20, Math.round(2.0 * NIIMBOT_PX_PER_MM));
       const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, wPx - padX * 2, hPx - padY * 2, NIIMBOT_FONT_STACK, { landscapeStyle: false, isPreview: Boolean(opts.isPreview) });
       return { dim, wPx, hPx, infoRes };
     }
@@ -7206,8 +7207,8 @@
       ctx.fillRect(0, 0, wPx, hPx);
       ctx.fillStyle = '#000000';
       ctx.strokeStyle = '#000000';
-      const padX = Math.max(18, Math.round(wPx * 0.04));
-      const padY = Math.max(16, Math.round(hPx * 0.024));
+      const padX = Math.max(32, Math.round(3.2 * NIIMBOT_PX_PER_MM));
+      const padY = Math.max(20, Math.round(2.0 * NIIMBOT_PX_PER_MM));
       const contentW = wPx - padX * 2;
       const prodDisplayName = (v && v.name && !/^標準/.test(v.name)) ? `${prod.name}（${v.name}）` : prod.name;
       const titleFont = Math.max(TFDA_MIN_FONT_PX + 2, Math.round(wPx * 0.05));
