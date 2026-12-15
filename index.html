@@ -1404,30 +1404,31 @@
                         <!-- Sticker Size & Layout Mode Picker -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           <div>
-                            <label for="niimbotStickerSize" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙尺寸</label>
+                            <label for="niimbotStickerSize" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙尺寸（寬 × 高）</label>
                             <select id="niimbotStickerSize" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">
-                              <option value="50x70">50 × 70 mm（目前使用）</option>
-                              <option value="50x80">50 × 80 mm（寬裕尺寸）</option>
-                              <option value="60x90">60 × 90 mm（單張全 ≥2mm 推薦）</option>
-                              <option value="40x60">40 × 60 mm（精巧小貼紙）</option>
-                              <option value="50x50">50 × 50 mm（方形貼紙）</option>
+                              <option value="70x50">70 × 50 mm 橫式（目前使用・單張左右）</option>
+                              <option value="80x50">80 × 50 mm 橫式（未來升級・全 ≥2mm）</option>
+                              <option value="60x40">60 × 40 mm 橫式（小包裝）</option>
+                              <option value="50x70">50 × 70 mm 直式（上下排版）</option>
+                              <option value="50x80">50 × 80 mm 直式（上下排版）</option>
                               <option value="custom">自訂尺寸 (mm)</option>
                             </select>
                           </div>
                           <div>
-                            <label for="niimbotLayoutMode" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙排版模式（法規 ≥2mm 考量）</label>
+                            <label for="niimbotLayoutMode" class="block text-[var(--muted-foreground)] font-medium mb-1">貼紙排版模式</label>
                             <select id="niimbotLayoutMode" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">
-                              <option value="split">拆成兩張合規（每字皆 ≥ 2mm，推薦）</option>
-                              <option value="single">單張合印（小包裝 &lt;80cm² 或大貼紙）</option>
+                              <option value="landscape">單張橫式・左右雙欄（推薦・只要貼一張）</option>
+                              <option value="single">單張直式・上下排版</option>
+                              <option value="split">拆成兩張（貼紙①基本 ＋ 貼紙②營養）</option>
                             </select>
                           </div>
                         </div>
 
                         <div id="niimbotCustomSizeWrap" class="hidden flex items-center gap-1.5">
                           <span class="text-[var(--muted-foreground)]">自訂寬 × 高：</span>
-                          <input id="niimbotCustomW" type="number" min="25" max="120" step="1" value="50" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
+                          <input id="niimbotCustomW" type="number" min="25" max="150" step="1" value="70" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
                           <span class="text-[var(--muted-foreground)]">×</span>
-                          <input id="niimbotCustomH" type="number" min="25" max="150" step="1" value="70" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
+                          <input id="niimbotCustomH" type="number" min="25" max="150" step="1" value="50" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-right tabular-nums font-semibold" />
                           <span class="text-[var(--muted-foreground)]">mm</span>
                         </div>
 
@@ -1439,7 +1440,7 @@
                           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                             <div>
                               <label for="niimbotShelfPeriod" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">保存期限（直接印在貼紙上）</label>
-                              <input id="niimbotShelfPeriod" type="text" placeholder="例：常溫 7 天 / 冷藏 14 天" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold" />
+                              <input id="niimbotShelfPeriod" type="text" placeholder="例：冷凍有效期限 / 常溫 7 天" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-semibold" />
                             </div>
                             <div>
                               <label for="niimbotExpiryDate" class="block text-[var(--muted-foreground)] font-medium mb-1 whitespace-nowrap">有效日期（自動帶入貼紙）</label>
@@ -1455,37 +1456,53 @@
                           </div>
                         </div>
 
-                        <!-- Auto-filled Copy Text Live Preview -->
-                        <div class="space-y-1">
+                        <!-- Live Visual Sticker Preview (Exact 300 DPI WYSIWYG) -->
+                        <div class="space-y-1.5">
                           <div class="flex items-center justify-between">
-                            <span class="font-medium text-[var(--muted-foreground)]">已自動帶入此產品資料（可直接一鍵複製貼至精臣 App）：</span>
+                            <span class="font-medium text-[var(--muted-foreground)]">精臣實印貼紙即時預覽（純黑白 300 DPI）：</span>
+                            <span id="niimbotCanvasDimLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">70 × 50 mm</span>
                           </div>
-                          <pre id="niimbotCopyPreview" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] font-mono text-xs leading-relaxed whitespace-pre-wrap break-words max-h-52 overflow-y-auto select-all"></pre>
+                          <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] flex items-center justify-center">
+                            <canvas id="niimbotLiveCanvas" class="max-w-full h-auto rounded-lg shadow-sm border border-[#d4d4d0] bg-white" style="max-height: 290px;"></canvas>
+                          </div>
                         </div>
 
                         <!-- Primary NIIMBOT Actions -->
                         <div class="space-y-2 pt-0.5">
-                          <button id="btnCopyNiimbotFull" type="button" class="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-                            📋 一鍵複製精臣完整文字（含保存期限與營養標示）
-                          </button>
-                          <!-- Split 2-sticker download buttons -->
-                          <div id="niimbotSplitDownloadRow" class="flex flex-wrap gap-2">
-                            <button id="btnDownloadNiimbotInfoPng" type="button" class="flex-1 px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
-                              🖨️ 下載貼紙① 基本標示+保存期限 (.png)
-                            </button>
-                            <button id="btnDownloadNiimbotNutrPng" type="button" class="flex-1 px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
-                              🖨️ 下載貼紙② 獨立營養標示 (.png)
+                          <!-- Single / Landscape download button -->
+                          <div id="niimbotSingleDownloadRow">
+                            <button id="btnDownloadNiimbotPng" type="button" class="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                              🖨️ 下載精臣黑白貼紙圖 (.png)（直接插入精臣滿版列印）
                             </button>
                           </div>
-                          <!-- Single combined sticker download button -->
-                          <div id="niimbotSingleDownloadRow" class="hidden">
-                            <button id="btnDownloadNiimbotPng" type="button" class="w-full px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
-                              🖨️ 下載單張精臣黑白貼紙圖 (.png)
+                          <!-- Split 2-sticker download buttons -->
+                          <div id="niimbotSplitDownloadRow" class="hidden flex flex-wrap gap-2">
+                            <button id="btnDownloadNiimbotInfoPng" type="button" class="flex-1 px-3 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                              🖨️ 下載貼紙① 基本標示 (.png)
+                            </button>
+                            <button id="btnDownloadNiimbotNutrPng" type="button" class="flex-1 px-3 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                              🖨️ 下載貼紙② 營養標示 (.png)
+                            </button>
+                          </div>
+                          <!-- Quick Copy Buttons for NIIMBOT Text Boxes -->
+                          <div class="flex flex-wrap gap-2">
+                            <button id="btnCopyNiimbotLeft" type="button" class="flex-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                              📋 複製左欄（品名・成分・期限）
+                            </button>
+                            <button id="btnCopyNiimbotFull" type="button" class="flex-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                              📋 複製完整文字（含營養表）
                             </button>
                           </div>
                         </div>
+
+                        <!-- Collapsible Text Preview -->
+                        <details class="pt-1">
+                          <summary class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer select-none font-medium">展開檢視純文字內容</summary>
+                          <pre id="niimbotCopyPreview" class="mt-2 p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] font-mono text-xs leading-relaxed whitespace-pre-wrap break-words max-h-52 overflow-y-auto select-all"></pre>
+                        </details>
+
                         <div class="text-[var(--muted-foreground)] leading-relaxed">
-                          法規說明：依《食品安全衛生管理法施行細則》第 19 條，一般包裝（最大表面積 ≥ 80 cm²）所有標示字體長寬皆須 ≥ 2 mm；最大表面積 &lt; 80 cm² 小包裝僅「品名、負責廠商、有效日期」須 ≥ 2 mm。
+                          法規說明：依《食品安全衛生管理法施行細則》第 19 條，一般包裝（最大表面積 ≥ 80 cm²）字體長寬須 ≥ 2 mm；最大表面積 &lt; 80 cm² 小包裝（例：單片餅乾袋）僅「品名、負責廠商、有效日期」須 ≥ 2 mm，其餘可略小。
                         </div>
                       </div>
                     </div>
@@ -6616,6 +6633,13 @@
           tpl = DEFAULT_LABEL_TEMPLATE;
         }
       }
+      const isLegacyLayout = !p.layoutV3;
+      const stickerSize = (isLegacyLayout && (!p.stickerSize || p.stickerSize === '50x70'))
+        ? '70x50'
+        : (p.stickerSize || '70x50');
+      const layoutMode = (isLegacyLayout && (!p.layoutMode || p.layoutMode === 'split'))
+        ? 'landscape'
+        : (p.layoutMode || 'landscape');
       return {
         studioName: p.studioName !== undefined ? p.studioName : (currentStudioName || '烘焙工作室'),
         phone: p.phone || '',
@@ -6624,31 +6648,36 @@
         allergens: p.allergens !== undefined ? p.allergens : '本產品含有蛋、奶製品、麩質穀物，不適合對其過敏體質者食用',
         shelfPeriod: p.shelfPeriod !== undefined ? p.shelfPeriod : '常溫 7 天（未拆封）',
         shelfLife: p.shelfLife !== undefined ? p.shelfLife : '請置於陰涼乾燥處，避免陽光直射，開封後請儘速食用',
-        stickerSize: p.stickerSize || '50x70',
-        layoutMode: p.layoutMode || 'split',
-        customWidthMm: Math.max(25, Math.min(120, Number(p.customWidthMm) || 50)),
-        customHeightMm: Math.max(25, Math.min(150, Number(p.customHeightMm) || 70)),
+        stickerSize,
+        layoutMode,
+        customWidthMm: Math.max(25, Math.min(150, Number(p.customWidthMm) || 70)),
+        customHeightMm: Math.max(25, Math.min(150, Number(p.customHeightMm) || 50)),
         textTemplate: tpl,
-        templateV2: Boolean(p.templateV2)
+        templateV2: Boolean(p.templateV2),
+        layoutV3: Boolean(p.layoutV3)
       };
     }
 
     function getStickerDimensionsMm(profile = getLabelProfile()) {
       const presets = {
-        '50x70': { widthMm: 50, heightMm: 70, label: '50 × 70 mm' },
-        '50x80': { widthMm: 50, heightMm: 80, label: '50 × 80 mm' },
-        '60x90': { widthMm: 60, heightMm: 90, label: '60 × 90 mm' },
-        '40x60': { widthMm: 40, heightMm: 60, label: '40 × 60 mm' },
-        '50x50': { widthMm: 50, heightMm: 50, label: '50 × 50 mm' }
+        '70x50': { widthMm: 70, heightMm: 50 },
+        '80x50': { widthMm: 80, heightMm: 50 },
+        '60x40': { widthMm: 60, heightMm: 40 },
+        '50x70': { widthMm: 50, heightMm: 70 },
+        '50x80': { widthMm: 50, heightMm: 80 }
       };
-      if (profile.stickerSize === 'custom') {
-        return {
-          widthMm: profile.customWidthMm,
-          heightMm: profile.customHeightMm,
-          label: `${profile.customWidthMm} × ${profile.customHeightMm} mm`
-        };
+      let base = (profile.stickerSize === 'custom')
+        ? { widthMm: profile.customWidthMm, heightMm: profile.customHeightMm }
+        : (presets[profile.stickerSize] || presets['70x50']);
+      let w = base.widthMm;
+      let h = base.heightMm;
+      if (profile.layoutMode === 'landscape' && w < h) {
+        [w, h] = [h, w];
+      } else if (profile.layoutMode === 'single' && w > h) {
+        [w, h] = [h, w];
       }
-      return presets[profile.stickerSize] || presets['50x70'];
+      const orientTag = w >= h ? '橫式' : '直式';
+      return { widthMm: w, heightMm: h, label: `${w} × ${h} mm ${orientTag}` };
     }
 
     function getVariantLabelFields(prod, v, profile = getLabelProfile()) {
@@ -6664,7 +6693,7 @@
         : (profile.shelfPeriod || '');
       const expiryDate = (v && typeof v.expiryDate === 'string' && v.expiryDate.trim())
         ? v.expiryDate.trim()
-        : '標示於包裝上（西元 年/月/日）';
+        : '詳見包裝標示';
       const shelfLife = (v && v.notes && v.notes.trim())
         ? v.notes.trim()
         : (profile.shelfLife || '');
@@ -6694,11 +6723,35 @@
       return `【${prod.name}${titleSuffix}】\n${buildNutritionTableText(prod, false)}`;
     }
 
+    function buildNiimbotLeftText(prod) {
+      const v = getActiveVariant(prod);
+      const profile = getLabelProfile();
+      const f = getVariantLabelFields(prod, v, profile);
+      const blocks = [];
+      blocks.push(f.prodDisplayName);
+      blocks.push(`成分：\n${f.ingText}`);
+      const metaParts = [`淨重：${fmtNum(f.calc.unitWeightG, 1)} 公克`];
+      if (profile.origin) metaParts.push(`原產地：${profile.origin}`);
+      const infoLines = [metaParts.join('｜')];
+      if (profile.allergens) infoLines.push(`過敏原：${profile.allergens}`);
+      if (f.shelfLife) infoLines.push(f.shelfLife);
+      blocks.push(infoLines.join('\n'));
+
+      const tailLines = [];
+      if (f.shelfPeriod) tailLines.push(`保存期限：${f.shelfPeriod}`);
+      if (f.expiryDate) tailLines.push(`有效日期：${f.expiryDate}`);
+      if (profile.studioName) tailLines.push(`負責廠商：${profile.studioName}`);
+      if (profile.phone) tailLines.push(`電話：${profile.phone}`);
+      if (profile.address) tailLines.push(`地址：${profile.address}`);
+      if (tailLines.length) blocks.push(tailLines.join('\n'));
+      return blocks.join('\n\n').trim();
+    }
+
     function buildNiimbotFullText(prod) {
       const v = getActiveVariant(prod);
       const profile = getLabelProfile();
       const dim = getStickerDimensionsMm(profile);
-      const compact = dim.heightMm <= 70 || dim.widthMm <= 45;
+      const compact = Math.min(dim.widthMm, dim.heightMm) <= 50;
       const f = getVariantLabelFields(prod, v, profile);
 
       const tokens = {
@@ -6752,98 +6805,359 @@
       return out;
     }
 
-    // Measure exact font heights (px -> real mm) for TFDA 2mm compliance check
-    function computeNiimbotLayoutMetrics(prod) {
+    const NIIMBOT_FONT_STACK = '"PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+    function drawTfdaBoxOnCanvas(ctx, calc, applyZero, boxX, boxY, boxW, boxH, fontStack, opts = {}) {
+      ctx.save();
+      ctx.strokeStyle = '#000000';
+      ctx.fillStyle = '#000000';
+      const innerPad = Math.max(8, Math.round(boxW * 0.024));
+      const borderW = Math.max(2, Math.round(Math.min(boxW, boxH) * 0.006));
+      ctx.lineWidth = borderW;
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      const tfdaRows = [
+        ['熱量', 'calories', '大卡', false],
+        ['蛋白質', 'protein', '公克', false],
+        ['脂肪', 'fat', '公克', false],
+        ['飽和脂肪', 'satFat', '公克', true],
+        ['反式脂肪', 'transFat', '公克', true],
+        ['碳水化合物', 'carbs', '公克', false],
+        ['糖', 'sugar', '公克', true],
+        ['鈉', 'sodium', '毫克', false]
+      ];
+
+      const headH = Math.round(boxH * 0.11);
+      const servH = Math.round(boxH * 0.155);
+      const colH = Math.round(boxH * 0.088);
+      const rowsAvailH = boxH - headH - servH - colH;
+      const rowH = rowsAvailH / tfdaRows.length;
+      const compactUnitSpace = opts.compactSpace !== false;
+      const uSep = compactUnitSpace ? '' : ' ';
+
+      // Measure actual max width of the 3 columns to pick the largest non-overlapping font size
+      const usableW = boxW - innerPad * 2;
+      const maxVertFont = Math.min(Math.floor(rowH * 0.66), 32);
+      let tblFont = Math.max(13, maxVertFont);
+      let col1Right = boxX + Math.round(boxW * 0.65);
+      const col2Right = boxX + boxW - innerPad;
+
+      for (let f = maxVertFont; f >= 12; f--) {
+        let maxLblW = 0;
+        let maxSValW = 0;
+        let maxHValW = 0;
+        ctx.font = `700 ${f}px ${fontStack}`;
+        maxSValW = Math.max(maxSValW, ctx.measureText('每份').width);
+        maxHValW = Math.max(maxHValW, ctx.measureText('每100公克').width);
+
+        tfdaRows.forEach(([label, key, unit, indent]) => {
+          const sVal = `${formatTfdaValue(key, calc.perServing[key], applyZero)}${uSep}${unit}`;
+          const hVal = `${formatTfdaValue(key, calc.per100g[key], applyZero)}${uSep}${unit}`;
+          ctx.font = `${indent ? '500' : '600'} ${f}px ${fontStack}`;
+          const lblW = ctx.measureText(label).width + (indent ? Math.round(f * 0.65) : 0);
+          ctx.font = `600 ${f}px ${fontStack}`;
+          maxLblW = Math.max(maxLblW, lblW);
+          maxSValW = Math.max(maxSValW, ctx.measureText(sVal).width);
+          maxHValW = Math.max(maxHValW, ctx.measureText(hVal).width);
+        });
+
+        const minGap = Math.max(6, Math.round(f * 0.34));
+        if (maxLblW + minGap + maxSValW + minGap + maxHValW <= usableW || f <= 12) {
+          tblFont = f;
+          const spare = Math.max(0, usableW - (maxLblW + maxSValW + maxHValW));
+          const gap2 = Math.max(minGap, Math.round(spare * 0.45));
+          col1Right = col2Right - Math.ceil(maxHValW) - gap2;
+          break;
+        }
+      }
+
+      // 1. Header: 營養標示
+      const hdrFont = Math.max(16, Math.min(Math.round(headH * 0.62), Math.round(tblFont * 1.25), 34));
+      ctx.font = `700 ${hdrFont}px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('營養標示', boxX + boxW / 2, boxY + headH / 2);
+
+      const yAfterHead = boxY + headH;
+      ctx.lineWidth = Math.max(2, borderW * 0.9);
+      ctx.beginPath(); ctx.moveTo(boxX, yAfterHead); ctx.lineTo(boxX + boxW, yAfterHead); ctx.stroke();
+
+      // 2. Serving size & servings per package
+      const srvFont = Math.max(14, Math.min(Math.round(servH * 0.36), Math.round(tblFont * 1.05), 30));
+      ctx.font = `600 ${srvFont}px ${fontStack}`;
+      ctx.textAlign = 'left';
+      const srvValX = boxX + Math.round(boxW * 0.56);
+      ctx.fillText('每一份量', boxX + innerPad, yAfterHead + servH * 0.30);
+      ctx.fillText('本包裝含', boxX + innerPad, yAfterHead + servH * 0.72);
+      ctx.textAlign = 'center';
+      ctx.fillText(`${fmtNum(calc.servingWeight, 1)} 公克`, srvValX, yAfterHead + servH * 0.30);
+      ctx.fillText(`${calc.packServings} 份`, srvValX, yAfterHead + servH * 0.72);
+
+      const yAfterServ = yAfterHead + servH;
+      ctx.lineWidth = Math.max(2.5, borderW * 1.15);
+      ctx.beginPath(); ctx.moveTo(boxX, yAfterServ); ctx.lineTo(boxX + boxW, yAfterServ); ctx.stroke();
+
+      // 3. Column headers
+      ctx.font = `700 ${tblFont}px ${fontStack}`;
+      ctx.textAlign = 'right';
+      ctx.fillText('每份', col1Right, yAfterServ + colH / 2);
+      ctx.fillText('每100公克', col2Right, yAfterServ + colH / 2);
+
+      const yAfterCol = yAfterServ + colH;
+      ctx.lineWidth = Math.max(1.8, borderW * 0.85);
+      ctx.beginPath(); ctx.moveTo(boxX, yAfterCol); ctx.lineTo(boxX + boxW, yAfterCol); ctx.stroke();
+
+      // 4. 8 Required Nutrition Rows (clean Taiwan TFDA style, no clutter lines between rows)
+      tfdaRows.forEach(([label, key, unit, indent], idx) => {
+        const yMid = yAfterCol + rowH * (idx + 0.5);
+        const sVal = `${formatTfdaValue(key, calc.perServing[key], applyZero)}${uSep}${unit}`;
+        const hVal = `${formatTfdaValue(key, calc.per100g[key], applyZero)}${uSep}${unit}`;
+
+        ctx.font = `${indent ? '500' : '600'} ${tblFont}px ${fontStack}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(label, boxX + innerPad + (indent ? Math.round(tblFont * 0.65) : 0), yMid);
+
+        ctx.font = `600 ${tblFont}px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(sVal, col1Right, yMid);
+        ctx.fillText(hVal, col2Right, yMid);
+      });
+
+      ctx.restore();
+      return { tblFont, hdrFont, srvFont };
+    }
+
+    function drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, topY, contentW, availH, fontStack, opts = {}) {
+      ctx.save();
+      const f = getVariantLabelFields(prod, v, profile);
+      const isLandscape = Boolean(opts.landscapeStyle);
+      const metaLine = [
+        `淨重：${fmtNum(f.calc.unitWeightG, 1)}公克`,
+        profile.origin ? `原產地：${profile.origin}` : ''
+      ].filter(Boolean).join('｜');
+      const contactLine = [
+        profile.phone ? `電話：${profile.phone}` : '',
+        profile.address ? `地址：${profile.address}` : ''
+      ].filter(Boolean).join(' ');
+
+      // Items with mandatory: true MUST stay >= TFDA_MIN_FONT_PX (27px => >= 2.0mm real ink)
+      const entries = [
+        { text: `成分：${f.ingText}`, mandatory: false, gapAfter: isLandscape ? 8 : 2 },
+        { text: metaLine, mandatory: false, gapAfter: 2 },
+        profile.allergens ? { text: `過敏原：${profile.allergens}`, mandatory: false, gapAfter: 2 } : null,
+        f.shelfLife ? { text: isLandscape ? f.shelfLife : `保存方式：${f.shelfLife}`, mandatory: false, gapAfter: isLandscape ? 8 : 2 } : null,
+        f.shelfPeriod ? { text: `保存期限：${f.shelfPeriod}`, mandatory: false, gapAfter: 2 } : null,
+        f.expiryDate ? { text: `有效日期：${f.expiryDate}`, mandatory: true, gapAfter: 2 } : null,
+        profile.studioName ? { text: `負責廠商：${profile.studioName}`, mandatory: true, gapAfter: 2 } : null,
+        contactLine ? { text: contactLine, mandatory: false, gapAfter: 0 } : null
+      ].filter(Boolean);
+
+      const startFont = Math.min(32, Math.max(TFDA_MIN_FONT_PX, Math.round(contentW * 0.068)));
+      let bodyFont = startFont;
+      let titleFont = Math.max(TFDA_MIN_FONT_PX + 6, bodyFont + 8);
+      let renderedBlocks = [];
+
+      for (let attempt = 0; attempt < 24; attempt++) {
+        titleFont = Math.max(TFDA_MIN_FONT_PX + (isLandscape ? 6 : 2), bodyFont + (isLandscape ? 8 : 4));
+        ctx.font = `700 ${titleFont}px ${fontStack}`;
+        const titleLines = wrapCjkCanvasLines(ctx, f.prodDisplayName, contentW);
+        const titleLineH = Math.round(titleFont * 1.22);
+        let neededH = titleLines.length * titleLineH + (isLandscape ? 12 : 14);
+
+        renderedBlocks = entries.map(entry => {
+          const ef = entry.mandatory ? Math.max(TFDA_MIN_FONT_PX, bodyFont) : bodyFont;
+          const weight = entry.mandatory ? '700' : '500';
+          ctx.font = `${weight} ${ef}px ${fontStack}`;
+          const lines = wrapCjkCanvasLines(ctx, entry.text, contentW);
+          const lh = Math.round(ef * (isLandscape ? 1.24 : 1.26));
+          neededH += lines.length * lh + (entry.gapAfter || 0);
+          return { lines, font: ef, weight, lh, gapAfter: entry.gapAfter || 0 };
+        });
+
+        if (neededH <= availH || bodyFont <= 13) {
+          let curY = topY;
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#000000';
+          ctx.strokeStyle = '#000000';
+          ctx.font = `700 ${titleFont}px ${fontStack}`;
+          titleLines.forEach(l => { ctx.fillText(l, padX, curY); curY += titleLineH; });
+          if (isLandscape) {
+            curY += 10;
+          } else {
+            curY += 4;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(padX, curY); ctx.lineTo(padX + contentW, curY); ctx.stroke();
+            curY += 8;
+          }
+
+          renderedBlocks.forEach(blk => {
+            ctx.font = `${blk.weight} ${blk.font}px ${fontStack}`;
+            blk.lines.forEach(l => {
+              if (curY + blk.lh <= topY + availH + 4) {
+                ctx.fillText(l, padX, curY);
+                curY += blk.lh;
+              }
+            });
+            curY += blk.gapAfter;
+          });
+          ctx.restore();
+          return { bodyFont, titleFont, mandatoryFont: Math.max(TFDA_MIN_FONT_PX, bodyFont) };
+        }
+        bodyFont -= 1;
+      }
+      ctx.restore();
+      return { bodyFont, titleFont, mandatoryFont: Math.max(TFDA_MIN_FONT_PX, bodyFont) };
+    }
+
+    function renderLandscapeStickerCanvas(canvas, prod) {
+      const v = getActiveVariant(prod);
+      const calc = calculateProduct(prod, v);
+      const profile = getLabelProfile();
+      const dim = getStickerDimensionsMm(profile);
+      const applyZero = $('chkTfdaZero') ? $('chkTfdaZero').checked : true;
+      const wPx = Math.round(dim.widthMm * NIIMBOT_PX_PER_MM);
+      const hPx = Math.round(dim.heightMm * NIIMBOT_PX_PER_MM);
+      canvas.width = wPx;
+      canvas.height = hPx;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, wPx, hPx);
+
+      const padX = Math.max(18, Math.round(wPx * 0.026));
+      const padY = Math.max(14, Math.round(hPx * 0.026));
+      const gapX = Math.max(14, Math.round(wPx * 0.02));
+      const innerW = wPx - padX * 2;
+      const innerH = hPx - padY * 2;
+      const rightW = Math.round(innerW * 0.525);
+      const leftW = innerW - rightW - gapX;
+
+      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, leftW, innerH, NIIMBOT_FONT_STACK, { landscapeStyle: true });
+      const nutrRes = drawTfdaBoxOnCanvas(ctx, calc, applyZero, padX + leftW + gapX, padY, rightW, innerH, NIIMBOT_FONT_STACK, { compactSpace: true });
+
+      return {
+        mode: 'landscape',
+        dim, wPx, hPx,
+        mandatoryMm: pxToRealMm(infoRes.mandatoryFont),
+        bodyFontPx: infoRes.bodyFont,
+        bodyMm: pxToRealMm(infoRes.bodyFont),
+        nutrFontPx: nutrRes.tblFont,
+        nutrMm: pxToRealMm(nutrRes.tblFont),
+        allCompliant: pxToRealMm(infoRes.bodyFont) >= 2.0 && pxToRealMm(nutrRes.tblFont) >= 2.0
+      };
+    }
+
+    function renderSinglePortraitStickerCanvas(canvas, prod) {
+      const v = getActiveVariant(prod);
+      const calc = calculateProduct(prod, v);
+      const profile = getLabelProfile();
+      const dim = getStickerDimensionsMm(profile);
+      const applyZero = $('chkTfdaZero') ? $('chkTfdaZero').checked : true;
+      const wPx = Math.round(dim.widthMm * NIIMBOT_PX_PER_MM);
+      const hPx = Math.round(dim.heightMm * NIIMBOT_PX_PER_MM);
+      canvas.width = wPx;
+      canvas.height = hPx;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, wPx, hPx);
+
+      const padX = Math.max(16, Math.round(wPx * 0.036));
+      const padY = Math.max(14, Math.round(hPx * 0.02));
+      const contentW = wPx - padX * 2;
+
+      const tfdaHeight = Math.round(hPx * (dim.heightMm >= 90 ? 0.44 : (dim.heightMm >= 80 ? 0.47 : 0.48)));
+      const tfdaTop = hPx - padY - tfdaHeight;
+      const topAvailH = tfdaTop - padY - 10;
+
+      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, contentW, topAvailH, NIIMBOT_FONT_STACK, { landscapeStyle: false });
+      const nutrRes = drawTfdaBoxOnCanvas(ctx, calc, applyZero, padX, tfdaTop, contentW, tfdaHeight, NIIMBOT_FONT_STACK, { compactSpace: true });
+
+      return {
+        mode: 'single',
+        dim, wPx, hPx,
+        mandatoryMm: pxToRealMm(infoRes.mandatoryFont),
+        bodyFontPx: infoRes.bodyFont,
+        bodyMm: pxToRealMm(infoRes.bodyFont),
+        nutrFontPx: nutrRes.tblFont,
+        nutrMm: pxToRealMm(nutrRes.tblFont),
+        allCompliant: pxToRealMm(infoRes.bodyFont) >= 2.0 && pxToRealMm(nutrRes.tblFont) >= 2.0
+      };
+    }
+
+    function renderSplitInfoCanvas(canvas, prod) {
       const v = getActiveVariant(prod);
       const profile = getLabelProfile();
       const dim = getStickerDimensionsMm(profile);
       const wPx = Math.round(dim.widthMm * NIIMBOT_PX_PER_MM);
       const hPx = Math.round(dim.heightMm * NIIMBOT_PX_PER_MM);
-      const padX = Math.max(16, Math.round(wPx * 0.036));
-      const padY = Math.max(14, Math.round(hPx * 0.02));
+      canvas.width = wPx;
+      canvas.height = hPx;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, wPx, hPx);
+      const padX = Math.max(18, Math.round(wPx * 0.04));
+      const padY = Math.max(16, Math.round(hPx * 0.024));
+      const infoRes = drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, wPx - padX * 2, hPx - padY * 2, NIIMBOT_FONT_STACK, { landscapeStyle: false });
+      return { dim, wPx, hPx, infoRes };
+    }
+
+    function renderSplitNutrCanvas(canvas, prod) {
+      const v = getActiveVariant(prod);
+      const calc = calculateProduct(prod, v);
+      const profile = getLabelProfile();
+      const dim = getStickerDimensionsMm(profile);
+      const applyZero = $('chkTfdaZero') ? $('chkTfdaZero').checked : true;
+      const wPx = Math.round(dim.widthMm * NIIMBOT_PX_PER_MM);
+      const hPx = Math.round(dim.heightMm * NIIMBOT_PX_PER_MM);
+      canvas.width = wPx;
+      canvas.height = hPx;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, wPx, hPx);
+      ctx.fillStyle = '#000000';
+      ctx.strokeStyle = '#000000';
+      const padX = Math.max(18, Math.round(wPx * 0.04));
+      const padY = Math.max(16, Math.round(hPx * 0.024));
       const contentW = wPx - padX * 2;
-      const f = getVariantLabelFields(prod, v, profile);
+      const prodDisplayName = (v && v.name && !/^標準/.test(v.name)) ? `${prod.name}（${v.name}）` : prod.name;
+      const titleFont = Math.max(TFDA_MIN_FONT_PX + 2, Math.round(wPx * 0.05));
+      ctx.font = `700 ${titleFont}px ${NIIMBOT_FONT_STACK}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(prodDisplayName, wPx / 2, padY, contentW);
+      const boxTop = padY + Math.round(titleFont * 1.32) + 8;
+      const boxH = hPx - padY - boxTop;
+      const nutrRes = drawTfdaBoxOnCanvas(ctx, calc, applyZero, padX, boxTop, contentW, boxH, NIIMBOT_FONT_STACK, { compactSpace: true });
+      return { dim, wPx, hPx, nutrRes };
+    }
 
-      // Estimate character width in px (~fontPx for CJK) to estimate wrapped line counts accurately
-      const estimateLines = (text, fontPx) => {
-        const charsPerLine = Math.max(6, Math.floor(contentW / (fontPx * 0.96)));
-        return Math.max(1, Math.ceil(String(text || '').length / charsPerLine));
+    function renderSplitPreviewCanvas(canvas, prod) {
+      const c1 = document.createElement('canvas');
+      const c2 = document.createElement('canvas');
+      const r1 = renderSplitInfoCanvas(c1, prod);
+      const r2 = renderSplitNutrCanvas(c2, prod);
+      const gap = 28;
+      canvas.width = c1.width + c2.width + gap;
+      canvas.height = Math.max(c1.height, c2.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#e8e7e2';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(c1, 0, 0);
+      ctx.drawImage(c2, c1.width + gap, 0);
+      return {
+        mode: 'split',
+        dim: r1.dim,
+        wPx: r1.wPx,
+        hPx: r1.hPx,
+        mandatoryMm: pxToRealMm(r1.infoRes.mandatoryFont),
+        bodyFontPx: r1.infoRes.bodyFont,
+        bodyMm: pxToRealMm(r1.infoRes.bodyFont),
+        nutrFontPx: r2.nutrRes.tblFont,
+        nutrMm: pxToRealMm(r2.nutrRes.tblFont),
+        allCompliant: pxToRealMm(r1.infoRes.bodyFont) >= 2.0 && pxToRealMm(r2.nutrRes.tblFont) >= 2.0
       };
-
-      const mandatoryEntries = [
-        { text: f.prodDisplayName, isTitle: true },
-        f.expiryDate ? { text: `有效日期：${f.expiryDate}` } : null,
-        profile.studioName ? { text: `負責廠商：${profile.studioName}` } : null
-      ].filter(Boolean);
-
-      const otherEntries = [
-        `成分：${f.ingText}`,
-        `淨重：${fmtNum(f.calc.unitWeightG, 1)} 公克`,
-        f.shelfPeriod ? `保存期限：${f.shelfPeriod}` : '',
-        profile.allergens ? `過敏原：${profile.allergens}` : '',
-        f.shelfLife ? `保存方式：${f.shelfLife}` : '',
-        [profile.phone ? `電話：${profile.phone}` : '', profile.origin ? `原產地：${profile.origin}` : ''].filter(Boolean).join('｜'),
-        profile.address ? `地址：${profile.address}` : ''
-      ].filter(Boolean);
-
-      if (profile.layoutMode === 'split') {
-        // Sticker 1: Info only (full height available!)
-        const availH1 = hPx - padY * 2;
-        let infoFont = Math.min(34, Math.max(TFDA_MIN_FONT_PX, Math.round(wPx * 0.052)));
-        for (; infoFont >= 18; infoFont--) {
-          const titleFont = Math.max(TFDA_MIN_FONT_PX + 2, infoFont + 4);
-          let needed = estimateLines(f.prodDisplayName, titleFont) * Math.round(titleFont * 1.24) + 12;
-          mandatoryEntries.slice(1).forEach(e => {
-            const mf = Math.max(TFDA_MIN_FONT_PX, infoFont);
-            needed += estimateLines(e.text, mf) * Math.round(mf * 1.28);
-          });
-          otherEntries.forEach(t => { needed += estimateLines(t, infoFont) * Math.round(infoFont * 1.28); });
-          if (needed <= availH1) break;
-        }
-        // Sticker 2: Nutrition table only (full height available!)
-        const titleH2 = Math.round(Math.max(TFDA_MIN_FONT_PX + 4, 30) * 1.35) + 12;
-        const boxH2 = hPx - padY * 2 - titleH2;
-        const rowH2 = (boxH2 * 0.665) / 8;
-        const maxWidthFont2 = Math.floor((contentW - 24) / 16.2); // fits "碳水化合物 + 999.9 公克 + 999.9 公克"
-        const nutrFont = Math.min(Math.floor(rowH2 * 0.62), maxWidthFont2, 34);
-        return {
-          mode: 'split', dim, wPx, hPx,
-          mandatoryMm: pxToRealMm(Math.max(TFDA_MIN_FONT_PX, infoFont)),
-          bodyFontPx: infoFont,
-          bodyMm: pxToRealMm(infoFont),
-          nutrFontPx: nutrFont,
-          nutrMm: pxToRealMm(nutrFont),
-          allCompliant: pxToRealMm(infoFont) >= 2.0 && pxToRealMm(nutrFont) >= 2.0
-        };
-      } else {
-        // Single combined sticker: enforce mandatory >= 2.0mm, maximize body & nutrition table
-        const tfdaH = Math.round(hPx * (dim.heightMm >= 90 ? 0.44 : (dim.heightMm >= 80 ? 0.47 : 0.48)));
-        const rowH = (tfdaH * 0.665) / 8;
-        const maxWidthFont = Math.floor((contentW - 20) / 16.2);
-        const nutrFont = Math.min(Math.floor(rowH * 0.60), maxWidthFont, 32);
-
-        const topAvailH = hPx - padY * 2 - tfdaH - 10;
-        let bodyFont = Math.min(30, Math.max(TFDA_MIN_FONT_PX, Math.round(wPx * 0.045)));
-        for (; bodyFont >= 12; bodyFont--) {
-          const titleFont = Math.max(TFDA_MIN_FONT_PX + 1, bodyFont + 3);
-          let needed = estimateLines(f.prodDisplayName, titleFont) * Math.round(titleFont * 1.22) + 8;
-          mandatoryEntries.slice(1).forEach(e => {
-            const mf = Math.max(TFDA_MIN_FONT_PX, bodyFont);
-            needed += estimateLines(e.text, mf) * Math.round(mf * 1.24);
-          });
-          otherEntries.forEach(t => { needed += estimateLines(t, bodyFont) * Math.round(bodyFont * 1.25); });
-          if (needed <= topAvailH) break;
-        }
-        return {
-          mode: 'single', dim, wPx, hPx,
-          mandatoryMm: pxToRealMm(TFDA_MIN_FONT_PX),
-          bodyFontPx: bodyFont,
-          bodyMm: pxToRealMm(bodyFont),
-          nutrFontPx: nutrFont,
-          nutrMm: pxToRealMm(nutrFont),
-          allCompliant: pxToRealMm(bodyFont) >= 2.0 && pxToRealMm(nutrFont) >= 2.0
-        };
-      }
     }
 
     function renderNiimbotCard(prod) {
@@ -6869,20 +7183,40 @@
         edEl.value = (v && typeof v.expiryDate === 'string') ? v.expiryDate : '';
       }
 
-      // Render live TFDA 2mm compliance status
-      const m = computeNiimbotLayoutMetrics(prod);
+      // Draw live 300 DPI WYSIWYG sticker preview & measure exact real font heights
+      const liveCanvas = $('niimbotLiveCanvas') || document.createElement('canvas');
+      let m;
+      if (profile.layoutMode === 'landscape') {
+        m = renderLandscapeStickerCanvas(liveCanvas, prod);
+      } else if (profile.layoutMode === 'split') {
+        m = renderSplitPreviewCanvas(liveCanvas, prod);
+      } else {
+        m = renderSinglePortraitStickerCanvas(liveCanvas, prod);
+      }
+
+      const dimLbl = $('niimbotCanvasDimLabel');
+      if (dimLbl) {
+        dimLbl.textContent = m.mode === 'split'
+          ? `${m.dim.label} × 2 張（${m.wPx} × ${m.hPx} px）`
+          : `${m.dim.label}・單張（${m.wPx} × ${m.hPx} px）`;
+      }
+
+      // Render live TFDA 2mm compliance status based on actual drawn canvas font sizes
       const compEl = $('niimbotComplianceBox');
       if (compEl) {
         if (m.allCompliant) {
           compEl.className = 'p-2.5 rounded-lg border text-xs leading-relaxed kpi-success';
           compEl.innerHTML = m.mode === 'split'
-            ? `<strong class="text-[var(--success)]">✅ 符合食藥署「全標示 ≥ 2.0 mm」規定</strong>（${escapeHtml(m.dim.label)} 拆兩張：基本標示約 <strong>${m.bodyMm.toFixed(1)} mm</strong>・營養標示表約 <strong>${m.nutrMm.toFixed(1)} mm</strong>）｜蛋糕盒、禮盒、餅乾袋皆合規！`
-            : `<strong class="text-[var(--success)]">✅ 符合食藥署「全標示 ≥ 2.0 mm」規定</strong>（${escapeHtml(m.dim.label)} 單張：基本標示約 <strong>${m.bodyMm.toFixed(1)} mm</strong>・營養標示表約 <strong>${m.nutrMm.toFixed(1)} mm</strong>）`;
+            ? `<strong class="text-[var(--success)]">✅ 符合食藥署「全標示 ≥ 2.0 mm」規定</strong>（${escapeHtml(m.dim.label)} 拆兩張：基本標示 <strong>${m.bodyMm.toFixed(1)} mm</strong>・營養表 <strong>${m.nutrMm.toFixed(1)} mm</strong>）｜蛋糕盒、禮盒、餅乾袋皆合規！`
+            : `<strong class="text-[var(--success)]">✅ 只要貼一張！完全符合食藥署「全標示 ≥ 2.0 mm」規定</strong>（${escapeHtml(m.dim.label)}：左欄基本標示 <strong>${m.bodyMm.toFixed(1)} mm</strong>・右欄營養表 <strong>${m.nutrMm.toFixed(1)} mm</strong>）`;
         } else {
           compEl.className = 'p-2.5 rounded-lg border text-xs leading-relaxed kpi-warning';
-          compEl.innerHTML = `<strong class="text-[var(--warning)]">⚠️ 目前字高偏小（基本約 ${m.bodyMm.toFixed(1)} mm・營養表約 ${m.nutrMm.toFixed(1)} mm，低於 2.0 mm）</strong><br/>`
-            + `• 系統已強制鎖定「品名、負責廠商、有效日期」≥ <strong>2.0 mm</strong>，故僅適用「最大表面積 &lt; 80 cm²」小包裝（例：單片餅乾袋）。<br/>`
-            + `• 若貼於蛋糕盒／禮盒（≥ 80 cm²），請上方改選「<strong>拆成兩張合規</strong>」或改用 <strong>60 × 90 mm</strong> 以上貼紙！`;
+          const upgradeHint = (m.mode === 'landscape' && m.dim.widthMm < 80)
+            ? `• 若需貼在蛋糕盒／禮盒（≥ 80 cm²）又不想貼兩張，未來換成 <strong>80 × 50 mm 橫式</strong> 即可「單張全 ≥ 2.0 mm」完美合規！`
+            : `• 若需貼在蛋糕盒／禮盒（≥ 80 cm²），請改選 <strong>80 × 50 mm 橫式（單張左右）</strong> 或簡化工作室預設文字（於「⚙️ 設定工作室格式」）。`;
+          compEl.innerHTML = `<strong class="text-[var(--warning)]">⚠️ 單張合規提示：目前基本標示 ${m.bodyMm.toFixed(1)} mm・營養表 ${m.nutrMm.toFixed(1)} mm</strong><br/>`
+            + `• 系統已鎖定「品名、負責廠商、有效日期」≥ <strong>2.0 mm</strong>，貼在「最大表面積 &lt; 80 cm²」小包裝（例：單片餅乾／雪球袋）<strong>單張即合法</strong>！<br/>`
+            + upgradeHint;
         }
       }
 
@@ -6915,99 +7249,14 @@
         shelfPeriod: $('lblSetShelfPeriod') ? $('lblSetShelfPeriod').value.trim() : prev.shelfPeriod,
         shelfLife: $('lblSetShelfLife').value.trim(),
         textTemplate: $('lblSetTemplate').value.trim() || DEFAULT_LABEL_TEMPLATE,
-        templateV2: true
+        templateV2: true,
+        layoutV3: true
       };
       saveState();
       $('modalLabelSettings').classList.add('hidden');
       const prod = findProd(state.activeProductId);
       if (prod) renderNiimbotCard(prod);
       showToast('✅ 已儲存工作室貼紙格式並同步雲端！');
-    }
-
-    function drawTfdaBoxOnCanvas(ctx, calc, applyZero, boxX, boxY, boxW, boxH, fontStack) {
-      ctx.strokeStyle = '#000000';
-      ctx.fillStyle = '#000000';
-      const innerPad = Math.max(10, Math.round(boxW * 0.022));
-      ctx.lineWidth = Math.max(2, Math.round(boxW * 0.0045));
-      ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-      const tfdaRows = [
-        ['熱量', 'calories', '大卡', false],
-        ['蛋白質', 'protein', '公克', false],
-        ['脂肪', 'fat', '公克', false],
-        ['飽和脂肪', 'satFat', '公克', true],
-        ['反式脂肪', 'transFat', '公克', true],
-        ['碳水化合物', 'carbs', '公克', false],
-        ['糖', 'sugar', '公克', true],
-        ['鈉', 'sodium', '毫克', false]
-      ];
-
-      const headH = Math.round(boxH * 0.105);
-      const servH = Math.round(boxH * 0.145);
-      const colH = Math.round(boxH * 0.085);
-      const rowsAvailH = boxH - headH - servH - colH;
-      const rowH = rowsAvailH / tfdaRows.length;
-      const maxWidthFont = Math.floor((boxW - innerPad * 2) / 16.2);
-
-      // 1. Header: 營養標示
-      const hdrFont = Math.max(16, Math.min(Math.round(headH * 0.64), Math.round(maxWidthFont * 1.25), 36));
-      ctx.font = `700 ${hdrFont}px ${fontStack}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('營養標示', boxX + boxW / 2, boxY + headH / 2);
-
-      const yAfterHead = boxY + headH;
-      ctx.lineWidth = Math.max(2, Math.round(boxW * 0.004));
-      ctx.beginPath(); ctx.moveTo(boxX, yAfterHead); ctx.lineTo(boxX + boxW, yAfterHead); ctx.stroke();
-
-      // 2. Serving size & servings per package
-      const srvFont = Math.max(14, Math.min(Math.round(servH * 0.36), maxWidthFont, 32));
-      ctx.font = `600 ${srvFont}px ${fontStack}`;
-      ctx.textAlign = 'left';
-      ctx.fillText(`每一份量 ${fmtNum(calc.servingWeight, 1)} 公克`, boxX + innerPad, yAfterHead + servH * 0.30);
-      ctx.fillText(`本包裝含 ${calc.packServings} 份`, boxX + innerPad, yAfterHead + servH * 0.72);
-
-      const yAfterServ = yAfterHead + servH;
-      ctx.lineWidth = Math.max(3.5, Math.round(boxW * 0.007));
-      ctx.beginPath(); ctx.moveTo(boxX, yAfterServ); ctx.lineTo(boxX + boxW, yAfterServ); ctx.stroke();
-
-      // 3. Column headers
-      const tblFont = Math.max(13, Math.min(Math.floor(rowH * 0.62), maxWidthFont, 32));
-      const col1Right = boxX + Math.round(boxW * 0.66);
-      const col2Right = boxX + boxW - innerPad;
-      ctx.font = `700 ${tblFont}px ${fontStack}`;
-      ctx.textAlign = 'right';
-      ctx.fillText('每份', col1Right, yAfterServ + colH / 2);
-      ctx.fillText('每100公克', col2Right, yAfterServ + colH / 2);
-
-      const yAfterCol = yAfterServ + colH;
-      ctx.lineWidth = Math.max(1.5, Math.round(boxW * 0.0035));
-      ctx.beginPath(); ctx.moveTo(boxX, yAfterCol); ctx.lineTo(boxX + boxW, yAfterCol); ctx.stroke();
-
-      // 4. 8 Required Nutrition Rows
-      tfdaRows.forEach(([label, key, unit, indent], idx) => {
-        const yMid = yAfterCol + rowH * (idx + 0.5);
-        const sVal = `${formatTfdaValue(key, calc.perServing[key], applyZero)} ${unit}`;
-        const hVal = `${formatTfdaValue(key, calc.per100g[key], applyZero)} ${unit}`;
-
-        ctx.font = `${indent ? '500' : '700'} ${tblFont}px ${fontStack}`;
-        ctx.textAlign = 'left';
-        ctx.fillText(label, boxX + innerPad + (indent ? Math.round(tblFont * 0.85) : 0), yMid);
-
-        ctx.font = `600 ${tblFont}px ${fontStack}`;
-        ctx.textAlign = 'right';
-        ctx.fillText(sVal, col1Right, yMid);
-        ctx.fillText(hVal, col2Right, yMid);
-
-        if (idx < tfdaRows.length - 1) {
-          const yLine = yAfterCol + rowH * (idx + 1);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(boxX + innerPad * 0.5, yLine);
-          ctx.lineTo(boxX + boxW - innerPad * 0.5, yLine);
-          ctx.stroke();
-        }
-      });
     }
 
     function exportCanvasPng(canvas, fileName, toastText) {
@@ -7022,166 +7271,42 @@
       }, 'image/png');
     }
 
-    function drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, topY, contentW, availH, fontStack) {
-      const f = getVariantLabelFields(prod, v, profile);
-      // Items marked mandatory: true MUST stay >= TFDA_MIN_FONT_PX (27px => >= 2.0mm real ink)
-      const entries = [
-        { text: `成分：${f.ingText}`, mandatory: false },
-        { text: `淨重：${fmtNum(f.calc.unitWeightG, 1)} 公克`, mandatory: false },
-        f.shelfPeriod ? { text: `保存期限：${f.shelfPeriod}`, mandatory: false } : null,
-        f.expiryDate ? { text: `有效日期：${f.expiryDate}`, mandatory: true } : null,
-        profile.allergens ? { text: `過敏原：${profile.allergens}`, mandatory: false } : null,
-        f.shelfLife ? { text: `保存方式：${f.shelfLife}`, mandatory: false } : null,
-        profile.studioName ? { text: `負責廠商：${profile.studioName}`, mandatory: true } : null,
-        [profile.phone ? `電話：${profile.phone}` : '', profile.origin ? `原產地：${profile.origin}` : ''].filter(Boolean).join('｜')
-          ? { text: [profile.phone ? `電話：${profile.phone}` : '', profile.origin ? `原產地：${profile.origin}` : ''].filter(Boolean).join('｜'), mandatory: false }
-          : null,
-        profile.address ? { text: `地址：${profile.address}`, mandatory: false } : null
-      ].filter(Boolean);
-
-      let bodyFont = Math.min(34, Math.max(TFDA_MIN_FONT_PX, Math.round(contentW * 0.055)));
-      let titleFont = Math.max(TFDA_MIN_FONT_PX + 3, bodyFont + 4);
-      let renderedBlocks = [];
-
-      for (let attempt = 0; attempt < 24; attempt++) {
-        titleFont = Math.max(TFDA_MIN_FONT_PX + 2, bodyFont + 4);
-        ctx.font = `700 ${titleFont}px ${fontStack}`;
-        const titleLines = wrapCjkCanvasLines(ctx, f.prodDisplayName, contentW);
-        const titleLineH = Math.round(titleFont * 1.24);
-        let neededH = titleLines.length * titleLineH + 14;
-
-        renderedBlocks = entries.map(entry => {
-          const ef = entry.mandatory ? Math.max(TFDA_MIN_FONT_PX, bodyFont) : bodyFont;
-          const weight = entry.mandatory ? '700' : '500';
-          ctx.font = `${weight} ${ef}px ${fontStack}`;
-          const lines = wrapCjkCanvasLines(ctx, entry.text, contentW);
-          const lh = Math.round(ef * 1.28);
-          neededH += lines.length * lh;
-          return { lines, font: ef, weight, lh };
-        });
-
-        if (neededH <= availH || bodyFont <= 12) {
-          // Draw title
-          let curY = topY;
-          ctx.textBaseline = 'top';
-          ctx.textAlign = 'left';
-          ctx.fillStyle = '#000000';
-          ctx.font = `700 ${titleFont}px ${fontStack}`;
-          titleLines.forEach(l => { ctx.fillText(l, padX, curY); curY += titleLineH; });
-          curY += 4;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(padX, curY); ctx.lineTo(padX + contentW, curY); ctx.stroke();
-          curY += 8;
-
-          renderedBlocks.forEach(blk => {
-            ctx.font = `${blk.weight} ${blk.font}px ${fontStack}`;
-            blk.lines.forEach(l => {
-              if (curY + blk.lh <= topY + availH + 4) {
-                ctx.fillText(l, padX, curY);
-                curY += blk.lh;
-              }
-            });
-          });
-          return { bodyFont, titleFont };
-        }
-        bodyFont -= 1;
-      }
-      return { bodyFont, titleFont };
-    }
-
     function downloadNiimbotInfoPng(prod) {
       const v = getActiveVariant(prod);
-      const profile = getLabelProfile();
-      const dim = getStickerDimensionsMm(profile);
-      const wPx = Math.round(dim.widthMm * NIIMBOT_PX_PER_MM);
-      const hPx = Math.round(dim.heightMm * NIIMBOT_PX_PER_MM);
       const canvas = document.createElement('canvas');
-      canvas.width = wPx; canvas.height = hPx;
-      const ctx = canvas.getContext('2d');
-      const FONT = '"PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, wPx, hPx);
-      const padX = Math.max(18, Math.round(wPx * 0.04));
-      const padY = Math.max(16, Math.round(hPx * 0.024));
-      drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, wPx - padX * 2, hPx - padY * 2, FONT);
-
+      const res = renderSplitInfoCanvas(canvas, prod);
       const suffix = v && v.name ? `_${v.name}` : '';
       exportCanvasPng(
         canvas,
-        `${prod.name}${suffix}_精臣貼紙1_基本標示_${dim.widthMm}x${dim.heightMm}mm.png`,
-        `✅ 已下載貼紙① 基本標示+保存期限 (${dim.label} .png)！`
+        `${prod.name}${suffix}_精臣貼紙1_基本標示_${res.dim.widthMm}x${res.dim.heightMm}mm.png`,
+        `✅ 已下載貼紙① 基本標示+保存期限 (${res.dim.label} .png)！`
       );
     }
 
     function downloadNiimbotNutrPng(prod) {
       const v = getActiveVariant(prod);
-      const calc = calculateProduct(prod, v);
-      const profile = getLabelProfile();
-      const dim = getStickerDimensionsMm(profile);
-      const applyZero = $('chkTfdaZero') ? $('chkTfdaZero').checked : true;
-      const wPx = Math.round(dim.widthMm * NIIMBOT_PX_PER_MM);
-      const hPx = Math.round(dim.heightMm * NIIMBOT_PX_PER_MM);
       const canvas = document.createElement('canvas');
-      canvas.width = wPx; canvas.height = hPx;
-      const ctx = canvas.getContext('2d');
-      const FONT = '"PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, wPx, hPx);
-      ctx.fillStyle = '#000000'; ctx.strokeStyle = '#000000';
-      const padX = Math.max(18, Math.round(wPx * 0.04));
-      const padY = Math.max(16, Math.round(hPx * 0.024));
-      const contentW = wPx - padX * 2;
-
-      const prodDisplayName = (v && v.name && !/^標準/.test(v.name)) ? `${prod.name}（${v.name}）` : prod.name;
-      const titleFont = Math.max(TFDA_MIN_FONT_PX + 2, Math.round(wPx * 0.052));
-      ctx.font = `700 ${titleFont}px ${FONT}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(prodDisplayName, wPx / 2, padY, contentW);
-
-      const boxTop = padY + Math.round(titleFont * 1.35) + 10;
-      const boxH = hPx - padY - boxTop;
-      drawTfdaBoxOnCanvas(ctx, calc, applyZero, padX, boxTop, contentW, boxH, FONT);
-
+      const res = renderSplitNutrCanvas(canvas, prod);
       const suffix = v && v.name ? `_${v.name}` : '';
       exportCanvasPng(
         canvas,
-        `${prod.name}${suffix}_精臣貼紙2_營養標示_${dim.widthMm}x${dim.heightMm}mm.png`,
-        `✅ 已下載貼紙② 獨立營養標示 (${dim.label} .png，字高 ≥ 2mm)！`
+        `${prod.name}${suffix}_精臣貼紙2_營養標示_${res.dim.widthMm}x${res.dim.heightMm}mm.png`,
+        `✅ 已下載貼紙② 獨立營養標示 (${res.dim.label} .png)！`
       );
     }
 
     function downloadNiimbotPng(prod) {
       const v = getActiveVariant(prod);
-      const calc = calculateProduct(prod, v);
       const profile = getLabelProfile();
-      const dim = getStickerDimensionsMm(profile);
-      const applyZero = $('chkTfdaZero') ? $('chkTfdaZero').checked : true;
-
-      const wPx = Math.round(dim.widthMm * NIIMBOT_PX_PER_MM);
-      const hPx = Math.round(dim.heightMm * NIIMBOT_PX_PER_MM);
       const canvas = document.createElement('canvas');
-      canvas.width = wPx; canvas.height = hPx;
-      const ctx = canvas.getContext('2d');
-      const FONT = '"PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, wPx, hPx);
-      const padX = Math.max(16, Math.round(wPx * 0.036));
-      const padY = Math.max(14, Math.round(hPx * 0.02));
-      const contentW = wPx - padX * 2;
-
-      const tfdaHeight = Math.round(hPx * (dim.heightMm >= 90 ? 0.44 : (dim.heightMm >= 80 ? 0.47 : 0.48)));
-      const tfdaTop = hPx - padY - tfdaHeight;
-      const topAvailH = tfdaTop - padY - 10;
-
-      drawInfoSectionOnCanvas(ctx, prod, v, profile, padX, padY, contentW, topAvailH, FONT);
-      drawTfdaBoxOnCanvas(ctx, calc, applyZero, padX, tfdaTop, contentW, tfdaHeight, FONT);
-
+      const res = (profile.layoutMode === 'landscape')
+        ? renderLandscapeStickerCanvas(canvas, prod)
+        : renderSinglePortraitStickerCanvas(canvas, prod);
       const suffix = v && v.name ? `_${v.name}` : '';
       exportCanvasPng(
         canvas,
-        `${prod.name}${suffix}_精臣單張貼紙_${dim.widthMm}x${dim.heightMm}mm.png`,
-        `✅ 已下載單張精臣黑白貼紙圖 (${dim.label} .png)！`
+        `${prod.name}${suffix}_精臣單張貼紙_${res.dim.widthMm}x${res.dim.heightMm}mm.png`,
+        `✅ 已下載精臣單張黑白貼紙圖 (${res.dim.label} .png)！`
       );
     }
 
@@ -8531,23 +8656,35 @@
         });
       });
 
-      const updateNiimbotSizeProfile = () => {
+      const updateNiimbotSizeProfile = (fromSizeSelect = false) => {
         const prev = getLabelProfile();
+        const sizeVal = $('niimbotStickerSize').value;
+        let layoutVal = $('niimbotLayoutMode') ? $('niimbotLayoutMode').value : prev.layoutMode;
+        if (fromSizeSelect) {
+          if (['70x50', '80x50', '60x40'].includes(sizeVal) && layoutVal === 'single') {
+            layoutVal = 'landscape';
+            if ($('niimbotLayoutMode')) $('niimbotLayoutMode').value = layoutVal;
+          } else if (['50x70', '50x80'].includes(sizeVal) && layoutVal === 'landscape') {
+            layoutVal = 'single';
+            if ($('niimbotLayoutMode')) $('niimbotLayoutMode').value = layoutVal;
+          }
+        }
         state.labelProfile = {
           ...prev,
-          stickerSize: $('niimbotStickerSize').value,
-          layoutMode: $('niimbotLayoutMode') ? $('niimbotLayoutMode').value : prev.layoutMode,
-          customWidthMm: Math.max(25, Math.min(120, Number($('niimbotCustomW').value) || 50)),
-          customHeightMm: Math.max(25, Math.min(150, Number($('niimbotCustomH').value) || 70))
+          stickerSize: sizeVal,
+          layoutMode: layoutVal,
+          customWidthMm: Math.max(25, Math.min(150, Number($('niimbotCustomW').value) || 70)),
+          customHeightMm: Math.max(25, Math.min(150, Number($('niimbotCustomH').value) || 50)),
+          layoutV3: true
         };
         saveState();
         const p = findProd(state.activeProductId);
         if (p) renderNiimbotCard(p);
       };
-      $('niimbotStickerSize').addEventListener('change', updateNiimbotSizeProfile);
-      $('niimbotLayoutMode').addEventListener('change', updateNiimbotSizeProfile);
-      $('niimbotCustomW').addEventListener('input', updateNiimbotSizeProfile);
-      $('niimbotCustomH').addEventListener('input', updateNiimbotSizeProfile);
+      $('niimbotStickerSize').addEventListener('change', () => updateNiimbotSizeProfile(true));
+      $('niimbotLayoutMode').addEventListener('change', () => updateNiimbotSizeProfile(false));
+      $('niimbotCustomW').addEventListener('input', () => updateNiimbotSizeProfile(false));
+      $('niimbotCustomH').addEventListener('input', () => updateNiimbotSizeProfile(false));
 
       $('niimbotShelfPeriod').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
@@ -8582,6 +8719,19 @@
         });
       });
 
+      $('btnCopyNiimbotLeft').addEventListener('click', async () => {
+        const p = findProd(state.activeProductId);
+        const v = getActiveVariant(p);
+        if (!p || !v) return;
+        const txt = buildNiimbotLeftText(p);
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast(`✅ 已複製「${p.name}」左欄文字（品名・成分・期限）！`);
+        } catch {
+          downloadBlob(txt, `${p.name}_${v.name}_精臣左欄文字.txt`, 'text/plain;charset=utf-8');
+          showToast('已下載精臣左欄文字檔 (.txt)');
+        }
+      });
       $('btnCopyNiimbotFull').addEventListener('click', async () => {
         const p = findProd(state.activeProductId);
         const v = getActiveVariant(p);
