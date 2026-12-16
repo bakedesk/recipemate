@@ -1009,8 +1009,8 @@
                         <span class="text-[var(--muted-foreground)]">預熱・溫度・風速・蒸氣自動同步｜時間可單獨微調</span>
                       </div>
 
-                      <!-- Program & Preheat Row -->
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <!-- Program, Preheat, Method & Oven Capacity (2x2 Grid) -->
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label class="block font-medium text-[var(--muted-foreground)] mb-1">烤箱記憶模式（Program）</label>
                           <div class="flex gap-1.5">
@@ -1038,6 +1038,16 @@
                             <option value="蒸烤・中層"></option>
                             <option value="爐火中小火乾煮"></option>
                           </datalist>
+                        </div>
+                        <div>
+                          <label for="elemOvenCapacityUnox" class="flex items-center gap-1.5 font-medium text-[var(--muted-foreground)] mb-1" title="一爐滿載可烤幾片或幾顆，填寫後下方電費將依「單爐電費 ÷ 一爐可烤片數」精準攤提到每片">
+                            <span>一爐可烤片數 (片／顆)</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">本配方專屬</span>
+                          </label>
+                          <div class="relative flex items-center">
+                            <input id="elemOvenCapacityUnox" type="number" min="0" step="1" placeholder="例：48（留空則依整鍋重量攤提）" class="w-full pl-3 pr-9 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums font-semibold" />
+                            <span class="absolute right-3 text-xs text-[var(--muted-foreground)] pointer-events-none">片</span>
+                          </div>
                         </div>
                       </div>
 
@@ -1084,11 +1094,11 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                           <div class="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
                             <span>⚡ 整鍋人力與電費試算</span>
-                            <span class="font-normal text-[var(--muted-foreground)] hidden sm:inline">（自動換算整鍋人力＋電費成本）</span>
+                            <span class="font-normal text-[var(--muted-foreground)] hidden sm:inline">（有填「一爐可烤片數」時，電費自動按每片攤提）</span>
                           </div>
                         </div>
 
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 items-end">
                           <div>
                             <label for="elemLaborHours" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">人力工時 (小時)</label>
                             <input id="elemLaborHours" type="number" min="0" step="0.1" placeholder="例：0.5" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
@@ -1104,6 +1114,10 @@
                           <div>
                             <label for="elemBakeMinutes" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">烤多久 (分鐘)</label>
                             <input id="elemBakeMinutes" type="number" min="0" step="1" placeholder="例：30" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
+                          </div>
+                          <div>
+                            <label for="elemOvenCapacity" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap" title="與上方 Unox 烤溫「一爐可烤片數」連動；填寫後電費依單爐電費 ÷ 片數攤提到每片">一爐可烤 (片)</label>
+                            <input id="elemOvenCapacity" type="number" min="0" step="1" placeholder="選填，例：48" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--primary)]/50 bg-[var(--card)] tabular-nums font-semibold" />
                           </div>
                         </div>
 
@@ -1125,7 +1139,7 @@
                             <div id="elemBatchIngCost" class="text-base font-bold mt-0.5 tabular-nums">NT$ 0</div>
                           </div>
                           <div class="kpi-tile">
-                            <div class="text-xs text-[var(--muted-foreground)]">整鍋含人力電費</div>
+                            <div id="elemBatchFullCostLabel" class="text-xs text-[var(--muted-foreground)]">整鍋含人力電費</div>
                             <div id="elemBatchFullCost" class="text-base font-bold mt-0.5 tabular-nums">NT$ 0</div>
                             <div id="elemBatchOverheadSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">人力電費 NT$ 0</div>
                           </div>
@@ -3714,19 +3728,27 @@
       const hourlyWage = Math.max(0, Number(detail?.hourlyWage) || 0);
       const elecPerHour = Math.max(0, Number(detail?.elecPerHour) || 0);
       const bakeMinutes = Math.max(0, Number(detail?.bakeMinutes) || 0);
+      const ovenCapacity = Math.max(0, Number(detail?.ovenCapacity) || 0);
       const laborCost = Math.round(laborHours * hourlyWage * 100) / 100;
-      const elecCost = Math.round((bakeMinutes / 60) * elecPerHour * 100) / 100;
+      const rawElec = (bakeMinutes / 60) * elecPerHour;
+      const elecCost = Math.round(rawElec * 100) / 100;
+      const elecPerPiece = ovenCapacity > 0 ? (rawElec / ovenCapacity) : 0;
+      const batchOverhead = ovenCapacity > 0 ? laborCost : Math.round((laborCost + elecCost) * 100) / 100;
       const total = Math.round((laborCost + elecCost) * 100) / 100;
-      return { laborHours, hourlyWage, elecPerHour, bakeMinutes, laborCost, elecCost, total };
+      return { laborHours, hourlyWage, elecPerHour, bakeMinutes, ovenCapacity, laborCost, elecCost, elecPerPiece, batchOverhead, total };
     }
 
     function getElementOverheadBreakdown(elem) {
       if (elem && elem.overheadDetail && typeof elem.overheadDetail === 'object') {
         return { hasDetail: true, ...computeOverheadFromDetail(elem.overheadDetail) };
       }
+      const legacyTotal = Math.max(0, Number(elem?.overheadCost) || 0);
       return {
         hasDetail: false,
-        total: Math.max(0, Number(elem?.overheadCost) || 0),
+        ovenCapacity: 0,
+        elecPerPiece: 0,
+        batchOverhead: legacyTotal,
+        total: legacyTotal,
         laborCost: null,
         elecCost: null
       };
@@ -3744,9 +3766,20 @@
       }
 
       const ob = getElementOverheadBreakdown(elem);
-      if (badge) badge.textContent = `合計 ${fmtMoney(ob.total)}`;
+      const fmtElecUnit = (v) => {
+        const n = Number(v) || 0;
+        if (n > 0 && Math.abs(n) < 0.1) return 'NT$ ' + n.toFixed(3);
+        return fmtMoney(n);
+      };
+      if (badge) {
+        badge.textContent = (ob.hasDetail && ob.ovenCapacity > 0)
+          ? `人力 ${fmtMoney(ob.laborCost)} · 電費 ${fmtElecUnit(ob.elecPerPiece)}/片`
+          : `合計 ${fmtMoney(ob.total)}`;
+      }
       if (formula) {
-        if (ob.hasDetail) {
+        if (ob.hasDetail && ob.ovenCapacity > 0) {
+          formula.textContent = `整鍋人力 ${fmtMoney(ob.laborCost)}（${fmtNum(ob.laborHours, 2)}h × ${fmtMoney(ob.hourlyWage)}）｜單爐電費 ${fmtMoney(ob.elecCost)}（${fmtNum(ob.bakeMinutes)}分 × ${fmtMoney(ob.elecPerHour)}/時）÷ ${fmtNum(ob.ovenCapacity)} 片 ＝ 每片電費 ${fmtElecUnit(ob.elecPerPiece)}`;
+        } else if (ob.hasDetail) {
           formula.textContent = `人力 ${fmtMoney(ob.laborCost)}（${fmtNum(ob.laborHours, 2)}h × ${fmtMoney(ob.hourlyWage)}）＋ 電費 ${fmtMoney(ob.elecCost)}（${fmtNum(ob.bakeMinutes)}分 × ${fmtMoney(ob.elecPerHour)}/時）＝ ${fmtMoney(ob.total)}`;
         } else if (ob.total > 0) {
           formula.textContent = `目前沿用舊版設定 ${fmtMoney(ob.total)}（輸入上方人力工時或烘烤時間即改依明細自動換算）`;
@@ -3763,6 +3796,9 @@
       if ($('elemHourlyWage')) $('elemHourlyWage').value = d ? (d.hourlyWage ?? def.hourlyWage) : def.hourlyWage;
       if ($('elemElecPerHour')) $('elemElecPerHour').value = d ? (d.elecPerHour ?? def.elecPerHour) : def.elecPerHour;
       if ($('elemBakeMinutes')) $('elemBakeMinutes').value = d ? (d.bakeMinutes ?? '') : (getUnoxTotalMinutes(elem) || '');
+      const capVal = (d && Number(d.ovenCapacity) > 0) ? d.ovenCapacity : '';
+      if ($('elemOvenCapacity')) $('elemOvenCapacity').value = capVal;
+      if ($('elemOvenCapacityUnox')) $('elemOvenCapacityUnox').value = capVal;
       renderElementOverheadSummary(elem);
     }
 
@@ -3877,10 +3913,17 @@
 
       const yieldG = (Number(elem.yieldG) > 0) ? Number(elem.yieldG) : Math.max(1, rawWeightG);
       const lossPct = rawWeightG > 0 ? ((rawWeightG - yieldG) / rawWeightG * 100) : 0;
-      const overhead = Number(elem.overheadCost) || 0;
+      const ob = getElementOverheadBreakdown(elem);
+      const ovenCapacity = ob.hasDetail ? (ob.ovenCapacity || 0) : 0;
+      const laborCost = ob.hasDetail ? ob.laborCost : (Number(elem.overheadCost) || 0);
+      const elecCost = ob.hasDetail ? ob.elecCost : 0;
+      const elecPerPiece = ob.hasDetail ? (ob.elecPerPiece || 0) : 0;
+      const overhead = ovenCapacity > 0 ? laborCost : (ob.hasDetail ? ob.total : (Number(elem.overheadCost) || 0));
       const batchFullCost = batchIngCost + overhead;
 
       const ingCostPerG = yieldG > 0 ? batchIngCost / yieldG : 0;
+      const laborPerG = yieldG > 0 ? laborCost / yieldG : 0;
+      const elecPerG = (yieldG > 0 && ovenCapacity === 0) ? elecCost / yieldG : 0;
       const overheadPerG = yieldG > 0 ? overhead / yieldG : 0;
       const fullCostPerG = yieldG > 0 ? batchFullCost / yieldG : 0;
 
@@ -3890,7 +3933,8 @@
       return {
         lineDetails, rawWeightG, yieldG, lossPct,
         batchIngCost, overhead, batchFullCost,
-        ingCostPerG, overheadPerG, fullCostPerG,
+        ingCostPerG, laborPerG, elecPerG, overheadPerG, fullCostPerG,
+        ovenCapacity, laborCost, elecCost, elecPerPiece,
         nutPer100g, missingNutNames
       };
     }
@@ -3900,6 +3944,8 @@
       const items = Array.isArray(v.items) ? v.items : [];
       let pureFoodCost = 0;
       let packagingCost = 0;
+      let inheritedLabor = 0;
+      let inheritedElec = 0;
       let inheritedOverhead = 0;
       let totalEdibleWeightG = 0;
       const totalNut = Object.fromEntries(NUT_KEYS.map(k => [k, 0]));
@@ -3929,8 +3975,14 @@
           const calcTarget = fs ? fs.source : elem;
           const ec = calculateElement(calcTarget);
           const foodCost = ec.ingCostPerG * totalQtyG;
-          const ohCost = ec.overheadPerG * totalQtyG;
+          const laborCostPart = ec.laborPerG * totalQtyG;
+          const elecCostPart = ec.ovenCapacity > 0
+            ? (ec.elecPerPiece * count)
+            : (ec.elecPerG * totalQtyG);
+          const ohCost = laborCostPart + elecCostPart;
           pureFoodCost += foodCost;
+          inheritedLabor += laborCostPart;
+          inheritedElec += elecCostPart;
           inheritedOverhead += ohCost;
           totalEdibleWeightG += totalQtyG;
           ec.missingNutNames.forEach(n => missingNutSet.add(n));
@@ -3948,6 +4000,7 @@
           return {
             item, elem, count, unitWeightG: qty, finalTag: fs ? fs.tag : null,
             label: elem.name, unit: 'g', directCost: foodCost, fullCost: foodCost + ohCost,
+            laborCostPart, elecCostPart, ovenCapacity: ec.ovenCapacity,
             weightG: totalQtyG, nutContrib
           };
         } else {
@@ -3982,6 +4035,8 @@
       const servings = Math.max(1, Number(v.servings) || 1);
       const packServings = Math.max(1, Number(v.packServings) || 1);
       const ab = getVariantAssemblyBreakdown(v);
+      const unitInheritedLabor = inheritedLabor;
+      const unitInheritedElec = inheritedElec;
       const unitInheritedOverhead = inheritedOverhead;
       const unitAssemblyOverhead = ab.unitCost;
 
@@ -4021,7 +4076,7 @@
       return {
         variant: v, itemDetails, servings, packServings, totalEdibleWeightG, unitWeightG, servingWeight,
         pureFoodCost, packagingCost, totalOverhead, totalBatchCost,
-        unitPureFood, unitPack, unitInheritedOverhead, unitAssemblyOverhead, unitOverhead, unitTotalCost,
+        unitPureFood, unitPack, unitInheritedLabor, unitInheritedElec, unitInheritedOverhead, unitAssemblyOverhead, unitOverhead, unitTotalCost,
         perServing, per100g, missingNutNames: Array.from(missingNutSet),
         ingredientsByWeight, ingredientListText
       };
@@ -4089,7 +4144,7 @@
         <p style="font-size:13px;">
           記憶模式：<strong>${escapeHtml(u.mode || '—')}${u.label ? '（' + escapeHtml(u.label) + '）' : ''}</strong>　｜　
           預熱溫度：<strong>${escapeHtml(u.preheat ? u.preheat + ' °C' : '免預熱')}</strong>　｜　
-          烘烤方式：<strong>${escapeHtml(u.method || '—')}</strong>
+          烘烤方式：<strong>${escapeHtml(u.method || '—')}</strong>${calc.ovenCapacity > 0 ? `　｜　一爐可烤：<strong>${fmtNum(calc.ovenCapacity)} 片</strong>` : ''}
         </p>
         <table>
           <thead><tr><th>加熱段次</th><th style="text-align:right;">加熱溫度</th><th style="text-align:right;">時間</th><th style="text-align:center;">風速</th><th style="text-align:right;">蒸氣／濕度</th></tr></thead>
@@ -4165,12 +4220,12 @@
       const activeStages = u.stages.map((s, i) => ({ ...s, num: i + 1 })).filter(s => s.temp || s.time || s.fan || s.steam);
       let md = `# ${elem.name} (${elem.currentVersion || 'v1.0'})\n\n`;
       md += `- 實得可用總重：${fmtNum(calc.yieldG)} g（生料 ${fmtNum(calc.rawWeightG)} g）\n`;
-      md += `- 整鍋純食材：${fmtMoney(calc.batchIngCost)}｜含人力電費：${fmtMoney(calc.batchFullCost)}｜每 100g：${fmtMoney(calc.fullCostPerG * 100)}\n\n`;
+      md += `- 整鍋純食材：${fmtMoney(calc.batchIngCost)}｜${calc.ovenCapacity > 0 ? `整鍋含人力：${fmtMoney(calc.batchFullCost)}（電費依一爐 ${fmtNum(calc.ovenCapacity)} 片攤提 ${fmtMoney(calc.elecPerPiece)}/片）` : `含人力電費：${fmtMoney(calc.batchFullCost)}`}\n\n`;
       md += `## 整鍋原物料配方\n| 原物料 | 用量 | 克重 | 成本 |\n| :--- | :---: | :---: | :---: |\n`;
       calc.lineDetails.forEach(d => {
         md += `| ${d.ing ? d.ing.name : '—'} | ${fmtNum(d.line.qty)} ${d.ing ? d.ing.unit : ''} | ${fmtNum(d.weightG)} g | ${fmtMoney(d.cost)} |\n`;
       });
-      md += `\n## Unox 小四 烘焙溫度與模式\n- 模式：**${u.mode || '—'}**${u.label ? `（${u.label}）` : ''}｜預熱：${u.preheat ? u.preheat + '°C' : '免預熱'}｜方式：${u.method || '—'}\n\n`;
+      md += `\n## Unox 小四 烘焙溫度與模式\n- 模式：**${u.mode || '—'}**${u.label ? `（${u.label}）` : ''}｜預熱：${u.preheat ? u.preheat + '°C' : '免預熱'}｜方式：${u.method || '—'}${calc.ovenCapacity > 0 ? `｜一爐可烤：**${fmtNum(calc.ovenCapacity)} 片**` : ''}\n\n`;
       if (activeStages.length) {
         md += `| 段次 | 溫度 (°C) | 時間 (分) | 風速 | 蒸氣 |\n| :---: | :---: | :---: | :---: | :---: |\n`;
         activeStages.forEach(s => {
@@ -5387,20 +5442,31 @@
       $('elemBatchIngCost').textContent = fmtMoney(calc.batchIngCost);
       $('elemBatchFullCost').textContent = fmtMoney(calc.batchFullCost);
       const ob = getElementOverheadBreakdown(elem);
-      const obSub = $('elemBatchOverheadSub');
-      if (obSub) {
-        obSub.textContent = ob.hasDetail
-          ? `人力 ${fmtMoney(ob.laborCost)} · 電費 ${fmtMoney(ob.elecCost)}`
-          : `人力電費 ${fmtMoney(calc.overhead)}`;
-      }
-      const fmtPerG = (v) => {
+      const fmtSmallMoney = (v) => {
         const n = Number(v) || 0;
         if (n > 0 && Math.abs(n) < 0.1) return 'NT$ ' + n.toFixed(3);
         return fmtMoney(n);
       };
+      if ($('elemBatchFullCostLabel')) {
+        $('elemBatchFullCostLabel').textContent = (ob.hasDetail && ob.ovenCapacity > 0)
+          ? '整鍋含人力（電費另按片數攤提）'
+          : '整鍋含人力電費';
+      }
+      const obSub = $('elemBatchOverheadSub');
+      if (obSub) {
+        if (ob.hasDetail && ob.ovenCapacity > 0) {
+          obSub.textContent = `整鍋人力 ${fmtMoney(ob.laborCost)} · 烤爐電費 ${fmtSmallMoney(ob.elecPerPiece)}/片（一爐 ${fmtNum(ob.ovenCapacity)} 片）`;
+        } else if (ob.hasDetail) {
+          obSub.textContent = `人力 ${fmtMoney(ob.laborCost)} · 電費 ${fmtMoney(ob.elecCost)}`;
+        } else {
+          obSub.textContent = `人力電費 ${fmtMoney(calc.overhead)}`;
+        }
+      }
       const per1gEl = $('elemPer1gCostLine');
       if (per1gEl) {
-        per1gEl.innerHTML = `每 1g 成本：純食材 <strong class="text-[var(--foreground)] font-semibold">${fmtPerG(calc.ingCostPerG)}</strong> ｜ 含人力電費 <strong class="text-[var(--primary)] font-semibold">${fmtPerG(calc.fullCostPerG)}</strong>`;
+        per1gEl.innerHTML = (ob.hasDetail && ob.ovenCapacity > 0)
+          ? `每 1g 成本：純食材 <strong class="text-[var(--foreground)] font-semibold">${fmtSmallMoney(calc.ingCostPerG)}</strong> ｜ 含人力 <strong class="text-[var(--primary)] font-semibold">${fmtSmallMoney(calc.fullCostPerG)}</strong>（電費另計 ${fmtSmallMoney(ob.elecPerPiece)} / 片）`
+          : `每 1g 成本：純食材 <strong class="text-[var(--foreground)] font-semibold">${fmtSmallMoney(calc.ingCostPerG)}</strong> ｜ 含人力電費 <strong class="text-[var(--primary)] font-semibold">${fmtSmallMoney(calc.fullCostPerG)}</strong>`;
       }
 
       if ($('tocMetaYield')) $('tocMetaYield').textContent = `${fmtNum(calc.yieldG)}g`;
@@ -5514,7 +5580,7 @@
       $('prodPackCost').textContent = fmtMoney(calc.unitPack);
       $('prodOverheadCost').textContent = fmtMoney(calc.unitOverhead);
       if ($('prodOverheadSub')) {
-        $('prodOverheadSub').textContent = `半成品 ${fmtMoney(calc.unitInheritedOverhead)} · 組裝 ${fmtMoney(calc.unitAssemblyOverhead)}`;
+        $('prodOverheadSub').textContent = `食譜人力 ${fmtMoney(calc.unitInheritedLabor)} · 電費 ${fmtMoney(calc.unitInheritedElec)} · 組裝 ${fmtMoney(calc.unitAssemblyOverhead)}`;
       }
       $('prodTotalUnitCost').textContent = fmtMoney(calc.unitTotalCost);
       $('prodServingWeightText').textContent = `每${v.servingUnit || '份'}淨重 ${fmtNum(calc.unitWeightG)} g`;
@@ -8570,15 +8636,17 @@
       const recalcElementOverheadFromInputs = (updateStudioDefaults = false) => {
         const el = findElem(state.activeElementId);
         if (!el) return;
+        const ovenCapacity = Math.max(0, Number($('elemOvenCapacity')?.value) || 0);
         const detail = {
           laborHours: Math.max(0, Number($('elemLaborHours').value) || 0),
           hourlyWage: Math.max(0, Number($('elemHourlyWage').value) || 0),
           elecPerHour: Math.max(0, Number($('elemElecPerHour').value) || 0),
-          bakeMinutes: Math.max(0, Number($('elemBakeMinutes').value) || 0)
+          bakeMinutes: Math.max(0, Number($('elemBakeMinutes').value) || 0),
+          ovenCapacity
         };
         const computed = computeOverheadFromDetail(detail);
         el.overheadDetail = detail;
-        el.overheadCost = computed.total;
+        el.overheadCost = computed.batchOverhead;
         if (updateStudioDefaults) {
           state.overheadDefaults = {
             hourlyWage: detail.hourlyWage,
@@ -8596,6 +8664,18 @@
       ['elemHourlyWage', 'elemElecPerHour'].forEach(id => {
         $(id).addEventListener('input', () => recalcElementOverheadFromInputs(true));
       });
+      if ($('elemOvenCapacity')) {
+        $('elemOvenCapacity').addEventListener('input', (e) => {
+          if ($('elemOvenCapacityUnox')) $('elemOvenCapacityUnox').value = e.target.value;
+          recalcElementOverheadFromInputs(false);
+        });
+      }
+      if ($('elemOvenCapacityUnox')) {
+        $('elemOvenCapacityUnox').addEventListener('input', (e) => {
+          if ($('elemOvenCapacity')) $('elemOvenCapacity').value = e.target.value;
+          recalcElementOverheadFromInputs(false);
+        });
+      }
       $('btnSyncBakeMinFromUnox').addEventListener('click', () => {
         const el = findElem(state.activeElementId);
         if (!el) return;
@@ -8685,7 +8765,7 @@
             targetElems.forEach(e => {
               e.overheadDetail.hourlyWage = hourlyWage;
               e.overheadDetail.elecPerHour = elecPerHour;
-              e.overheadCost = computeOverheadFromDetail(e.overheadDetail).total;
+              e.overheadCost = computeOverheadFromDetail(e.overheadDetail).batchOverhead;
             });
             targetVariants.forEach(v => {
               v.assemblyDetail.hourlyWage = hourlyWage;
