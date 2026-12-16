@@ -437,6 +437,91 @@
       color: var(--primary);
       font-weight: 600;
     }
+
+    /* ==================== NOTION RIGHT-SIDE PAGE TABS (TOC) ==================== */
+    .notion-toc-rail {
+      position: sticky;
+      top: 64px;
+      align-self: start;
+    }
+    .notion-toc-list {
+      border-left: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .notion-toc-tab {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      padding: 6px 10px 6px 12px;
+      margin-left: -1px;
+      border: none;
+      border-left: 2px solid transparent;
+      border-radius: 0 6px 6px 0;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .notion-toc-tab:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+    }
+    .notion-toc-tab.is-active {
+      color: var(--primary);
+      font-weight: 700;
+      border-left-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 7%, transparent);
+    }
+    .notion-toc-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      opacity: 0.85;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .notion-toc-tab.is-active .notion-toc-meta {
+      color: var(--primary);
+      opacity: 0.9;
+    }
+    .notion-toc-divider {
+      height: 1px;
+      margin: 6px 0 6px 12px;
+      background: var(--card-border);
+    }
+    .notion-toc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      color: var(--muted-foreground);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .notion-toc-pill:hover {
+      color: var(--foreground);
+      background: var(--secondary);
+    }
+    .notion-toc-pill.is-active {
+      color: var(--primary);
+      font-weight: 700;
+      background: color-mix(in srgb, var(--primary) 8%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+    }
   </style>
 </head>
 <body class="text-[var(--foreground)] antialiased min-h-screen">
@@ -547,7 +632,7 @@
       </header>
 
       <!-- Spacious Document Canvas -->
-      <main class="notion-doc flex-1 w-full max-w-[1000px] mx-auto px-5 sm:px-10 py-8 space-y-8">
+      <main class="notion-doc flex-1 w-full max-w-[1080px] mx-auto px-5 sm:px-10 py-8 space-y-8">
         <!-- Cloud SQL Setup Notice (shown only if studio_workspaces table not yet created) -->
         <div id="cloudSqlWarn" class="hidden kpi-tile kpi-warning flex flex-wrap items-center justify-between gap-2 text-xs">
           <span>⚠️ 已登入 Supabase，但尚未建立雲端資料表！請將 GitHub 倉庫中的 <strong>supabase_setup.sql</strong> 貼至 Supabase「SQL Editor」按 Run，完成後點右側重新連線。</span>
@@ -760,34 +845,193 @@
                 <p class="text-xs text-[var(--muted-foreground)]">點擊上方「＋ 加入／新增半成品」建立此口味的麵糊、布丁液或餡料食譜。</p>
               </div>
 
-              <!-- Active Semi-Finished Editor Grid -->
-              <div id="elemEditorBody" class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                <!-- Left 8 cols -->
-                <div class="xl:col-span-8 space-y-5 min-w-0">
+              <!-- Mobile / Tablet Sticky Quick-Jump Bar (Notion-style horizontal tabs on < lg screens) -->
+              <nav id="semiMobileTocBar" aria-label="食譜區塊快速跳轉" class="lg:hidden sticky top-[44px] z-10 -mx-5 sm:-mx-10 px-5 sm:px-10 py-2 bg-[var(--background)]/95 backdrop-blur-sm border-b border-[var(--card-border)] flex items-center gap-1 overflow-x-auto">
+                <button type="button" data-semi-jump="sec-semi-yield" class="notion-toc-pill is-active">實際可用重量</button>
+                <button type="button" data-semi-jump="sec-semi-ingredients" class="notion-toc-pill">食譜配方</button>
+                <button type="button" data-semi-jump="sec-semi-steps" class="notion-toc-pill">製作流程</button>
+                <button type="button" data-semi-jump="sec-semi-unox" class="notion-toc-pill">Unox 烤溫</button>
+                <button type="button" data-semi-jump="sec-semi-cost" class="notion-toc-pill">整鍋人力計算</button>
+                <button type="button" data-semi-jump="elemVersionsCard" class="notion-toc-pill">版本紀錄</button>
+                <button type="button" data-semi-jump="sec-semi-usedby" class="notion-toc-pill">使用中口味</button>
+              </nav>
 
-                  <!-- 1. Basic Batch Settings -->
-                  <div class="studio-card">
+              <!-- Active Semi-Finished Editor Grid (Left: Recipe Document, Right: Notion Page Tabs) -->
+              <div id="elemEditorBody" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_188px] gap-8 items-start">
+                <!-- Left Main Column: Recipe-First Flow -->
+                <div class="space-y-8 min-w-0">
+
+                  <!-- 1. 實際可用重量（最上方） -->
+                  <section id="sec-semi-yield" data-semi-section="sec-semi-yield" class="studio-card scroll-mt-16">
                     <div class="studio-card-header">
                       <div class="flex items-center gap-2">
                         <span class="step-badge">1</span>
-                        <h2 class="text-sm font-bold">半成品整鍋參數</h2>
+                        <h2 class="text-sm font-bold">實際可用重量</h2>
                       </div>
                       <button id="btnRemoveElemFromFlavor" class="px-2.5 py-1 text-xs font-medium rounded-md text-[var(--error)] hover:bg-[var(--secondary)] transition cursor-pointer">
                         從此口味移除
                       </button>
                     </div>
-                    <div class="p-4 space-y-3.5 text-xs">
+                    <div class="p-4 space-y-3 text-xs">
+                      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-5">
+                          <label for="elemYieldG" class="block font-semibold text-[var(--primary)] mb-1" title="過篩、蒸發或烘烤後的實際可用總重">實得可用總重 (g)</label>
+                          <div class="relative flex items-center">
+                            <input id="elemYieldG" type="number" min="1" step="1" class="w-full pl-3 pr-9 py-2 text-base rounded-lg border border-[var(--primary)] bg-[var(--background)] tabular-nums font-extrabold text-[var(--foreground)]" />
+                            <span class="absolute right-3 text-xs font-semibold text-[var(--muted-foreground)] pointer-events-none">g</span>
+                          </div>
+                        </div>
+                        <div class="sm:col-span-7">
+                          <label for="elemName" class="block font-medium text-[var(--muted-foreground)] mb-1">半成品名稱</label>
+                          <input id="elemName" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] pt-0.5 tabular-nums">
+                        <span>生料 / 實得總重：<strong id="elemWeightSummary" class="text-[var(--foreground)] font-semibold">0 / 0 g</strong></span>
+                        <span class="opacity-40">·</span>
+                        <span id="elemLossBadge">無損耗</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- 2. 食譜配方 -->
+                  <section id="sec-semi-ingredients" data-semi-section="sec-semi-ingredients" class="studio-card scroll-mt-16">
+                    <div class="studio-card-header">
+                      <div class="flex items-center gap-2">
+                        <span class="step-badge">2</span>
+                        <h2 class="text-sm font-bold">食譜配方</h2>
+                      </div>
+                      <button id="btnAddElemLine" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer" title="新增一列原物料，可搜尋既有原料或於選單底部建立新原料並同步至庫存">
+                        ＋ 新增原物料
+                      </button>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                      <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr class="border-b border-[var(--border)] tbl-head">
+                              <th class="py-2.5 px-2 font-semibold">原物料</th>
+                              <th class="py-2.5 px-2 font-semibold w-28">用量</th>
+                              <th class="py-2.5 px-2 font-semibold text-right">生料克重</th>
+                              <th class="py-2.5 px-2 font-medium text-right opacity-80">小計成本</th>
+                              <th class="py-2.5 px-2 font-medium text-right opacity-80">占比</th>
+                              <th class="py-2.5 px-1 w-8"></th>
+                            </tr>
+                          </thead>
+                          <tbody id="elemLinesTbody" class="divide-y divide-[var(--card-border)]"></tbody>
+                        </table>
+                      </div>
+                      <div id="elemRecipeFooterSummary" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] tabular-nums">
+                        <span>共 0 項原物料 · 生料總重 0 g</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- 3. 製作流程 (Multi-line Auto-Wrapping Textareas) -->
+                  <section id="sec-semi-steps" data-semi-section="sec-semi-steps" class="studio-card scroll-mt-16">
+                    <div class="studio-card-header">
+                      <div class="flex items-center gap-2">
+                        <span class="step-badge">3</span>
+                        <h2 class="text-sm font-bold">製作流程（自動折行 SOP）</h2>
+                      </div>
+                      <button id="btnAddElemStep" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                        ＋ 新增步驟
+                      </button>
+                    </div>
+                    <div id="elemStepsList" class="p-4 space-y-3"></div>
+                  </section>
+
+                  <!-- 4. Unox 小四 烘焙溫度與模式（記憶模式連動） -->
+                  <section id="sec-semi-unox" data-semi-section="sec-semi-unox" class="studio-card scroll-mt-16">
+                    <div class="studio-card-header unox-header">
+                      <div class="flex items-center gap-2">
+                        <span class="step-badge">4</span>
+                        <h2 class="text-sm font-bold">Unox 小四 烘焙溫度與模式（記憶模式連動）</h2>
+                      </div>
+                      <span id="elemUnoxSummary" class="unox-pill font-mono">P1</span>
+                    </div>
+
+                    <div class="p-4 space-y-4 text-xs">
+                      <!-- Shared Program Linkage Banner -->
+                      <div id="elemUnoxLinkBanner" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)] shrink-0"></span>
+                          <span id="elemUnoxSharedInfo" class="font-medium">共用記憶模式載入中…</span>
+                        </div>
+                        <span class="text-[var(--muted-foreground)]">預熱・溫度・風速・蒸氣自動同步｜時間可單獨微調</span>
+                      </div>
+
+                      <!-- Program & Preheat Row -->
                       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="sm:col-span-2">
-                          <label class="block font-medium text-[var(--muted-foreground)] mb-1">半成品名稱</label>
-                          <input id="elemName" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+                        <div>
+                          <label class="block font-medium text-[var(--muted-foreground)] mb-1">烤箱記憶模式（Program）</label>
+                          <div class="flex gap-1.5">
+                            <select id="elemUnoxProgram" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-[var(--primary)] bg-[var(--background)] font-mono font-bold cursor-pointer"></select>
+                            <button id="btnEditUnoxProgram" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold whitespace-nowrap transition cursor-pointer" title="編輯目前記憶模式的編號與名稱">編輯名稱</button>
+                            <button id="btnAddUnoxProgram" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold whitespace-nowrap transition cursor-pointer" title="新增新的 Unox 記憶模式">＋ 新增</button>
+                          </div>
                         </div>
                         <div>
-                          <label class="block font-medium text-[var(--muted-foreground)] mb-1" title="過篩、蒸發或烘烤後的實際可用總重">實得可用總重 (g)</label>
-                          <input id="elemYieldG" type="number" min="1" step="1" class="w-full px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--background)] tabular-nums font-bold" />
+                          <label class="flex items-center gap-1.5 font-medium text-[var(--muted-foreground)] mb-1">
+                            <span>預熱溫度 (°C)</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">模式共用</span>
+                          </label>
+                          <input id="elemUnoxPreheat" type="text" placeholder="例：150（免預熱請留空）" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums font-semibold" />
+                        </div>
+                        <div>
+                          <label class="flex items-center gap-1.5 font-medium text-[var(--muted-foreground)] mb-1">
+                            <span>烘烤方式／盤位備註</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">模式共用</span>
+                          </label>
+                          <input id="elemUnoxMethod" type="text" list="unoxMethodList" placeholder="例：水浴烤・中下層" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+                          <datalist id="unoxMethodList">
+                            <option value="水浴烤・中下層"></option>
+                            <option value="乾烤・中層"></option>
+                            <option value="蒸烤・中層"></option>
+                            <option value="爐火中小火乾煮"></option>
+                          </datalist>
                         </div>
                       </div>
 
+                      <!-- 3-Stage Heating Table -->
+                      <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+                        <table class="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr class="border-b border-[var(--border)] tbl-head">
+                              <th class="py-2.5 px-3 font-semibold w-24">加熱段次</th>
+                              <th class="py-2.5 px-2 font-semibold">
+                                加熱溫度 (°C) <span class="ml-1 font-normal text-[var(--muted-foreground)]">共用</span>
+                              </th>
+                              <th class="py-2.5 px-2 font-semibold min-w-[180px]">
+                                時間 (分鐘) <span class="ml-1 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">本配方可微調</span>
+                              </th>
+                              <th class="py-2.5 px-2 font-semibold">
+                                風速 <span class="ml-1 font-normal text-[var(--muted-foreground)]">共用</span>
+                              </th>
+                              <th class="py-2.5 px-2 font-semibold">
+                                蒸氣／濕度 (%) <span class="ml-1 font-normal text-[var(--muted-foreground)]">共用</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody id="unoxStagesTbody" class="divide-y divide-[var(--card-border)]"></tbody>
+                        </table>
+                      </div>
+                      <p class="text-xs text-[var(--muted-foreground)]">提示：切換記憶模式會自動代入該模式全部參數；修改溫度、風速、蒸氣、預熱會自動同步到所有共用該模式的食譜。直接修改「時間」只會微調目前這道半成品，也可點「套用到全部」同步更新共用預設時間。</p>
+                    </div>
+                  </section>
+
+                  <!-- 5. 整鍋人力計算與成本（成本相關參數往後放，僅保留每 1g 成本小行字） -->
+                  <section id="sec-semi-cost" data-semi-section="sec-semi-cost" class="studio-card scroll-mt-16">
+                    <div class="studio-card-header">
+                      <div class="flex items-center gap-2">
+                        <span class="step-badge">5</span>
+                        <h2 class="text-sm font-bold">整鍋人力計算與成本</h2>
+                      </div>
+                      <span id="elemOverheadTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-xs font-bold text-[var(--primary)] tabular-nums">合計 NT$ 0</span>
+                    </div>
+
+                    <div class="p-4 space-y-4 text-xs">
                       <!-- Labor & Electricity Calculator -->
                       <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -795,7 +1039,6 @@
                             <span>⚡ 整鍋人力與電費試算</span>
                             <span class="font-normal text-[var(--muted-foreground)] hidden sm:inline">（自動換算整鍋人力＋電費成本）</span>
                           </div>
-                          <span id="elemOverheadTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] font-bold text-[var(--primary)] tabular-nums">合計 NT$ 0</span>
                         </div>
 
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-end">
@@ -820,219 +1063,108 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
                           <span id="elemOverheadFormulaText" class="text-[var(--muted-foreground)] tabular-nums">人力 NT$ 0 ＋ 電費 NT$ 0 ＝ NT$ 0</span>
                           <div class="flex flex-wrap items-center gap-3 shrink-0">
-                            <button id="btnSyncBakeMinFromUnox" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer" title="自動帶入下方 Unox 小四各段加總時間">帶入 Unox 烤時</button>
+                            <button id="btnSyncBakeMinFromUnox" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer" title="自動帶入上方 Unox 小四各段加總時間">帶入 Unox 烤時</button>
                             <span class="text-[var(--border)]">|</span>
                             <button id="btnApplyRatesAllElems" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer">套用時薪與電費到全部食譜</button>
                           </div>
                         </div>
                       </div>
+
+                      <!-- Batch Cost Summary + Compact Per-1g Cost Line -->
+                      <div class="space-y-2.5 pt-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div class="kpi-tile">
+                            <div class="text-xs text-[var(--muted-foreground)]">整鍋純食材成本</div>
+                            <div id="elemBatchIngCost" class="text-base font-bold mt-0.5 tabular-nums">NT$ 0</div>
+                          </div>
+                          <div class="kpi-tile">
+                            <div class="text-xs text-[var(--muted-foreground)]">整鍋含人力電費</div>
+                            <div id="elemBatchFullCost" class="text-base font-bold mt-0.5 tabular-nums">NT$ 0</div>
+                            <div id="elemBatchOverheadSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">人力電費 NT$ 0</div>
+                          </div>
+                        </div>
+                        <p id="elemPer1gCostLine" class="text-xs text-[var(--muted-foreground)] tabular-nums pl-3">
+                          每 1g 成本：純食材 NT$ 0 ｜ 含人力電費 NT$ 0
+                        </p>
+                      </div>
                     </div>
+                  </section>
+
+                  <!-- 6. 版本紀錄與差異比對（整合於半成品食譜內，含「設為最終版」選項） -->
+                  <section id="elemVersionsCard" data-semi-section="elemVersionsCard" class="studio-card scroll-mt-16">
+                    <div class="studio-card-header">
+                      <div class="flex items-center gap-2">
+                        <span class="step-badge">6</span>
+                        <h2 class="text-sm font-bold">半成品版本紀錄與比對</h2>
+                        <span id="versionCountLabel" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">0 個版本</span>
+                      </div>
+                      <div class="flex items-center gap-2 text-xs">
+                        <span class="text-[var(--muted-foreground)]">差異比對：</span>
+                        <select id="diffFrom" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-mono font-semibold"></select>
+                        <span class="text-[var(--muted-foreground)]">→</span>
+                        <select id="diffTo" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-mono font-semibold"></select>
+                      </div>
+                    </div>
+                    <div class="p-4 grid grid-cols-1 xl:grid-cols-12 gap-5">
+                      <div class="xl:col-span-5 space-y-2.5">
+                        <div id="versionTimeline" class="space-y-2.5"></div>
+                      </div>
+                      <div class="xl:col-span-7">
+                        <div id="diffContent" class="space-y-4 text-xs"></div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- 7. 被哪些口味使用中 -->
+                  <section id="sec-semi-usedby" data-semi-section="sec-semi-usedby" class="studio-card scroll-mt-16">
+                    <div class="studio-card-header">
+                      <h3 class="text-sm font-bold">被哪些口味使用中</h3>
+                    </div>
+                    <div id="elemUsedByList" class="p-4 space-y-2 text-xs text-[var(--muted-foreground)]"></div>
+                  </section>
+                </div>
+
+                <!-- Right Column: Sticky Notion-Style Page Tabs (Quick Jump Outline) -->
+                <aside id="semiRightToc" class="hidden lg:block notion-toc-rail" aria-label="食譜頁面目錄">
+                  <div class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-[var(--muted-foreground)] uppercase">
+                    頁面頁籤
                   </div>
-
-          <!-- 2. Ingredients Recipe Table -->
-          <div class="studio-card">
-            <div class="studio-card-header">
-              <div class="flex items-center gap-2">
-                <span class="step-badge">2</span>
-                <div>
-                  <h2 class="text-sm font-bold">整鍋原物料配方明細</h2>
-                </div>
-              </div>
-              <button id="btnAddElemLine" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer" title="新增一列原物料，可搜尋既有原料或於選單底部建立新原料並同步至庫存">
-                ＋ 新增原物料
-              </button>
-            </div>
-
-            <div class="p-4 space-y-4">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="border-b border-[var(--border)] tbl-head">
-                      <th class="py-2.5 px-2 font-semibold">原物料</th>
-                      <th class="py-2.5 px-2 font-semibold w-28">用量</th>
-                      <th class="py-2.5 px-2 font-semibold text-right">生料克重</th>
-                      <th class="py-2.5 px-2 font-semibold text-right">小計成本</th>
-                      <th class="py-2.5 px-2 font-semibold text-right">占比</th>
-                      <th class="py-2.5 px-1 w-8"></th>
-                    </tr>
-                  </thead>
-                  <tbody id="elemLinesTbody" class="divide-y divide-[var(--card-border)]"></tbody>
-                </table>
-              </div>
-
-              <!-- Highlighted KPI Summary Row -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div class="kpi-tile">
-                  <div class="text-xs text-[var(--muted-foreground)]">生料 / 實得總重</div>
-                  <div id="elemWeightSummary" class="text-base font-bold mt-0.5 tabular-nums">0 / 0 g</div>
-                  <div id="elemLossBadge" class="text-xs text-[var(--muted-foreground)] tabular-nums">損耗 0%</div>
-                </div>
-                <div class="kpi-tile">
-                  <div class="text-xs text-[var(--muted-foreground)]">整鍋純食材成本</div>
-                  <div id="elemBatchIngCost" class="text-base font-bold mt-0.5 tabular-nums">NT$ 0</div>
-                </div>
-                <div class="kpi-tile">
-                  <div class="text-xs text-[var(--muted-foreground)]">整鍋含人力電費</div>
-                  <div id="elemBatchFullCost" class="text-base font-bold mt-0.5 tabular-nums">NT$ 0</div>
-                  <div id="elemBatchOverheadSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">人力電費 NT$ 0</div>
-                </div>
-                <div class="kpi-tile kpi-primary">
-                  <div class="text-xs font-semibold text-[var(--primary)]">每 100g 單位成本</div>
-                  <div id="elemPer100gFull" class="text-lg font-extrabold mt-0.5 text-[var(--primary)] tabular-nums">NT$ 0</div>
-                  <div id="elemPer100gIng" class="text-xs text-[var(--muted-foreground)] tabular-nums">純食材 NT$ 0</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. Unox 小四 三段式烘焙溫度、時間、風速設定（記憶模式連動） -->
-          <div class="studio-card">
-            <div class="studio-card-header unox-header">
-              <div class="flex items-center gap-2">
-                <span class="step-badge">3</span>
-                <h2 class="text-sm font-bold">Unox 小四 烘焙溫度與模式（記憶模式連動）</h2>
-              </div>
-              <span id="elemUnoxSummary" class="unox-pill font-mono">P1</span>
-            </div>
-
-            <div class="p-4 space-y-4 text-xs">
-              <!-- Shared Program Linkage Banner -->
-              <div id="elemUnoxLinkBanner" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)] shrink-0"></span>
-                  <span id="elemUnoxSharedInfo" class="font-medium">共用記憶模式載入中…</span>
-                </div>
-                <span class="text-[var(--muted-foreground)]">預熱・溫度・風速・蒸氣自動同步｜時間可單獨微調</span>
-              </div>
-
-              <!-- Program & Preheat Row -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label class="block font-medium text-[var(--muted-foreground)] mb-1">烤箱記憶模式（Program）</label>
-                  <div class="flex gap-1.5">
-                    <select id="elemUnoxProgram" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-[var(--primary)] bg-[var(--background)] font-mono font-bold cursor-pointer"></select>
-                    <button id="btnEditUnoxProgram" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold whitespace-nowrap transition cursor-pointer" title="編輯目前記憶模式的編號與名稱">編輯名稱</button>
-                    <button id="btnAddUnoxProgram" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold whitespace-nowrap transition cursor-pointer" title="新增新的 Unox 記憶模式">＋ 新增</button>
+                  <nav class="notion-toc-list">
+                    <button type="button" data-semi-jump="sec-semi-yield" class="notion-toc-tab is-active">
+                      <span class="truncate">實際可用重量</span>
+                      <span id="tocMetaYield" class="notion-toc-meta">0g</span>
+                    </button>
+                    <button type="button" data-semi-jump="sec-semi-ingredients" class="notion-toc-tab">
+                      <span class="truncate">食譜配方</span>
+                      <span id="tocMetaLines" class="notion-toc-meta">0 項</span>
+                    </button>
+                    <button type="button" data-semi-jump="sec-semi-steps" class="notion-toc-tab">
+                      <span class="truncate">製作流程</span>
+                      <span id="tocMetaSteps" class="notion-toc-meta">0 步</span>
+                    </button>
+                    <button type="button" data-semi-jump="sec-semi-unox" class="notion-toc-tab">
+                      <span class="truncate">Unox 烤溫</span>
+                      <span id="tocMetaUnox" class="notion-toc-meta font-mono">—</span>
+                    </button>
+                    <div class="notion-toc-divider"></div>
+                    <button type="button" data-semi-jump="sec-semi-cost" class="notion-toc-tab">
+                      <span class="truncate">整鍋人力計算</span>
+                    </button>
+                    <button type="button" data-semi-jump="elemVersionsCard" class="notion-toc-tab">
+                      <span class="truncate">版本紀錄</span>
+                      <span id="tocMetaVersions" class="notion-toc-meta">0</span>
+                    </button>
+                    <button type="button" data-semi-jump="sec-semi-usedby" class="notion-toc-tab">
+                      <span class="truncate">使用中口味</span>
+                      <span id="tocMetaUsedBy" class="notion-toc-meta">0</span>
+                    </button>
+                  </nav>
+                  <div class="mt-3 pt-2 border-t border-[var(--card-border)] px-3">
+                    <button id="btnSemiScrollTop" type="button" class="text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+                      ↑ 回到頂部
+                    </button>
                   </div>
-                </div>
-                <div>
-                  <label class="flex items-center gap-1.5 font-medium text-[var(--muted-foreground)] mb-1">
-                    <span>預熱溫度 (°C)</span>
-                    <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">模式共用</span>
-                  </label>
-                  <input id="elemUnoxPreheat" type="text" placeholder="例：150（免預熱請留空）" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums font-semibold" />
-                </div>
-                <div>
-                  <label class="flex items-center gap-1.5 font-medium text-[var(--muted-foreground)] mb-1">
-                    <span>烘烤方式／盤位備註</span>
-                    <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">模式共用</span>
-                  </label>
-                  <input id="elemUnoxMethod" type="text" list="unoxMethodList" placeholder="例：水浴烤・中下層" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
-                  <datalist id="unoxMethodList">
-                    <option value="水浴烤・中下層"></option>
-                    <option value="乾烤・中層"></option>
-                    <option value="蒸烤・中層"></option>
-                    <option value="爐火中小火乾煮"></option>
-                  </datalist>
-                </div>
-              </div>
-
-              <!-- 3-Stage Heating Table -->
-              <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="border-b border-[var(--border)] tbl-head">
-                      <th class="py-2.5 px-3 font-semibold w-24">加熱段次</th>
-                      <th class="py-2.5 px-2 font-semibold">
-                        加熱溫度 (°C) <span class="ml-1 font-normal text-[var(--muted-foreground)]">共用</span>
-                      </th>
-                      <th class="py-2.5 px-2 font-semibold min-w-[180px]">
-                        時間 (分鐘) <span class="ml-1 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">本配方可微調</span>
-                      </th>
-                      <th class="py-2.5 px-2 font-semibold">
-                        風速 <span class="ml-1 font-normal text-[var(--muted-foreground)]">共用</span>
-                      </th>
-                      <th class="py-2.5 px-2 font-semibold">
-                        蒸氣／濕度 (%) <span class="ml-1 font-normal text-[var(--muted-foreground)]">共用</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody id="unoxStagesTbody" class="divide-y divide-[var(--card-border)]"></tbody>
-                </table>
-              </div>
-              <p class="text-xs text-[var(--muted-foreground)]">提示：切換記憶模式會自動代入該模式全部參數；修改溫度、風速、蒸氣、預熱會自動同步到所有共用該模式的食譜。直接修改「時間」只會微調目前這道半成品，也可點「套用到全部」同步更新共用預設時間。</p>
-            </div>
-          </div>
-
-          <!-- 4. 製作流程 (Multi-line Auto-Wrapping Textareas) -->
-          <div class="studio-card">
-            <div class="studio-card-header">
-              <div class="flex items-center gap-2">
-                <span class="step-badge">4</span>
-                <h2 class="text-sm font-bold">製作流程（自動折行 SOP）</h2>
-              </div>
-              <button id="btnAddElemStep" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-                ＋ 新增步驟
-              </button>
-            </div>
-            <div id="elemStepsList" class="p-4 space-y-3"></div>
-          </div>
-        </div>
-
-        <!-- Right 4 cols: Highlighted Summary Sidebar -->
-        <div class="xl:col-span-4 space-y-4 min-w-0">
-          <!-- Unit Cost Breakdown -->
-          <div class="studio-card">
-            <div class="studio-card-header">
-              <h3 class="text-sm font-bold">單位換算成本表</h3>
-            </div>
-            <div class="p-4 text-xs">
-              <table class="w-full border-collapse tabular-nums">
-                <thead>
-                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                    <th class="py-2 text-left font-semibold">重量單位</th>
-                    <th class="py-2 text-right font-semibold">純食材</th>
-                    <th class="py-2 text-right font-semibold">含人力電費</th>
-                  </tr>
-                </thead>
-                <tbody id="elemUnitTable" class="divide-y divide-[var(--card-border)]"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Referenced By Flavors -->
-          <div class="studio-card">
-            <div class="studio-card-header">
-              <h3 class="text-sm font-bold">被哪些口味使用中</h3>
-            </div>
-            <div id="elemUsedByList" class="p-4 space-y-2 text-xs text-[var(--muted-foreground)]"></div>
-          </div>
-        </div>
-              </div>
-
-              <!-- 5. 版本紀錄與差異比對（整合於半成品食譜內，含「設為最終版」選項） -->
-              <div id="elemVersionsCard" class="studio-card">
-                <div class="studio-card-header">
-                  <div class="flex items-center gap-2">
-                    <span class="step-badge">5</span>
-                    <h2 class="text-sm font-bold">半成品版本紀錄與比對</h2>
-                    <span id="versionCountLabel" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">0 個版本</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-xs">
-                    <span class="text-[var(--muted-foreground)]">差異比對：</span>
-                    <select id="diffFrom" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-mono font-semibold"></select>
-                    <span class="text-[var(--muted-foreground)]">→</span>
-                    <select id="diffTo" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-mono font-semibold"></select>
-                  </div>
-                </div>
-                <div class="p-4 grid grid-cols-1 xl:grid-cols-12 gap-5">
-                  <div class="xl:col-span-5 space-y-2.5">
-                    <div id="versionTimeline" class="space-y-2.5"></div>
-                  </div>
-                  <div class="xl:col-span-7">
-                    <div id="diffContent" class="space-y-4 text-xs"></div>
-                  </div>
-                </div>
+                </aside>
               </div>
             </section>
 
@@ -4462,6 +4594,7 @@
         $('elemEditorTopBar').classList.add('hidden');
         $('elemEditorBody').classList.add('hidden');
         $('elemVersionsCard').classList.add('hidden');
+        if ($('semiMobileTocBar')) $('semiMobileTocBar').classList.add('hidden');
         $('semiEmptyNotice').classList.remove('hidden');
         return;
       }
@@ -4470,6 +4603,7 @@
       $('elemEditorTopBar').classList.remove('hidden');
       $('elemEditorBody').classList.remove('hidden');
       $('elemVersionsCard').classList.remove('hidden');
+      if ($('semiMobileTocBar')) $('semiMobileTocBar').classList.remove('hidden');
 
       if (!linked.some(el => el.id === state.activeElementId)) {
         state.activeElementId = linked[0].id;
@@ -4793,6 +4927,8 @@
     // ==================== RENDER TAB 2: SEMI-FINISHED ELEMENTS ====================
     function updateUnoxSummary(elem) {
       $('elemUnoxSummary').textContent = formatUnoxSummaryText(elem);
+      const u = getResolvedUnox(elem);
+      if ($('tocMetaUnox')) $('tocMetaUnox').textContent = u.mode || '—';
       renderElementOverheadSummary(elem);
     }
 
@@ -4878,6 +5014,7 @@
 
     function renderElementSteps(elem) {
       const steps = Array.isArray(elem.steps) ? elem.steps : [];
+      if ($('tocMetaSteps')) $('tocMetaSteps').textContent = `${steps.length} 步`;
       const container = $('elemStepsList');
       if (steps.length === 0) {
         container.innerHTML = `<p class="text-xs text-[var(--muted-foreground)] py-3 text-center">尚未新增製作步驟，點擊右上角「＋ 新增步驟」建立 SOP</p>`;
@@ -5079,8 +5216,8 @@
                     <span class="text-[var(--muted-foreground)] shrink-0">${d.ing ? escapeHtml(d.ing.unit) : ''}</span>
                   </div>
                 </td>
-                <td data-erow-w="${idx}" class="py-2 px-2 text-right tabular-nums text-[var(--muted-foreground)]">${fmtNum(d.weightG)} g</td>
-                <td data-erow-c="${idx}" class="py-2 px-2 text-right font-semibold tabular-nums">${fmtMoney(d.cost)}</td>
+                <td data-erow-w="${idx}" class="py-2 px-2 text-right font-semibold tabular-nums text-[var(--foreground)]">${fmtNum(d.weightG)} g</td>
+                <td data-erow-c="${idx}" class="py-2 px-2 text-right tabular-nums text-[var(--muted-foreground)]">${fmtMoney(d.cost)}</td>
                 <td data-erow-p="${idx}" class="py-2 px-2 text-right tabular-nums text-[var(--muted-foreground)]">${pct.toFixed(1)}%</td>
                 <td class="py-2 px-1 text-right"><button data-elem-del="${idx}" class="text-[var(--error)] hover:opacity-75 px-1 cursor-pointer">✕</button></td>
               </tr>
@@ -5099,6 +5236,12 @@
         });
       }
 
+      const lineCount = (elem.lines || []).length;
+      const footerEl = $('elemRecipeFooterSummary');
+      if (footerEl) {
+        footerEl.innerHTML = `<span>共 <strong class="text-[var(--foreground)]">${lineCount}</strong> 項原物料 · 生料總重 <strong class="text-[var(--foreground)]">${fmtNum(calc.rawWeightG)} g</strong></span>`;
+      }
+
       $('elemWeightSummary').textContent = `${fmtNum(calc.rawWeightG)} / ${fmtNum(calc.yieldG)} g`;
       $('elemLossBadge').textContent = calc.lossPct > 0.05 ? `損耗／蒸發 ${calc.lossPct.toFixed(1)}%` : '無損耗';
       $('elemBatchIngCost').textContent = fmtMoney(calc.batchIngCost);
@@ -5110,18 +5253,21 @@
           ? `人力 ${fmtMoney(ob.laborCost)} · 電費 ${fmtMoney(ob.elecCost)}`
           : `人力電費 ${fmtMoney(calc.overhead)}`;
       }
-      $('elemPer100gFull').textContent = fmtMoney(calc.fullCostPerG * 100);
-      $('elemPer100gIng').textContent = `純食材 ${fmtMoney(calc.ingCostPerG * 100)}`;
+      const fmtPerG = (v) => {
+        const n = Number(v) || 0;
+        if (n > 0 && Math.abs(n) < 0.1) return 'NT$ ' + n.toFixed(3);
+        return fmtMoney(n);
+      };
+      const per1gEl = $('elemPer1gCostLine');
+      if (per1gEl) {
+        per1gEl.innerHTML = `每 1g 成本：純食材 <strong class="text-[var(--foreground)] font-semibold">${fmtPerG(calc.ingCostPerG)}</strong> ｜ 含人力電費 <strong class="text-[var(--primary)] font-semibold">${fmtPerG(calc.fullCostPerG)}</strong>`;
+      }
 
-      $('elemUnitTable').innerHTML = [1, 10, 50, 100].map(g => `
-        <tr>
-          <td class="py-2 font-semibold">每 ${g} g</td>
-          <td class="py-2 text-right">${fmtMoney(calc.ingCostPerG * g)}</td>
-          <td class="py-2 text-right font-bold text-[var(--primary)]">${fmtMoney(calc.fullCostPerG * g)}</td>
-        </tr>
-      `).join('');
+      if ($('tocMetaYield')) $('tocMetaYield').textContent = `${fmtNum(calc.yieldG)}g`;
+      if ($('tocMetaLines')) $('tocMetaLines').textContent = `${lineCount} 項`;
 
       const usedBy = state.products.filter(p => productUsesElement(p, elem.id));
+      if ($('tocMetaUsedBy')) $('tocMetaUsedBy').textContent = `${usedBy.length}`;
       $('elemUsedByList').innerHTML = usedBy.length === 0
         ? '<p>目前尚未被任何口味引用。</p>'
         : usedBy.map(p => {
@@ -5359,6 +5505,7 @@
       if (!elem) return;
       const versions = elem.versions || [];
       $('versionCountLabel').textContent = `${versions.length} 個版本`;
+      if ($('tocMetaVersions')) $('tocMetaVersions').textContent = `${versions.length}`;
 
       if (versions.length === 0) {
         $('versionTimeline').innerHTML = `<p class="text-xs text-[var(--muted-foreground)] py-3">尚無版本快照。可點上方「儲存新版本」或直接勾選「這版為最終版」建立紀錄。</p>`;
@@ -8278,13 +8425,72 @@
         if (!el) return;
         const totalMin = getUnoxTotalMinutes(el);
         if (totalMin <= 0) {
-          showToast('下方 Unox 烤溫目前尚未設定時間（分鐘）');
+          showToast('上方 Unox 烤溫目前尚未設定時間（分鐘）');
           return;
         }
         $('elemBakeMinutes').value = totalMin;
         recalcElementOverheadFromInputs(false);
         showToast(`已帶入 Unox 總烘烤時間：${fmtNum(totalMin)} 分鐘`);
       });
+
+      // Notion-style Right Sidebar Page Tabs (Quick Jump + Scroll Spy)
+      let semiTocClickLockUntil = 0;
+      const setActiveSemiToc = (sectionId) => {
+        if (!sectionId) return;
+        document.querySelectorAll('[data-semi-jump]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.semiJump === sectionId);
+        });
+      };
+      const updateSemiTocOnScroll = () => {
+        if (Date.now() < semiTocClickLockUntil) return;
+        const subpanel = $('subpanel-semi');
+        const body = $('elemEditorBody');
+        if (!subpanel || subpanel.classList.contains('hidden') || !body || body.classList.contains('hidden')) return;
+        const sections = Array.from(document.querySelectorAll('#elemEditorBody [data-semi-section]'));
+        if (sections.length === 0) return;
+        const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24);
+        if (atBottom) {
+          setActiveSemiToc(sections[sections.length - 1].dataset.semiSection);
+          return;
+        }
+        const offset = 110;
+        let current = sections[0].dataset.semiSection;
+        for (const sec of sections) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= offset) {
+            current = sec.dataset.semiSection;
+          } else {
+            break;
+          }
+        }
+        setActiveSemiToc(current);
+      };
+      let semiTocRaf = 0;
+      window.addEventListener('scroll', () => {
+        if (semiTocRaf) return;
+        semiTocRaf = requestAnimationFrame(() => {
+          semiTocRaf = 0;
+          updateSemiTocOnScroll();
+        });
+      }, { passive: true });
+
+      document.querySelectorAll('[data-semi-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.semiJump;
+          const targetEl = $(targetId);
+          if (!targetEl) return;
+          semiTocClickLockUntil = Date.now() + 700;
+          setActiveSemiToc(targetId);
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      if ($('btnSemiScrollTop')) {
+        $('btnSemiScrollTop').addEventListener('click', () => {
+          semiTocClickLockUntil = Date.now() + 700;
+          setActiveSemiToc('sec-semi-yield');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
       $('btnApplyRatesAllElems').addEventListener('click', () => {
         const hourlyWage = Math.max(0, Number($('elemHourlyWage').value) || 0);
         const elecPerHour = Math.max(0, Number($('elemElecPerHour').value) || 0);
