@@ -522,6 +522,38 @@
       background: color-mix(in srgb, var(--primary) 8%, transparent);
       border-color: color-mix(in srgb, var(--primary) 28%, transparent);
     }
+
+    /* Segmented Recipe Mode Switch (單一成品 vs 組合品項) */
+    .recipe-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--secondary);
+      border: 1px solid var(--card-border);
+      gap: 2px;
+    }
+    .recipe-mode-btn {
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      white-space: nowrap;
+    }
+    .recipe-mode-btn:hover {
+      color: var(--foreground);
+    }
+    .recipe-mode-btn.is-active {
+      background: var(--background);
+      color: var(--foreground);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(15, 15, 15, 0.08);
+    }
   </style>
 </head>
 <body class="text-[var(--foreground)] antialiased min-h-screen">
@@ -776,15 +808,21 @@
           <div id="panel-flavor-detail" class="hidden space-y-7">
             <!-- Notion H1 Page Title & Database-View Underline Tabs -->
             <div class="space-y-4">
-              <div class="flex flex-wrap items-center gap-3">
-                <h1 id="flavorActiveTitle" class="text-3xl font-extrabold tracking-tight">焙茶布丁</h1>
-                <span id="flavorFinalStatusPill" class="final-badge">★ 最終版已確認</span>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3 min-w-0">
+                  <h1 id="flavorActiveTitle" class="text-3xl font-extrabold tracking-tight">焙茶布丁</h1>
+                  <span id="flavorFinalStatusPill" class="final-badge">★ 最終版已確認</span>
+                </div>
+                <div id="flavorRecipeModeSwitch" class="recipe-mode-switch shrink-0" role="group" aria-label="食譜類型切換">
+                  <button type="button" data-set-recipe-mode="single" class="recipe-mode-btn" title="單一食譜直接成形，不需組合多個半成品">單一成品</button>
+                  <button type="button" data-set-recipe-mode="composite" class="recipe-mode-btn" title="由多個半成品組合（例如布丁液＋焦糖醬、餅乾體＋內餡）">組合品項</button>
+                </div>
               </div>
 
               <!-- 3 Sub-Tabs inside Flavor (Notion Underline Style) -->
               <div class="flex flex-wrap items-center border-b border-[var(--card-border)]">
                 <button type="button" data-flavor-tab="semi" class="sub-tab-btn flex items-center gap-1.5">
-                  <span>半成品食譜</span>
+                  <span id="tabSemiLabel">成品食譜</span>
                 </button>
                 <button type="button" data-flavor-tab="pricing" class="sub-tab-btn flex items-center gap-1.5">
                   <span>成品成本與售價</span>
@@ -797,11 +835,11 @@
               </div>
             </div>
 
-            <!-- ==================== SUB-TAB 1: 半成品食譜（含製作過程、配方、烤溫、版本紀錄） ==================== -->
+            <!-- ==================== SUB-TAB 1: 食譜（單一成品／半成品，含製作過程、配方、烤溫、版本紀錄） ==================== -->
             <section id="subpanel-semi" class="hidden space-y-5 animate-in">
               <!-- Linked Semi-Finished Switcher + Final Version Toggle -->
               <div class="studio-card p-4 space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="flavorSemiSwitcherRow" class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold text-[var(--muted-foreground)]">本口味包含的半成品：</span>
                     <div id="flavorSemiTabsContainer" class="flex flex-wrap items-center gap-1.5"></div>
@@ -809,6 +847,10 @@
                   <button id="btnLinkOrAddElem" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-dashed border-[var(--border)] hover:border-[var(--primary)] hover:bg-[var(--secondary)] transition cursor-pointer">
                     ＋ 加入／新增半成品
                   </button>
+                </div>
+                <div id="singleMultiHint" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--secondary)] text-xs text-[var(--muted-foreground)]">
+                  <span id="singleMultiHintText">此品項目前關聯多份食譜。</span>
+                  <button type="button" data-set-recipe-mode="composite" class="text-[var(--link)] font-semibold hover:underline cursor-pointer shrink-0">切回「組合品項」查看全部</button>
                 </div>
 
                 <!-- Active Semi-Finished Bar & Final Version Checkbox -->
@@ -823,7 +865,7 @@
                     <span id="elemFinalHint" class="text-xs text-[var(--muted-foreground)]"></span>
                   </div>
                   <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button id="btnDownloadElemDoc" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="開啟半成品食譜作業單預覽，支援 Mac / Windows 一鍵列印或另存 PDF">
+                    <button id="btnDownloadElemDoc" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="開啟食譜作業單預覽，支援 Mac / Windows 一鍵列印或另存 PDF">
                       📄 列印 / 存 PDF
                     </button>
                     <button id="btnDownloadElemMd" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer" title="下載 Markdown 檔">
@@ -841,8 +883,13 @@
 
               <!-- Empty semi-finished fallback if flavor has no linked semi-finished elements -->
               <div id="semiEmptyNotice" class="hidden studio-card p-8 text-center space-y-3">
-                <p class="text-sm font-bold">此口味尚未綁定半成品食譜</p>
-                <p class="text-xs text-[var(--muted-foreground)]">點擊上方「＋ 加入／新增半成品」建立此口味的麵糊、布丁液或餡料食譜。</p>
+                <p id="semiEmptyTitle" class="text-sm font-bold">此口味尚未綁定食譜</p>
+                <p id="semiEmptyDesc" class="text-xs text-[var(--muted-foreground)]">點擊下方按鈕建立或加入此口味的食譜。</p>
+                <div>
+                  <button id="btnEmptyAddElem" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                    ＋ 建立／加入食譜
+                  </button>
+                </div>
               </div>
 
               <!-- Mobile / Tablet Sticky Quick-Jump Bar (Notion-style horizontal tabs on < lg screens) -->
@@ -882,7 +929,7 @@
                           </div>
                         </div>
                         <div class="sm:col-span-7">
-                          <label for="elemName" class="block font-medium text-[var(--muted-foreground)] mb-1">半成品名稱</label>
+                          <label id="elemNameLabel" for="elemName" class="block font-medium text-[var(--muted-foreground)] mb-1">半成品名稱</label>
                           <input id="elemName" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
                         </div>
                       </div>
@@ -1288,7 +1335,7 @@
                   <div class="studio-card-header">
                     <div class="flex items-center gap-2">
                       <span class="step-badge">2</span>
-                      <h2 class="text-sm font-bold">每 1 <span data-variant-unit>份</span>半成品重量與包材明細（直接填寫單<span data-variant-unit>份</span>用量）</h2>
+                      <h2 class="text-sm font-bold">每 1 <span data-variant-unit>份</span><span id="prodCompKindLabel">半成品</span>用量與包材明細（可填單重 × 數量）</h2>
                     </div>
                     <div class="flex items-center gap-1.5">
                       <button id="btnAddProdElem" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
@@ -1307,7 +1354,7 @@
                           <tr class="border-b border-[var(--border)] tbl-head">
                             <th class="py-2.5 px-2 font-semibold w-24">類型</th>
                             <th class="py-2.5 px-2 font-semibold">品項名稱（採最終版）</th>
-                            <th class="py-2.5 px-2 font-semibold w-36">每<span data-variant-unit>份</span>重量 / 數量</th>
+                            <th class="py-2.5 px-2 font-semibold min-w-[235px]">每<span data-variant-unit>份</span>單重 × 數量</th>
                             <th class="py-2.5 px-2 font-semibold text-right">食材／包材費</th>
                             <th class="py-2.5 px-2 font-semibold text-right">含人力電費</th>
                             <th class="py-2.5 px-1 w-8"></th>
@@ -2179,19 +2226,38 @@
       <div class="modal-body p-5 space-y-3 text-xs">
         <div>
           <label class="block font-medium text-[var(--muted-foreground)] mb-1">口味名稱 *</label>
-          <input id="newFlavorName" type="text" placeholder="例：伯爵布丁、檸檬磅蛋糕、鐵觀音曲奇" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+          <input id="newFlavorName" type="text" placeholder="例：伯爵布丁、檸檬磅蛋糕、抹茶布列" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+        </div>
+        <div>
+          <label class="block font-medium text-[var(--muted-foreground)] mb-1">食譜類型</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--secondary)]/60 transition">
+              <input type="radio" name="newFlavorRecipeMode" value="single" checked class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
+              <span>
+                <span class="block font-semibold text-[var(--foreground)]">單一成品</span>
+                <span class="block text-[11px] text-[var(--muted-foreground)]">單一食譜不需組合</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--secondary)]/60 transition">
+              <input type="radio" name="newFlavorRecipeMode" value="composite" class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
+              <span>
+                <span class="block font-semibold text-[var(--foreground)]">組合品項</span>
+                <span class="block text-[11px] text-[var(--muted-foreground)]">由多份半成品組合</span>
+              </span>
+            </label>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-medium text-[var(--muted-foreground)] mb-1">販售單位</label>
-            <input id="newFlavorUnit" type="text" value="顆" placeholder="顆／條／盒" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+            <input id="newFlavorUnit" type="text" value="顆" placeholder="顆／條／盒／片" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
           </div>
           <div>
-            <label class="block font-medium text-[var(--muted-foreground)] mb-1">單份主體用量 (g)</label>
+            <label class="block font-medium text-[var(--muted-foreground)] mb-1">單片／單份重量 (g)</label>
             <input id="newFlavorQtyG" type="number" min="1" step="1" value="100" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
           </div>
         </div>
-        <p class="text-[var(--muted-foreground)] leading-relaxed">建立後會自動產生對應的「半成品食譜」（尚未設為最終版），待您測試調整完成並勾選「這版為最終版」後即解鎖成本售價與營養標示。</p>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">建立後會自動產生食譜（日後隨時可切換「單一成品／組合品項」），待測試完成並勾選「這版為最終版」後即解鎖成本售價與營養標示。</p>
       </div>
       <div class="modal-footer">
         <button data-close="modalNewFlavor" class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
@@ -2981,6 +3047,24 @@
     function productUsesElement(prod, elemId) {
       if (!prod) return false;
       return ensureProductVariants(prod).some(v => (v.items || []).some(it => it.kind === 'element' && it.refId === elemId));
+    }
+
+    function getElementItemCount(item) {
+      if (!item || item.kind !== 'element') return 1;
+      if (item.count === undefined || item.count === null || item.count === '') return 1;
+      const n = Number(item.count);
+      return Number.isFinite(n) && n >= 0 ? n : 1;
+    }
+
+    function getElementItemTotalG(item) {
+      return (Number(item?.qty) || 0) * getElementItemCount(item);
+    }
+
+    function getProductRecipeMode(prod) {
+      if (!prod) return 'composite';
+      if (prod.recipeMode === 'single' || prod.recipeMode === 'composite') return prod.recipeMode;
+      // Backwards-compatible inference for existing flavors: multi-element defaults to composite, single-element defaults to single
+      return getFlavorLinkedElements(prod).length > 1 ? 'composite' : 'single';
     }
 
     function addVariantFromCurrent(prod, focusInputId = null) {
@@ -3837,32 +3921,34 @@
       const itemDetails = items.map(item => {
         const qty = Number(item.qty) || 0;
         if (item.kind === 'element') {
+          const count = getElementItemCount(item);
+          const totalQtyG = qty * count;
           const elem = findElem(item.refId);
-          if (!elem) return { item, label: '（已刪除半成品）', unit: 'g', directCost: 0, fullCost: 0, weightG: 0, nutContrib: null };
+          if (!elem) return { item, count, unitWeightG: qty, label: '（已刪除食譜）', unit: 'g', directCost: 0, fullCost: 0, weightG: 0, nutContrib: null };
           const fs = getElementFinalSource(elem);
           const calcTarget = fs ? fs.source : elem;
           const ec = calculateElement(calcTarget);
-          const foodCost = ec.ingCostPerG * qty;
-          const ohCost = ec.overheadPerG * qty;
+          const foodCost = ec.ingCostPerG * totalQtyG;
+          const ohCost = ec.overheadPerG * totalQtyG;
           pureFoodCost += foodCost;
           inheritedOverhead += ohCost;
-          totalEdibleWeightG += qty;
+          totalEdibleWeightG += totalQtyG;
           ec.missingNutNames.forEach(n => missingNutSet.add(n));
-          const ratio = ec.yieldG > 0 ? qty / ec.yieldG : 0;
+          const ratio = ec.yieldG > 0 ? totalQtyG / ec.yieldG : 0;
           (calcTarget.lines || []).forEach(l => {
             const uIng = findIng(l.ingId);
             if (uIng) addUnderlyingIngWeight(uIng, (Number(l.qty) || 0) * ratio);
           });
           const nutContrib = {};
           NUT_KEYS.forEach(k => {
-            const val = (ec.nutPer100g[k] || 0) * (qty / 100);
+            const val = (ec.nutPer100g[k] || 0) * (totalQtyG / 100);
             totalNut[k] += val;
             nutContrib[k] = val;
           });
           return {
-            item, elem, finalTag: fs ? fs.tag : null,
+            item, elem, count, unitWeightG: qty, finalTag: fs ? fs.tag : null,
             label: elem.name, unit: 'g', directCost: foodCost, fullCost: foodCost + ohCost,
-            weightG: qty, nutContrib
+            weightG: totalQtyG, nutContrib
           };
         } else {
           const ing = findIng(item.refId);
@@ -4116,17 +4202,23 @@
           ['　飽和脂肪', 'satFat', '公克'], ['　反式脂肪', 'transFat', '公克'],
           ['碳水化合物', 'carbs', '公克'], ['　糖', 'sugar', '公克'], ['鈉', 'sodium', '毫克']
         ];
+        const isSingleMode = getProductRecipeMode(prod) === 'single';
         const variantBlocks = vars.map(v => {
           const calc = calculateProduct(prod, v);
-          const compRows = calc.itemDetails.map(d => `
+          const compRows = calc.itemDetails.map(d => {
+            const qtyLabel = d.item.kind === 'element' && (d.count ?? 1) !== 1
+              ? `${fmtNum(d.item.qty)} g × ${fmtNum(d.count)}（${fmtNum(d.weightG)} g）`
+              : `${fmtNum(d.item.qty)} ${escapeHtml(d.unit)}`;
+            return `
             <tr>
-              <td>${d.item.kind === 'element' ? '半成品' : (d.isPack ? '包材' : '原物料')}</td>
+              <td>${d.item.kind === 'element' ? (isSingleMode ? '成品' : '半成品') : (d.isPack ? '包材' : '原物料')}</td>
               <td>${escapeHtml(d.label)}${d.finalTag ? `（最終版 ${escapeHtml(d.finalTag)}）` : ''}</td>
-              <td style="text-align:right;">${fmtNum(d.item.qty)} ${escapeHtml(d.unit)}</td>
+              <td style="text-align:right;">${qtyLabel}</td>
               <td style="text-align:right;">${fmtMoney(d.directCost)}</td>
               <td style="text-align:right;">${fmtMoney(d.fullCost)}</td>
             </tr>
-          `).join('');
+          `;
+          }).join('');
           const nutRows = nutSpecs.map(([l, k, u]) => `
             <tr><td>${l}</td><td style="text-align:right;">${formatTfdaValue(k, calc.perServing[k], applyZero)} ${u}</td><td style="text-align:right;">${formatTfdaValue(k, calc.per100g[k], applyZero)} ${u}</td></tr>
           `).join('');
@@ -4164,7 +4256,7 @@
       } else {
         topOverview = `
           <h2 style="border-bottom:2px solid #333;padding-bottom:6px;">口味食譜（測試草稿）：${escapeHtml(prod.name)}</h2>
-          <p style="font-size:13px;color:#64748b;">※ 尚有半成品未設為「最終版」，本文件僅列出目前半成品食譜、Unox 烤溫與製作流程，不含成品成本售價與營養標示。</p>
+          <p style="font-size:13px;color:#64748b;">※ 尚有食譜未設為「最終版」，本文件僅列出目前食譜、Unox 烤溫與製作流程，不含成品成本售價與營養標示。</p>
         `;
       }
 
@@ -4176,6 +4268,7 @@
 
     function downloadProductMarkdown(prod) {
       const status = getFlavorFinalStatus(prod);
+      const isSingleMode = getProductRecipeMode(prod) === 'single';
       let md = `# ${prod.name}${status.ready ? '（★ 最終版）' : '（測試草稿）'}\n\n`;
       if (status.ready) {
         const vars = ensureProductVariants(prod);
@@ -4189,7 +4282,12 @@
           md += `- 定價：${fmtMoney1(actualPrice)}｜淨毛利率：${marginPct}%｜每一份量 ${fmtNum(calc.servingWeight, 1)}g（本包裝含 ${calc.packServings} 份）\n`;
           md += `- **${calc.ingredientListText}**\n\n`;
           md += `| 類型 | 品項 | 重量／數量 | 含人力成本 |\n| :--- | :--- | :---: | :---: |\n`;
-          calc.itemDetails.forEach(d => { md += `| ${d.item.kind === 'element' ? '半成品' : '包材／原料'} | ${d.label}${d.finalTag ? ` (${d.finalTag})` : ''} | ${fmtNum(d.item.qty)} ${d.unit} | ${fmtMoney(d.fullCost)} |\n`; });
+          calc.itemDetails.forEach(d => {
+            const qtyLabel = d.item.kind === 'element' && (d.count ?? 1) !== 1
+              ? `${fmtNum(d.item.qty)} g × ${fmtNum(d.count)}（${fmtNum(d.weightG)} g）`
+              : `${fmtNum(d.item.qty)} ${d.unit}`;
+            md += `| ${d.item.kind === 'element' ? (isSingleMode ? '成品' : '半成品') : '包材／原料'} | ${d.label}${d.finalTag ? ` (${d.finalTag})` : ''} | ${qtyLabel} | ${fmtMoney(d.fullCost)} |\n`;
+          });
           md += `\n`;
         });
       } else {
@@ -4550,9 +4648,19 @@
     function renderFlavorHeaderAndSubTabs(prod) {
       const cat = findCat(prod.categoryId);
       const st = getFlavorFinalStatus(prod);
+      const mode = getProductRecipeMode(prod);
+      const isSingle = mode === 'single';
 
       updateTopbarBreadcrumb('flavor', { cat, prod });
       $('flavorActiveTitle').textContent = prod.name;
+
+      document.querySelectorAll('#flavorRecipeModeSwitch [data-set-recipe-mode]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.setRecipeMode === mode);
+      });
+      if ($('tabSemiLabel')) $('tabSemiLabel').textContent = isSingle ? '成品食譜' : '半成品食譜';
+      if ($('elemNameLabel')) $('elemNameLabel').textContent = isSingle ? '食譜名稱' : '半成品名稱';
+      if ($('prodCompKindLabel')) $('prodCompKindLabel').textContent = isSingle ? '成品' : '半成品';
+      if ($('btnAddProdElem')) $('btnAddProdElem').textContent = isSingle ? '＋ 加入食譜' : '＋ 加入半成品';
 
       const pill = $('flavorFinalStatusPill');
       if (st.ready) {
@@ -4560,7 +4668,9 @@
         pill.textContent = '★ 最終版已確認';
       } else {
         pill.className = 'draft-badge';
-        pill.textContent = st.linked.length === 0 ? '尚未加入半成品' : `尚有 ${st.unfinalized.length} 項半成品未定版`;
+        pill.textContent = st.linked.length === 0
+          ? (isSingle ? '尚未建立食譜' : '尚未加入半成品')
+          : (isSingle ? '尚未定版' : `尚有 ${st.unfinalized.length} 項半成品未定版`);
       }
 
       const bPrice = $('badgePricingLock');
@@ -4587,11 +4697,22 @@
 
     function renderFlavorSemiSubTab(prod) {
       const linked = getFlavorLinkedElements(prod);
+      const mode = getProductRecipeMode(prod);
+      const isSingle = mode === 'single';
       const container = $('flavorSemiTabsContainer');
+      const switcherRow = $('flavorSemiSwitcherRow');
+      const singleMultiHint = $('singleMultiHint');
+      const topBar = $('elemEditorTopBar');
 
       if (linked.length === 0) {
+        if (switcherRow) switcherRow.classList.toggle('hidden', isSingle);
+        if (singleMultiHint) singleMultiHint.classList.add('hidden');
         container.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">（尚未加入半成品）</span>`;
-        $('elemEditorTopBar').classList.add('hidden');
+        if ($('semiEmptyTitle')) $('semiEmptyTitle').textContent = isSingle ? '此口味尚未建立食譜' : '此口味尚未綁定半成品食譜';
+        if ($('semiEmptyDesc')) $('semiEmptyDesc').textContent = isSingle
+          ? '點擊下方按鈕建立此單一成品的食譜配方、流程與烤溫。'
+          : '點擊上方「＋ 加入／新增半成品」或下方按鈕建立此口味的麵糊、布丁液或餡料食譜。';
+        topBar.classList.add('hidden');
         $('elemEditorBody').classList.add('hidden');
         $('elemVersionsCard').classList.add('hidden');
         if ($('semiMobileTocBar')) $('semiMobileTocBar').classList.add('hidden');
@@ -4600,10 +4721,27 @@
       }
 
       $('semiEmptyNotice').classList.add('hidden');
-      $('elemEditorTopBar').classList.remove('hidden');
+      topBar.classList.remove('hidden');
       $('elemEditorBody').classList.remove('hidden');
       $('elemVersionsCard').classList.remove('hidden');
       if ($('semiMobileTocBar')) $('semiMobileTocBar').classList.remove('hidden');
+
+      if (switcherRow) switcherRow.classList.toggle('hidden', isSingle);
+      if (singleMultiHint) {
+        const showHint = isSingle && linked.length > 1;
+        singleMultiHint.classList.toggle('hidden', !showHint);
+        if (showHint && $('singleMultiHintText')) {
+          $('singleMultiHintText').textContent = `此口味目前關聯了 ${linked.length} 份食譜（目前顯示第 1 份），如需分別編輯多份半成品請切回「組合品項」。`;
+        }
+      }
+      // Remove top border/padding on elemEditorTopBar when switcher row is hidden in single mode
+      const hasRowAbove = !isSingle || linked.length > 1;
+      topBar.classList.toggle('pt-3', hasRowAbove);
+      topBar.classList.toggle('border-t', hasRowAbove);
+      topBar.classList.toggle('border-[var(--card-border)]', hasRowAbove);
+      if ($('btnRemoveElemFromFlavor')) {
+        $('btnRemoveElemFromFlavor').classList.toggle('hidden', isSingle && linked.length <= 1);
+      }
 
       if (!linked.some(el => el.id === state.activeElementId)) {
         state.activeElementId = linked[0].id;
@@ -4657,17 +4795,19 @@
       if (!v || !listEl) return;
       const elemEntries = (v.items || []).map((it, idx) => ({ it, idx })).filter(x => x.it.kind === 'element');
       if (elemEntries.length === 0) {
-        listEl.innerHTML = `<span class="text-[var(--muted-foreground)]">（此規格尚未設定半成品重量）</span>`;
+        listEl.innerHTML = `<span class="text-[var(--muted-foreground)]">（此規格尚未設定食譜重量）</span>`;
       } else {
         listEl.innerHTML = elemEntries.map(({ it, idx }) => {
           const el = findElem(it.refId);
-          const label = el ? el.name : '半成品';
+          const label = el ? el.name : '食譜';
+          const cnt = getElementItemCount(it);
           return `
-            <label class="flex items-center gap-1.5">
+            <div class="inline-flex items-center gap-1.5">
               <span class="text-[var(--muted-foreground)]">${escapeHtml(label)}</span>
-              <input data-nutr-var-qty="${idx}" type="number" min="0" step="1" value="${it.qty}" class="w-20 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums text-right font-semibold" />
-              <span class="text-[var(--muted-foreground)]">g</span>
-            </label>
+              <input data-nutr-var-qty="${idx}" type="number" min="0" step="1" value="${it.qty}" title="單重 (g)" class="w-16 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums text-right font-semibold" />
+              <span class="text-[var(--muted-foreground)]">g ×</span>
+              <input data-nutr-var-count="${idx}" type="number" min="0" step="1" value="${cnt}" title="數量" class="w-14 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums text-right font-semibold" />
+            </div>
           `;
         }).join('');
       }
@@ -5274,7 +5414,7 @@
             const cat = findCat(p.categoryId);
             const vars = ensureProductVariants(p);
             const qtyDesc = vars.map(v => {
-              const q = (v.items || []).filter(it => it.kind === 'element' && it.refId === elem.id).reduce((s, it) => s + Number(it.qty || 0), 0);
+              const q = (v.items || []).filter(it => it.kind === 'element' && it.refId === elem.id).reduce((s, it) => s + getElementItemTotalG(it), 0);
               return q > 0 ? (vars.length > 1 ? `${v.name} ${fmtNum(q)}g` : `用 ${fmtNum(q)} g`) : null;
             }).filter(Boolean).join(' · ') || '—';
             const isActive = p.id === state.activeProductId;
@@ -5304,17 +5444,18 @@
       const v = getActiveVariant(prod);
       const calc = calculateProduct(prod, v);
       const tbody = $('prodLinesTbody');
+      const isSingleMode = getProductRecipeMode(prod) === 'single';
 
       if (!skipTableRebuild) {
         if (!v.items || v.items.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-[var(--muted-foreground)]">尚未加入半成品或包材</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-[var(--muted-foreground)]">${isSingleMode ? '尚未加入成品食譜或包材' : '尚未加入半成品或包材'}</td></tr>`;
         } else {
           tbody.innerHTML = v.items.map((item, idx) => {
             const d = calc.itemDetails[idx];
             const isElem = item.kind === 'element';
             const badge = isElem
               ? `<div class="flex flex-col gap-0.5 items-start">
-                   <span class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">半成品</span>
+                   <span class="px-2 py-0.5 rounded-full font-bold ${isSingleMode ? 'bg-[var(--success)] text-white' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'}">${isSingleMode ? '成品' : '半成品'}</span>
                    ${d.finalTag ? `<span class="final-badge">★ ${escapeHtml(d.finalTag)}</span>` : `<span class="draft-badge">未定版</span>`}
                  </div>`
               : (d.isPack
@@ -5323,6 +5464,21 @@
             const options = isElem
               ? buildGroupedElementOptionsHtml(item.refId)
               : state.ingredients.map(i => `<option value="${i.id}" ${i.id === item.refId ? 'selected' : ''}>${escapeHtml(i.name)} (${escapeHtml(i.unit)})</option>`).join('');
+            const count = isElem ? getElementItemCount(item) : 1;
+            const qtyCellHtml = isElem
+              ? `<div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+                   <div class="flex items-center gap-1">
+                     <input data-prod-qty="${idx}" type="number" min="0" step="0.1" value="${item.qty}" title="單片／單份重量 (g)" class="w-[72px] px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] tabular-nums text-right font-semibold" />
+                     <span class="text-[var(--muted-foreground)] shrink-0">g</span>
+                   </div>
+                   <span class="text-[var(--muted-foreground)] font-semibold select-none">×</span>
+                   <input data-prod-count="${idx}" type="number" min="0" step="1" value="${count}" title="數量（片／顆／份）" class="w-16 px-2 py-1.5 rounded-md border border-[var(--primary)]/50 bg-[var(--background)] tabular-nums text-right font-bold" />
+                   <span data-prow-totalg="${idx}" class="text-[11px] text-[var(--muted-foreground)] tabular-nums whitespace-nowrap ${count !== 1 ? 'font-medium text-[var(--foreground)]' : 'opacity-65'}">= ${fmtNum(d.weightG)} g</span>
+                 </div>`
+              : `<div class="flex items-center gap-1">
+                   <input data-prod-qty="${idx}" type="number" min="0" step="0.1" value="${item.qty}" class="w-20 px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] tabular-nums text-right font-semibold" />
+                   <span class="text-[var(--muted-foreground)] shrink-0">${escapeHtml(d.unit)}</span>
+                 </div>`;
 
             return `
               <tr>
@@ -5330,12 +5486,7 @@
                 <td class="py-2 px-2 align-middle">
                   <select data-prod-ref="${idx}" class="w-full px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-medium">${options}</select>
                 </td>
-                <td class="py-2 px-2 align-middle">
-                  <div class="flex items-center gap-1">
-                    <input data-prod-qty="${idx}" type="number" min="0" step="0.1" value="${item.qty}" class="w-20 px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] tabular-nums text-right font-semibold" />
-                    <span class="text-[var(--muted-foreground)] shrink-0">${escapeHtml(d.unit)}</span>
-                  </div>
-                </td>
+                <td class="py-2 px-2 align-middle">${qtyCellHtml}</td>
                 <td data-prow-d="${idx}" class="py-2 px-2 text-right tabular-nums text-[var(--muted-foreground)] align-middle">${fmtMoney(d.directCost)}</td>
                 <td data-prow-f="${idx}" class="py-2 px-2 text-right font-semibold tabular-nums align-middle">${fmtMoney(d.fullCost)}</td>
                 <td class="py-2 px-1 text-right align-middle"><button data-prod-del="${idx}" class="text-[var(--error)] hover:opacity-75 px-1 cursor-pointer">✕</button></td>
@@ -5347,8 +5498,14 @@
         calc.itemDetails.forEach((d, idx) => {
           const dEl = tbody.querySelector(`[data-prow-d="${idx}"]`);
           const fEl = tbody.querySelector(`[data-prow-f="${idx}"]`);
+          const tgEl = tbody.querySelector(`[data-prow-totalg="${idx}"]`);
           if (dEl) dEl.textContent = fmtMoney(d.directCost);
           if (fEl) fEl.textContent = fmtMoney(d.fullCost);
+          if (tgEl) {
+            const cnt = d.count ?? 1;
+            tgEl.textContent = `= ${fmtNum(d.weightG)} g`;
+            tgEl.className = `text-[11px] tabular-nums whitespace-nowrap ${cnt !== 1 ? 'font-medium text-[var(--foreground)]' : 'text-[var(--muted-foreground)] opacity-65'}`;
+          }
         });
       }
 
@@ -5701,11 +5858,13 @@
         $('newFlavorQtyG').value = 450;
       } else if (cat.id === 'cat_cookie') {
         $('newFlavorUnit').value = '盒';
-        $('newFlavorQtyG').value = 180;
+        $('newFlavorQtyG').value = 21;
       } else {
         $('newFlavorUnit').value = '顆';
         $('newFlavorQtyG').value = 100;
       }
+      const defaultMode = cat.id === 'cat_pudding' ? 'composite' : 'single';
+      document.querySelectorAll('input[name="newFlavorRecipeMode"]').forEach(r => { r.checked = (r.value === defaultMode); });
       $('modalNewFlavor').classList.remove('hidden');
       $('newFlavorName').focus();
     }
@@ -7782,21 +7941,26 @@
       });
 
       $('btnEmptyAddFlavor').addEventListener('click', () => openNewFlavorModal(state.activeCategoryId));
+      if ($('btnEmptyAddElem')) $('btnEmptyAddElem').addEventListener('click', () => openLinkElementModal());
       $('btnConfirmNewFlavor').addEventListener('click', () => {
         const name = ($('newFlavorName').value || '').trim();
         const unit = ($('newFlavorUnit').value || '顆').trim();
         const qtyG = Math.max(1, Number($('newFlavorQtyG').value) || 100);
+        const modeEl = document.querySelector('input[name="newFlavorRecipeMode"]:checked');
+        const recipeMode = modeEl && modeEl.value === 'composite' ? 'composite' : 'single';
         if (!name) { showToast('請輸入口味名稱'); return; }
         const cat = findCat(state.activeCategoryId);
-        const mainElem = createBlankElement(`${name}主體`, cat.id);
+        const elemName = recipeMode === 'single' ? name : `${name}主體`;
+        const mainElem = createBlankElement(elemName, cat.id);
         const prod = createBlankProduct(name, cat.id, unit);
-        prod.variants[0].items = [{ kind: 'element', refId: mainElem.id, qty: qtyG }];
+        prod.recipeMode = recipeMode;
+        prod.variants[0].items = [{ kind: 'element', refId: mainElem.id, qty: qtyG, count: 1 }];
         state.elements.push(mainElem);
         state.products.push(prod);
         state.collapsedCategoryIds = ensureCollapsedIds().filter(id => id !== cat.id);
         $('modalNewFlavor').classList.add('hidden');
         navigateTopTab('recipes', { categoryId: cat.id, productId: prod.id, subTab: 'semi', elementId: mainElem.id });
-        showToast(`已建立口味「${name}」（半成品尚未定版）`);
+        showToast(`已建立${recipeMode === 'single' ? '單一成品' : '組合品項'}「${name}」（食譜尚未定版）`);
       });
       $('btnDeleteFlavor').addEventListener('click', () => {
         const p = findProd(state.activeProductId);
@@ -7813,8 +7977,20 @@
         });
       });
 
-      // Locked Pricing/Nutrition quick actions
+      // Recipe Mode Toggle & Locked Pricing/Nutrition quick actions
       $('panel-recipes').addEventListener('click', (e) => {
+        const modeBtn = e.target.closest('[data-set-recipe-mode]');
+        if (modeBtn) {
+          const prod = findProd(state.activeProductId);
+          const nextMode = modeBtn.dataset.setRecipeMode === 'composite' ? 'composite' : 'single';
+          if (prod && getProductRecipeMode(prod) !== nextMode) {
+            prod.recipeMode = nextMode;
+            saveState();
+            renderRecipesWorkspace();
+            showToast(nextMode === 'single' ? `已切換為「單一成品」模式（單一食譜）` : `已切換為「組合品項」模式（可管理多份半成品）`);
+          }
+          return;
+        }
         const gotoSemi = e.target.closest('[data-goto-semi]');
         if (gotoSemi) {
           state.activeFlavorSubTab = 'semi';
@@ -7836,7 +8012,7 @@
           if (st.unfinalized.length === 0) return;
           st.unfinalized.forEach(el => setElementVersionAsFinal(el, el.currentVersion || 'v1.0'));
           saveState(); renderRecipesWorkspace();
-          showToast(`已將 ${st.unfinalized.length} 項半成品設為最終版，成本售價與營養標示已解鎖！`);
+          showToast(`已將 ${st.unfinalized.length} 項食譜設為最終版，成本售價與營養標示已解鎖！`);
         }
       });
 
@@ -9024,12 +9200,21 @@
       $('nutrVariantWeightsList').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
         const v = getActiveVariant(p);
-        if (!p || !v || e.target.dataset.nutrVarQty === undefined) return;
-        const idx = Number(e.target.dataset.nutrVarQty);
-        if (v.items[idx]) {
-          v.items[idx].qty = Math.max(0, Number(e.target.value) || 0);
-          saveState();
-          renderProductCalculations(p, true);
+        if (!p || !v) return;
+        if (e.target.dataset.nutrVarQty !== undefined) {
+          const idx = Number(e.target.dataset.nutrVarQty);
+          if (v.items[idx]) {
+            v.items[idx].qty = Math.max(0, Number(e.target.value) || 0);
+            saveState();
+            renderProductCalculations(p, true);
+          }
+        } else if (e.target.dataset.nutrVarCount !== undefined) {
+          const idx = Number(e.target.dataset.nutrVarCount);
+          if (v.items[idx]) {
+            v.items[idx].count = Math.max(0, Number(e.target.value) || 0);
+            saveState();
+            renderProductCalculations(p, true);
+          }
         }
       });
 
@@ -9106,11 +9291,11 @@
       $('btnAddProdElem').addEventListener('click', () => {
         const p = findProd(state.activeProductId);
         const v = getActiveVariant(p);
-        if (!p || !v || state.elements.length === 0) { showToast('請先建立半成品'); return; }
+        if (!p || !v || state.elements.length === 0) { showToast('請先建立食譜'); return; }
         const sameCatFinal = state.elements.find(e => e.categoryId === p.categoryId && e.finalVersionTag)
           || state.elements.find(e => e.finalVersionTag)
           || state.elements[0];
-        v.items.push({ kind: 'element', refId: sameCatFinal.id, qty: 100 });
+        v.items.push({ kind: 'element', refId: sameCatFinal.id, qty: 100, count: 1 });
         saveState(); renderRecipesWorkspace();
       });
       $('btnAddProdIng').addEventListener('click', () => {
@@ -9131,8 +9316,12 @@
       $('prodLinesTbody').addEventListener('input', (e) => {
         const p = findProd(state.activeProductId);
         const v = getActiveVariant(p);
-        if (p && v && e.target.dataset.prodQty !== undefined) {
-          v.items[Number(e.target.dataset.prodQty)].qty = Number(e.target.value) || 0;
+        if (!p || !v) return;
+        if (e.target.dataset.prodQty !== undefined) {
+          v.items[Number(e.target.dataset.prodQty)].qty = Math.max(0, Number(e.target.value) || 0);
+          saveState(); renderProductCalculations(p, true);
+        } else if (e.target.dataset.prodCount !== undefined) {
+          v.items[Number(e.target.dataset.prodCount)].count = Math.max(0, Number(e.target.value) || 0);
           saveState(); renderProductCalculations(p, true);
         }
       });
