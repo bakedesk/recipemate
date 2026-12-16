@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>烘焙工作室管理系統｜庫存・食譜・多規格售價・Unox小四・雲端同步</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontSize: {
+            xs: ['14px', { lineHeight: '1.55' }],
+            sm: ['15px', { lineHeight: '1.55' }],
+            base: ['16px', { lineHeight: '1.55' }],
+            lg: ['18px', { lineHeight: '1.45' }],
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="./supabase_config.js"></script>
@@ -53,13 +67,13 @@
       margin: 0;
       padding: 0;
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
     /* ==================== NOTION-STYLE WORKSPACE LAYOUT ==================== */
     .notion-sidebar {
-      width: 248px;
+      width: 260px;
       background: var(--sidebar);
       border-right: 1px solid var(--card-border);
       display: flex;
@@ -110,7 +124,7 @@
     }
     .studio-card-header h2,
     .studio-card-header h3 {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
@@ -175,9 +189,9 @@
       background: var(--sidebar);
       color: var(--foreground);
       font-weight: 600;
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 13px;
     }
 
     /* Notion Simple Table Header */
@@ -195,7 +209,7 @@
       gap: 8px;
       padding: 6px 10px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--muted-foreground);
       background: transparent;
@@ -244,7 +258,7 @@
       justify-content: center;
       width: 16px;
       height: 16px;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted-foreground);
       transition: transform 0.14s ease;
       flex-shrink: 0;
@@ -286,7 +300,7 @@
       padding: 8px 2px;
       margin-right: 18px;
       border-radius: 0;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 500;
       color: var(--muted-foreground);
       border: none;
@@ -314,7 +328,7 @@
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 5px;
-      font-size: 12px;
+      font-size: 12.5px;
     }
     .draft-badge {
       background: color-mix(in srgb, var(--warning) 14%, transparent);
@@ -323,7 +337,7 @@
       font-weight: 500;
       padding: 2px 8px;
       border-radius: 5px;
-      font-size: 12px;
+      font-size: 12.5px;
     }
 
     /* Nutrition label crisp official TFDA borders */
@@ -339,7 +353,7 @@
     /* Auto-wrapping step textarea */
     .step-textarea {
       width: 100%;
-      min-height: 48px;
+      min-height: 52px;
       line-height: 1.65;
       resize: vertical;
       overflow-y: hidden;
@@ -365,7 +379,7 @@
       margin-bottom: 0;
     }
     .modal-card > .studio-card-header h3 {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
     }
     .modal-body {
@@ -408,7 +422,7 @@
     .ing-combo-popover {
       position: fixed;
       z-index: 60;
-      min-width: 240px;
+      min-width: 260px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -418,8 +432,8 @@
     .ing-combo-opt {
       width: 100%;
       text-align: left;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 7px 10px;
+      font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -464,9 +478,9 @@
       border-radius: 0 6px 6px 0;
       background: transparent;
       color: var(--muted-foreground);
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 500;
-      line-height: 1.35;
+      line-height: 1.4;
       cursor: pointer;
       transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
@@ -481,7 +495,7 @@
       background: color-mix(in srgb, var(--primary) 7%, transparent);
     }
     .notion-toc-meta {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted-foreground);
       opacity: 0.85;
@@ -503,7 +517,7 @@
       gap: 5px;
       padding: 4px 10px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 500;
       white-space: nowrap;
       color: var(--muted-foreground);
@@ -534,9 +548,9 @@
       gap: 2px;
     }
     .recipe-mode-btn {
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 500;
       color: var(--muted-foreground);
       background: transparent;
@@ -664,7 +678,7 @@
       </header>
 
       <!-- Spacious Document Canvas -->
-      <main class="notion-doc flex-1 w-full max-w-[1080px] mx-auto px-5 sm:px-10 py-8 space-y-8">
+      <main class="notion-doc flex-1 w-full max-w-[1120px] mx-auto px-5 sm:px-10 py-8 space-y-8">
         <!-- Cloud SQL Setup Notice (shown only if studio_workspaces table not yet created) -->
         <div id="cloudSqlWarn" class="hidden kpi-tile kpi-warning flex flex-wrap items-center justify-between gap-2 text-xs">
           <span>⚠️ 已登入 Supabase，但尚未建立雲端資料表！請將 GitHub 倉庫中的 <strong>supabase_setup.sql</strong> 貼至 Supabase「SQL Editor」按 Run，完成後點右側重新連線。</span>
@@ -904,7 +918,7 @@
               </nav>
 
               <!-- Active Semi-Finished Editor Grid (Left: Recipe Document, Right: Notion Page Tabs) -->
-              <div id="elemEditorBody" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_188px] gap-8 items-start">
+              <div id="elemEditorBody" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_204px] gap-8 items-start">
                 <!-- Left Main Column: Recipe-First Flow -->
                 <div class="space-y-8 min-w-0">
 
@@ -1063,7 +1077,7 @@
                               <th class="py-2.5 px-2 font-semibold min-w-[180px]">
                                 時間 (分鐘) <span class="ml-1 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">本配方可微調</span>
                               </th>
-                              <th class="py-2.5 px-2 font-semibold">
+                              <th class="py-2.5 px-2 font-semibold min-w-[125px]">
                                 風速 <span class="ml-1 font-normal text-[var(--muted-foreground)]">共用</span>
                               </th>
                               <th class="py-2.5 px-2 font-semibold">
@@ -1098,7 +1112,7 @@
                           </div>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 items-end">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
                           <div>
                             <label for="elemLaborHours" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">人力工時 (小時)</label>
                             <input id="elemLaborHours" type="number" min="0" step="0.1" placeholder="例：0.5" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
@@ -1144,7 +1158,7 @@
                             <div id="elemBatchOverheadSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">人力電費 NT$ 0</div>
                           </div>
                         </div>
-                        <p id="elemPer1gCostLine" class="text-xs text-[var(--muted-foreground)] tabular-nums pl-3">
+                        <p id="elemPer1gCostLine" class="text-[12.5px] text-[var(--muted-foreground)] tabular-nums pl-3">
                           每 1g 成本：純食材 NT$ 0 ｜ 含人力電費 NT$ 0
                         </p>
                       </div>
@@ -1187,7 +1201,7 @@
 
                 <!-- Right Column: Sticky Notion-Style Page Tabs (Quick Jump Outline) -->
                 <aside id="semiRightToc" class="hidden lg:block notion-toc-rail" aria-label="食譜頁面目錄">
-                  <div class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-[var(--muted-foreground)] uppercase">
+                  <div class="px-3 pb-2 text-[12.5px] font-semibold tracking-wider text-[var(--muted-foreground)] uppercase">
                     頁面頁籤
                   </div>
                   <nav class="notion-toc-list">
@@ -1221,7 +1235,7 @@
                     </button>
                   </nav>
                   <div class="mt-3 pt-2 border-t border-[var(--card-border)] px-3">
-                    <button id="btnSemiScrollTop" type="button" class="text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+                    <button id="btnSemiScrollTop" type="button" class="text-[12.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
                       ↑ 回到頂部
                     </button>
                   </div>
@@ -1368,7 +1382,7 @@
                           <tr class="border-b border-[var(--border)] tbl-head">
                             <th class="py-2.5 px-2 font-semibold w-24">類型</th>
                             <th class="py-2.5 px-2 font-semibold">品項名稱（採最終版）</th>
-                            <th class="py-2.5 px-2 font-semibold min-w-[235px]">每<span data-variant-unit>份</span>單重 × 數量</th>
+                            <th class="py-2.5 px-2 font-semibold min-w-[265px]">每<span data-variant-unit>份</span>單重 × 數量</th>
                             <th class="py-2.5 px-2 font-semibold text-right">食材／包材費</th>
                             <th class="py-2.5 px-2 font-semibold text-right">含人力電費</th>
                             <th class="py-2.5 px-1 w-8"></th>
@@ -1512,7 +1526,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="step-badge">1</span>
                       <h2 class="text-sm font-bold">品項共用貼紙設定</h2>
-                      <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-[var(--secondary)] text-[var(--primary)]">本口味所有規格共用（單片／罐裝／禮盒免重填）</span>
+                      <span class="px-2 py-0.5 text-[12.5px] font-semibold rounded-full bg-[var(--secondary)] text-[var(--primary)]">本口味所有規格共用（單片／罐裝／禮盒免重填）</span>
                     </div>
                     <button id="btnOpenLabelSettings" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer shrink-0">
                       ⚙️ 設定工作室格式
@@ -1562,14 +1576,14 @@
                     <div class="pt-2.5 border-t border-[var(--card-border)] space-y-2">
                       <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-[var(--muted-foreground)] font-medium">有效日期印製方式（全規格共用）：</span>
-                        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-[11px] font-semibold">
+                        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-[12.5px] font-semibold">
                           <button id="btnDateModeTemplate" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">🏷️ 精臣範本底圖（日期留白）</button>
                           <button id="btnDateModeFixed" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">📅 本批直接印出日期</button>
                         </div>
                       </div>
 
                       <!-- Template mode tip -->
-                      <div id="niimbotTemplateModeTip" class="hidden p-2 rounded-md bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+                      <div id="niimbotTemplateModeTip" class="hidden p-2 rounded-md bg-[var(--secondary)] text-[12.5px] text-[var(--muted-foreground)] leading-relaxed">
                         💡 <strong>在精臣 App 存成固定範本（以後免再重新做圖）</strong>：把這張「日期留白底圖」設為滿版背景，再於「有效日期：」後方空白處疊加一個精臣「<strong>日期／時間</strong>」文字框（可設自動＋天數）並存成商品範本，每批出爐直接開啟範本列印即可！
                       </div>
 
@@ -1577,7 +1591,7 @@
                       <div id="niimbotFixedDateWrap" class="space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
                           <input id="niimbotExpiryDate" type="text" placeholder="例：2026/12/29（可點右側快算）" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold tabular-nums" />
-                          <div class="flex flex-wrap items-center gap-1 text-[11px]">
+                          <div class="flex flex-wrap items-center gap-1 text-[12.5px]">
                             <span class="text-[var(--muted-foreground)]">快算：</span>
                             <button type="button" data-exp-days="4" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+4天</button>
                             <button type="button" data-exp-days="7" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--border)] whitespace-nowrap cursor-pointer">+7天</button>
@@ -1674,7 +1688,7 @@
                     <div class="studio-card">
                       <div class="studio-card-header">
                         <h2 class="text-sm font-bold">🏷️ 精臣貼紙即時預覽與下載</h2>
-                        <span id="niimbotActiveVariantBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-[var(--secondary)] text-[var(--primary)] tabular-nums">目前規格</span>
+                        <span id="niimbotActiveVariantBadge" class="px-2 py-0.5 text-[12.5px] font-semibold rounded-full bg-[var(--secondary)] text-[var(--primary)] tabular-nums">目前規格</span>
                       </div>
                       <div class="p-4 space-y-3 text-xs">
                         <!-- Live Taiwan TFDA 2mm Font-Size Compliance Banner -->
@@ -1684,7 +1698,7 @@
                         <div class="space-y-1.5">
                           <div class="flex items-center justify-between gap-2">
                             <span class="font-medium text-[var(--muted-foreground)]">實印貼紙即時預覽（純黑白 300 DPI）：</span>
-                            <span id="niimbotCanvasDimLabel" class="font-mono text-[11px] text-[var(--muted-foreground)] text-right">70 × 50 mm</span>
+                            <span id="niimbotCanvasDimLabel" class="font-mono text-[12.5px] text-[var(--muted-foreground)] text-right">70 × 50 mm</span>
                           </div>
                           <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] flex items-center justify-center">
                             <canvas id="niimbotLiveCanvas" class="max-w-full h-auto rounded-lg shadow-sm border border-[#d4d4d0] bg-white" style="max-height: 290px;"></canvas>
@@ -2180,7 +2194,7 @@
             <label for="lblSetTemplate" class="font-bold text-[var(--foreground)]">一鍵複製文字版型範本（依台灣食藥署法規基本格式，可自由調整順序）</label>
             <button id="btnResetLabelTemplate" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer">恢復法規預設範本</button>
           </div>
-          <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <div class="flex flex-wrap gap-1.5 text-[12.5px]">
             <span class="text-[var(--muted-foreground)]">點變數可插入：</span>
             <button type="button" data-insert-tpl="{品名}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{品名}</button>
             <button type="button" data-insert-tpl="{成分}" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:bg-[var(--border)] font-mono cursor-pointer">{成分}</button>
@@ -2249,14 +2263,14 @@
               <input type="radio" name="newFlavorRecipeMode" value="single" checked class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
               <span>
                 <span class="block font-semibold text-[var(--foreground)]">單一成品</span>
-                <span class="block text-[11px] text-[var(--muted-foreground)]">單一食譜不需組合</span>
+                <span class="block text-[12.5px] text-[var(--muted-foreground)]">單一食譜不需組合</span>
               </span>
             </label>
             <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--secondary)]/60 transition">
               <input type="radio" name="newFlavorRecipeMode" value="composite" class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
               <span>
                 <span class="block font-semibold text-[var(--foreground)]">組合品項</span>
-                <span class="block text-[11px] text-[var(--muted-foreground)]">由多份半成品組合</span>
+                <span class="block text-[12.5px] text-[var(--muted-foreground)]">由多份半成品組合</span>
               </span>
             </label>
           </div>
@@ -5201,7 +5215,7 @@
             </select>
           </td>
           <td class="py-2.5 px-2 align-top">
-            <input data-stage-idx="${idx}" data-stage-key="steam" type="text" list="steamList" value="${escapeHtml(st.steam || '')}" placeholder="0% / 20% / 40%" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+            <input data-stage-idx="${idx}" data-stage-key="steam" type="text" list="steamList" value="${escapeHtml(st.steam || '')}" placeholder="例：0%" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] tabular-nums" />
           </td>
         </tr>
       `).join('') + `<datalist id="steamList"><option value="0%"></option><option value="20%"></option><option value="40%"></option><option value="60%"></option><option value="80%"></option><option value="100%"></option><option value="—"></option></datalist>`;
@@ -5539,7 +5553,7 @@
                    </div>
                    <span class="text-[var(--muted-foreground)] font-semibold select-none">×</span>
                    <input data-prod-count="${idx}" type="number" min="0" step="1" value="${count}" title="數量（片／顆／份）" class="w-16 px-2 py-1.5 rounded-md border border-[var(--primary)]/50 bg-[var(--background)] tabular-nums text-right font-bold" />
-                   <span data-prow-totalg="${idx}" class="text-[11px] text-[var(--muted-foreground)] tabular-nums whitespace-nowrap ${count !== 1 ? 'font-medium text-[var(--foreground)]' : 'opacity-65'}">= ${fmtNum(d.weightG)} g</span>
+                   <span data-prow-totalg="${idx}" class="text-[12.5px] text-[var(--muted-foreground)] tabular-nums whitespace-nowrap ${count !== 1 ? 'font-medium text-[var(--foreground)]' : 'opacity-65'}">= ${fmtNum(d.weightG)} g</span>
                  </div>`
               : `<div class="flex items-center gap-1">
                    <input data-prod-qty="${idx}" type="number" min="0" step="0.1" value="${item.qty}" class="w-20 px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] tabular-nums text-right font-semibold" />
@@ -5570,7 +5584,7 @@
           if (tgEl) {
             const cnt = d.count ?? 1;
             tgEl.textContent = `= ${fmtNum(d.weightG)} g`;
-            tgEl.className = `text-[11px] tabular-nums whitespace-nowrap ${cnt !== 1 ? 'font-medium text-[var(--foreground)]' : 'text-[var(--muted-foreground)] opacity-65'}`;
+            tgEl.className = `text-[12.5px] tabular-nums whitespace-nowrap ${cnt !== 1 ? 'font-medium text-[var(--foreground)]' : 'text-[var(--muted-foreground)] opacity-65'}`;
           }
         });
       }
