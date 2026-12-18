@@ -343,6 +343,51 @@
       color: var(--primary);
       font-weight: 700;
     }
+    .flavor-menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted-foreground);
+      transition: color 0.12s, background 0.12s;
+    }
+    .flavor-menu-row:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+    .flavor-menu-row.is-selected {
+      background: color-mix(in srgb, var(--primary) 8%, transparent);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .flavor-menu-row .flavor-hover-actions {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .flavor-menu-row:hover .flavor-hover-actions,
+    .flavor-menu-row:focus-within .flavor-hover-actions {
+      display: flex;
+    }
+    .flavor-menu-row:hover .flavor-status-dot,
+    .flavor-menu-row:focus-within .flavor-status-dot {
+      display: none;
+    }
+    @media (hover: none) {
+      .flavor-menu-row.is-selected .flavor-hover-actions,
+      .cat-menu-header.is-active-cat .cat-hover-actions {
+        display: flex;
+        opacity: 1;
+      }
+      .flavor-menu-row.is-selected .flavor-status-dot {
+        display: none;
+      }
+    }
 
     /* Notion Database View Underline Tabs */
     .sub-tab-btn {
@@ -720,8 +765,11 @@
           <button id="btnDownloadProdMd" type="button" class="px-2.5 py-1 text-xs font-medium rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="匯出 Markdown 檔，可直接貼入 Notion">
             匯出 .md
           </button>
-          <button id="btnDeleteFlavor" type="button" class="px-2 py-1 text-xs font-medium rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--error)] transition cursor-pointer" title="將此口味移至垃圾桶">
-            移至垃圾桶
+          <button id="btnEditFlavorTop" type="button" class="px-2 py-1 text-xs font-medium rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="編輯此口味食譜的名稱、所屬類別或類型">
+            ✏️ 編輯
+          </button>
+          <button id="btnDeleteFlavor" type="button" class="px-2 py-1 text-xs font-medium rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--error)] transition cursor-pointer" title="刪除此口味食譜（移至垃圾桶，可隨時還原）">
+            🗑️ 刪除
           </button>
         </div>
       </header>
@@ -872,9 +920,12 @@
             <!-- Notion H1 Page Title & Database-View Underline Tabs -->
             <div class="space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-3 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5 min-w-0">
                   <h1 id="flavorActiveTitle" class="text-3xl font-extrabold tracking-tight">焙茶布丁</h1>
                   <span id="flavorFinalStatusPill" class="final-badge">★ 最終版已確認</span>
+                  <button id="btnEditFlavor" type="button" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer" title="編輯口味名稱、所屬類別或食譜類型">
+                    ✏️ 編輯口味
+                  </button>
                 </div>
                 <div id="flavorRecipeModeSwitch" class="recipe-mode-switch shrink-0" role="group" aria-label="食譜類型切換">
                   <button type="button" data-set-recipe-mode="single" class="recipe-mode-btn" title="單一食譜直接成形，不需組合多個半成品">單一成品</button>
@@ -2358,6 +2409,58 @@
       <div class="modal-footer">
         <button data-close="modalNewFlavor" class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
         <button id="btnConfirmNewFlavor" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">建立口味</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Flavor Modal -->
+  <div id="modalEditFlavor" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="modal-card max-w-sm w-full animate-in">
+      <div class="studio-card-header shrink-0">
+        <h3 id="modalEditFlavorTitle" class="text-sm font-bold">編輯口味食譜</h3>
+        <button data-close="modalEditFlavor" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm px-2 py-1 cursor-pointer">✕</button>
+      </div>
+      <div class="modal-body p-5 space-y-3 text-xs">
+        <input id="editFlavorId" type="hidden" />
+        <div>
+          <label for="editFlavorName" class="block font-medium text-[var(--muted-foreground)] mb-1">口味名稱 *</label>
+          <input id="editFlavorName" type="text" placeholder="例：經典原味布丁、伯爵布丁" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+        </div>
+        <div>
+          <label for="editFlavorCategory" class="block font-medium text-[var(--muted-foreground)] mb-1">所屬品項類別</label>
+          <select id="editFlavorCategory" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer"></select>
+        </div>
+        <div>
+          <label class="block font-medium text-[var(--muted-foreground)] mb-1">食譜類型</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--secondary)]/60 transition">
+              <input type="radio" name="editFlavorRecipeMode" value="single" class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
+              <span>
+                <span class="block font-semibold text-[var(--foreground)]">單一成品</span>
+                <span class="block text-[12.5px] text-[var(--muted-foreground)]">單一食譜不需組合</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--secondary)]/60 transition">
+              <input type="radio" name="editFlavorRecipeMode" value="composite" class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
+              <span>
+                <span class="block font-semibold text-[var(--foreground)]">組合品項</span>
+                <span class="block text-[12.5px] text-[var(--muted-foreground)]">由多份半成品組合</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label id="editFlavorUnitLabel" for="editFlavorUnit" class="block font-medium text-[var(--muted-foreground)] mb-1">販售單位</label>
+          <input id="editFlavorUnit" type="text" placeholder="顆／條／盒／片" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">提示：配方原料、製作流程與烤溫可直接於食譜主頁面修改並儲存新版本。</p>
+      </div>
+      <div class="modal-footer justify-between">
+        <button id="btnEditFlavorDelete" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">🗑️ 刪除此口味</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button data-close="modalEditFlavor" class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
+          <button id="btnConfirmEditFlavor" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">儲存變更</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4542,8 +4645,24 @@
       state.products = state.products.filter(p => p.id !== prod.id);
       if (state.activeProductId === prod.id) state.activeProductId = null;
       saveState();
-      renderRecipesWorkspace();
+      if (state.activeTopTab === 'recipes') {
+        renderRecipesWorkspace();
+      } else {
+        updateHeaderBadges();
+        renderRecipeSidebar();
+      }
       showToast(`已將口味「${prod.name}」移至垃圾桶`);
+    }
+
+    function confirmDeleteFlavor(prodId) {
+      const prod = findProd(prodId);
+      if (!prod) return;
+      const cat = findCat(prod.categoryId);
+      askConfirm(
+        '刪除口味食譜',
+        `確定要刪除「${cat.name}」底下的「${prod.name}」嗎？刪除後會移至左下角垃圾桶，仍可隨時還原或永久移除。`,
+        () => moveFlavorToTrash(prod.id)
+      );
     }
 
     function renderTrashModal() {
@@ -4761,13 +4880,19 @@
                   const isSel = isRecipesView && p.id === state.activeProductId;
                   const st = getFlavorFinalStatus(p);
                   const statusDot = st.ready
-                    ? `<span class="text-xs text-[var(--success)] shrink-0" title="已確認最終版">★</span>`
-                    : `<span class="text-xs text-[var(--muted-foreground)] shrink-0" title="測試草稿">草稿</span>`;
+                    ? `<span class="flavor-status-dot text-xs text-[var(--success)] shrink-0" title="已確認最終版">★</span>`
+                    : `<span class="flavor-status-dot text-xs text-[var(--muted-foreground)] shrink-0" title="測試草稿">草稿</span>`;
                   return `
-                    <button type="button" data-select-flavor="${escapeHtml(p.id)}" data-flavor-cat="${escapeHtml(c.id)}" class="list-row-btn ${isSel ? 'is-selected' : ''}">
-                      <span class="text-xs truncate">${escapeHtml(p.name)}</span>
-                      ${statusDot}
-                    </button>
+                    <div class="flavor-menu-row ${isSel ? 'is-selected' : ''}">
+                      <button type="button" data-select-flavor="${escapeHtml(p.id)}" data-flavor-cat="${escapeHtml(c.id)}" class="flex-1 min-w-0 flex items-center justify-between gap-1.5 text-left cursor-pointer">
+                        <span class="text-xs truncate">${escapeHtml(p.name)}</span>
+                        ${statusDot}
+                      </button>
+                      <div class="flavor-hover-actions">
+                        <button type="button" data-edit-flavor="${escapeHtml(p.id)}" class="px-1.5 py-0.5 text-xs font-normal rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" title="編輯「${escapeHtml(p.name)}」口味食譜">編輯</button>
+                        <button type="button" data-del-flavor="${escapeHtml(p.id)}" class="px-1.5 py-0.5 text-xs font-normal rounded hover:bg-[var(--secondary)] text-[var(--error)] cursor-pointer" title="刪除「${escapeHtml(p.name)}」口味食譜（移至垃圾桶）">✕</button>
+                      </div>
+                    </div>
                   `;
                 }).join('')}
             <button type="button" data-add-flavor-cat="${escapeHtml(c.id)}" class="w-full text-left px-2 py-1 rounded hover:bg-[var(--secondary)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
@@ -6073,6 +6198,32 @@
       document.querySelectorAll('input[name="newFlavorRecipeMode"]').forEach(r => { r.checked = (r.value === defaultMode); });
       $('modalNewFlavor').classList.remove('hidden');
       $('newFlavorName').focus();
+    }
+
+    function openEditFlavorModal(prodId = null) {
+      const prod = findProd(prodId || state.activeProductId);
+      if (!prod) return;
+      const cats = ensureCategories();
+      const vars = ensureProductVariants(prod);
+      const activeVar = getActiveVariant(prod);
+      const mode = getProductRecipeMode(prod);
+
+      $('modalEditFlavorTitle').textContent = `編輯「${prod.name}」口味食譜`;
+      $('editFlavorId').value = prod.id;
+      $('editFlavorName').value = prod.name || '';
+      $('editFlavorCategory').innerHTML = cats.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === prod.categoryId ? 'selected' : ''}>${escapeHtml((c.icon || '🍰') + ' ' + c.name)}</option>`
+      ).join('');
+      document.querySelectorAll('input[name="editFlavorRecipeMode"]').forEach(r => {
+        r.checked = (r.value === mode);
+      });
+      $('editFlavorUnit').value = activeVar ? (activeVar.servingUnit || '') : '顆';
+      $('editFlavorUnitLabel').textContent = vars.length > 1 && activeVar
+        ? `販售單位（目前規格：${activeVar.name}）`
+        : '販售單位';
+      $('modalEditFlavor').classList.remove('hidden');
+      $('editFlavorName').focus();
+      $('editFlavorName').select();
     }
 
     function openLinkElementModal() {
@@ -8091,6 +8242,12 @@
         const delBtn = e.target.closest('[data-del-cat]');
         if (delBtn) { moveCategoryToTrash(delBtn.dataset.delCat); return; }
 
+        const editFlavBtn = e.target.closest('[data-edit-flavor]');
+        if (editFlavBtn) { openEditFlavorModal(editFlavBtn.dataset.editFlavor); return; }
+
+        const delFlavBtn = e.target.closest('[data-del-flavor]');
+        if (delFlavBtn) { confirmDeleteFlavor(delFlavBtn.dataset.delFlavor); return; }
+
         const addFlavBtn = e.target.closest('[data-add-flavor-cat]');
         if (addFlavBtn) { openNewFlavorModal(addFlavBtn.dataset.addFlavorCat); return; }
 
@@ -8168,10 +8325,59 @@
         navigateTopTab('recipes', { categoryId: cat.id, productId: prod.id, subTab: 'semi', elementId: mainElem.id });
         showToast(`已建立${recipeMode === 'single' ? '單一成品' : '組合品項'}「${name}」（食譜尚未定版）`);
       });
+
+      const saveEditFlavor = () => {
+        const prod = findProd(($('editFlavorId').value || '').trim());
+        if (!prod) return;
+        const name = ($('editFlavorName').value || '').trim();
+        if (!name) { showToast('請輸入口味名稱'); $('editFlavorName').focus(); return; }
+        const nextCatId = $('editFlavorCategory').value || prod.categoryId;
+        const modeEl = document.querySelector('input[name="editFlavorRecipeMode"]:checked');
+        const recipeMode = modeEl && modeEl.value === 'composite' ? 'composite' : 'single';
+        const unit = ($('editFlavorUnit').value || '').trim();
+        const catChanged = nextCatId !== prod.categoryId;
+
+        prod.name = name;
+        prod.categoryId = nextCatId;
+        prod.recipeMode = recipeMode;
+        const activeVar = getActiveVariant(prod);
+        if (activeVar && unit) activeVar.servingUnit = unit;
+        if (catChanged) {
+          state.collapsedCategoryIds = ensureCollapsedIds().filter(id => id !== nextCatId);
+        }
+        $('modalEditFlavor').classList.add('hidden');
+        if (state.activeTopTab === 'recipes' && state.activeProductId === prod.id) {
+          state.activeCategoryId = nextCatId;
+        }
+        saveState();
+        if (state.activeTopTab === 'recipes') {
+          renderRecipesWorkspace();
+        } else {
+          updateHeaderBadges();
+          renderRecipeSidebar();
+        }
+        const newCat = findCat(nextCatId);
+        showToast(catChanged ? `已更新口味「${name}」並移至「${newCat.name}」` : `已更新口味「${name}」`);
+      };
+
+      $('btnEditFlavor').addEventListener('click', () => openEditFlavorModal(state.activeProductId));
+      $('btnEditFlavorTop').addEventListener('click', () => openEditFlavorModal(state.activeProductId));
+      $('btnConfirmEditFlavor').addEventListener('click', saveEditFlavor);
+      ['editFlavorName', 'editFlavorUnit'].forEach(id => {
+        $(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); saveEditFlavor(); }
+        });
+      });
+      $('btnEditFlavorDelete').addEventListener('click', () => {
+        const prod = findProd(($('editFlavorId').value || '').trim());
+        if (!prod) return;
+        $('modalEditFlavor').classList.add('hidden');
+        confirmDeleteFlavor(prod.id);
+      });
       $('btnDeleteFlavor').addEventListener('click', () => {
         const p = findProd(state.activeProductId);
         if (!p) return;
-        moveFlavorToTrash(p.id);
+        confirmDeleteFlavor(p.id);
       });
 
       // 3 Sub-Tabs inside Flavor: semi | pricing | nutrition
