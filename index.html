@@ -662,6 +662,81 @@
       font-weight: 700;
       box-shadow: 0 1px 2px rgba(15, 15, 15, 0.08);
     }
+
+    /* ==================== TROUBLESHOOTING / FAILURE POST-MORTEM ==================== */
+    .ts-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+    .ts-chip:hover {
+      color: var(--foreground);
+      background: var(--secondary);
+    }
+    .ts-chip.is-active {
+      background: color-mix(in srgb, var(--primary) 12%, var(--background));
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+      font-weight: 700;
+    }
+    .ts-card {
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--background);
+      padding: 14px 16px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ts-card:hover {
+      border-color: var(--border);
+    }
+    .ts-card.is-pinned {
+      border-left: 3px solid var(--warning);
+      background: color-mix(in srgb, var(--warning) 3.5%, var(--background));
+    }
+    .ts-card.is-flash {
+      outline: 2px solid var(--warning);
+      outline-offset: 2px;
+    }
+    .ts-alert-banner {
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--warning) 9%, var(--background));
+      border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
+      padding: 12px 14px;
+    }
+    .ts-dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      background: var(--sidebar);
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .ts-dropzone.is-dragover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 7%, var(--background));
+    }
+    .ts-photo-thumb {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      cursor: zoom-in;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      background: var(--secondary);
+    }
+    .ts-photo-thumb:hover {
+      opacity: 0.92;
+      transform: scale(1.01);
+    }
   </style>
 </head>
 <body class="text-[var(--foreground)] antialiased min-h-screen">
@@ -1012,6 +1087,7 @@
                 <button type="button" data-semi-jump="sec-semi-ingredients" class="notion-toc-pill">食譜配方</button>
                 <button type="button" data-semi-jump="sec-semi-steps" class="notion-toc-pill">製作流程</button>
                 <button type="button" data-semi-jump="sec-semi-unox" class="notion-toc-pill">Unox 烤溫</button>
+                <button type="button" data-semi-jump="sec-semi-troubleshoot" class="notion-toc-pill">失敗排除</button>
                 <button type="button" data-semi-jump="sec-semi-cost" class="notion-toc-pill">整鍋人力計算</button>
                 <button type="button" data-semi-jump="elemVersionsCard" class="notion-toc-pill">版本紀錄</button>
                 <button type="button" data-semi-jump="sec-semi-usedby" class="notion-toc-pill">使用中口味</button>
@@ -1021,6 +1097,9 @@
               <div id="elemEditorBody" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_204px] gap-8 items-start">
                 <!-- Left Main Column: Recipe-First Flow -->
                 <div class="space-y-8 min-w-0">
+
+                  <!-- Top Pre-Bake Pitfall Alert Banner (Only visible when pinned troubleshooting entries exist on this flavor) -->
+                  <div id="elemPitfallAlertBanner" class="hidden ts-alert-banner space-y-2 text-xs"></div>
 
                   <!-- 1. 實際可用重量（最上方） -->
                   <section id="sec-semi-yield" data-semi-section="sec-semi-yield" class="studio-card scroll-mt-16">
@@ -1211,7 +1290,35 @@
                     </div>
                   </section>
 
-                  <!-- 5. 整鍋人力計算與成本（成本相關參數往後放，僅保留每 1g 成本小行字） -->
+                  <!-- 5. 失敗排除與錯誤復盤（常見錯誤紀錄・照片復盤・製作前防呆） -->
+                  <section id="sec-semi-troubleshoot" data-semi-section="sec-semi-troubleshoot" class="studio-card scroll-mt-16">
+                    <div class="studio-card-header">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="step-badge">5</span>
+                        <h2 class="text-sm font-bold">失敗排除與錯誤復盤</h2>
+                        <span id="elemTroubleshootCount" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums">0 筆</span>
+                      </div>
+                      <button id="btnAddTroubleshoot" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                        ＋ 新增失敗紀錄
+                      </button>
+                    </div>
+
+                    <div class="p-4 space-y-4 text-xs">
+                      <!-- Search & Category Filter Row (shown when entries exist) -->
+                      <div id="tsFilterBar" class="hidden flex flex-wrap items-center justify-between gap-2.5">
+                        <div id="tsFilterChips" class="flex flex-wrap items-center gap-1.5"></div>
+                        <input id="tsSearchInput" type="text" placeholder="搜尋失敗現象、原因或解法…" class="w-full sm:w-56 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+                      </div>
+
+                      <!-- Main Troubleshooting Entries List -->
+                      <div id="elemTroubleshootList" class="space-y-3"></div>
+
+                      <!-- Cross-Element Sibling Warnings (for composite flavors: e.g. Caramel pitfalls shown while viewing Pudding Base) -->
+                      <div id="elemSiblingTroubleshootWrap" class="hidden pt-3 border-t border-[var(--card-border)] space-y-2.5"></div>
+                    </div>
+                  </section>
+
+                  <!-- 6. 整鍋人力計算與成本（成本相關參數往後放，僅保留每 1g 成本小行字） -->
                   <section id="sec-semi-cost" data-semi-section="sec-semi-cost" class="studio-card scroll-mt-16">
                     <div class="studio-card-header">
                       <div class="flex items-center gap-2">
@@ -1339,6 +1446,10 @@
                     <button type="button" data-semi-jump="sec-semi-unox" class="notion-toc-tab">
                       <span class="truncate">Unox 烤溫</span>
                       <span id="tocMetaUnox" class="notion-toc-meta font-mono">—</span>
+                    </button>
+                    <button type="button" data-semi-jump="sec-semi-troubleshoot" class="notion-toc-tab">
+                      <span class="truncate">失敗排除</span>
+                      <span id="tocMetaTroubleshoot" class="notion-toc-meta">0 筆</span>
                     </button>
                     <div class="notion-toc-divider"></div>
                     <button type="button" data-semi-jump="sec-semi-cost" class="notion-toc-tab">
@@ -2657,6 +2768,113 @@
     </div>
   </div>
 
+  <!-- Add / Edit Troubleshooting Entry Modal -->
+  <div id="modalTroubleshoot" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="modal-card max-w-xl w-full animate-in">
+      <div class="studio-card-header shrink-0">
+        <div>
+          <h3 id="modalTsTitle" class="text-sm font-bold">新增失敗排除紀錄</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">記下失敗現象、真正原因、下次預防檢查與現場照片，避免下次重蹈覆轍</p>
+        </div>
+        <button data-close="modalTroubleshoot" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm px-2 py-1 cursor-pointer">✕</button>
+      </div>
+      <div class="modal-body p-5 space-y-4 text-xs">
+        <input id="tsEditId" type="hidden" />
+
+        <!-- Target Semi-Finished Element Selector (only shown for composite flavors with >=2 elements) -->
+        <div id="tsTargetElemWrap" class="hidden">
+          <label for="tsTargetElemSelect" class="block font-semibold text-[var(--muted-foreground)] mb-1">歸屬食譜（若屬共用半成品，可切換歸屬以保護全部相關口味）</label>
+          <select id="tsTargetElemSelect" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer"></select>
+        </div>
+
+        <div>
+          <label for="tsSymptomInput" class="block font-semibold mb-1">失敗現象／問題標題 <span class="text-[var(--error)]">*</span></label>
+          <input id="tsSymptomInput" type="text" placeholder="例：焦糖反砂導致布丁一直失敗（成品不凝固／質地異常）" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-[var(--muted-foreground)] mb-1.5">原因分類</label>
+          <div id="tsCategoryPicker" class="flex flex-wrap gap-1.5"></div>
+          <input id="tsCategoryInput" type="hidden" value="原物料／半成品狀態" />
+        </div>
+
+        <div>
+          <label for="tsRootCauseInput" class="block font-semibold mb-1">真正原因與誤判復盤</label>
+          <textarea id="tsRootCauseInput" rows="3" placeholder="例：沿用上一批做的焦糖，其實焦糖已經反砂結晶了，一開始卻誤以為是布丁液比例或烤溫的問題…" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label for="tsSolutionInput" class="block font-semibold mb-1">排除方式／下次預防檢查</label>
+          <textarea id="tsSolutionInput" rows="3" placeholder="例：倒入布丁液前先目視檢查上一批焦糖表面是否起砂或變濁；只要有反砂跡象一律重煮新焦糖，不要直接沿用。" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <div class="sm:col-span-4">
+            <label for="tsOccurrencesInput" class="block font-medium text-[var(--muted-foreground)] mb-1">累計發生次數</label>
+            <input id="tsOccurrencesInput" type="number" min="1" step="1" value="1" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums font-semibold" />
+          </div>
+          <div class="sm:col-span-4">
+            <label for="tsOccurredAtInput" class="block font-medium text-[var(--muted-foreground)] mb-1">最近發生日期</label>
+            <input id="tsOccurredAtInput" type="date" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </div>
+          <div class="sm:col-span-4 pt-4 sm:pt-5">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none font-semibold">
+              <input id="tsPinnedInput" type="checkbox" class="w-4 h-4 accent-[var(--warning)] cursor-pointer" />
+              <span>📌 置頂為製作前提醒</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Failure Photo Upload & Per-Photo Captions -->
+        <div class="space-y-2.5 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="font-semibold">錯誤照片與圖片說明 <span class="font-normal text-[var(--muted-foreground)]">（最多 4 張，自動壓縮以利雲端同步）</span></label>
+            <span id="tsPhotoCountHint" class="text-[12.5px] text-[var(--muted-foreground)] tabular-nums">0 / 4 張</span>
+          </div>
+
+          <div id="tsPhotoDropzone" class="ts-dropzone p-3.5 text-center space-y-2">
+            <input id="inputTsPhoto" type="file" accept="image/*" multiple class="hidden" />
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="btnPickTsPhoto" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--primary)] font-semibold transition cursor-pointer">
+                📷 選擇／拍攝錯誤照片
+              </button>
+              <span class="text-[var(--muted-foreground)]">或拖曳圖片至此、直接 <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-[12px]">Ctrl/⌘+V</kbd> 貼上截圖</span>
+            </div>
+            <p id="tsPhotoCompressStatus" class="hidden text-[12.5px] text-[var(--primary)] font-medium"></p>
+          </div>
+
+          <div id="tsModalPhotoList" class="space-y-2.5"></div>
+        </div>
+      </div>
+      <div class="modal-footer justify-between">
+        <button id="btnDeleteTsInModal" type="button" class="hidden px-3 py-1.5 text-xs font-medium rounded-lg text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">刪除此紀錄</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button data-close="modalTroubleshoot" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">取消</button>
+          <button id="btnSaveTroubleshoot" type="button" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">儲存失敗紀錄</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Size Photo Lightbox Modal -->
+  <div id="modalPhotoLightbox" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full max-h-[92vh] flex flex-col items-center gap-3 animate-in">
+      <div class="w-full flex items-center justify-between gap-3 text-white text-xs">
+        <div class="min-w-0">
+          <div id="lightboxTitle" class="font-bold text-sm truncate">錯誤照片預覽</div>
+          <div id="lightboxCounter" class="text-white/75 tabular-nums"></div>
+        </div>
+        <button id="btnCloseLightbox" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold cursor-pointer shrink-0">✕ 關閉</button>
+      </div>
+      <div class="relative w-full flex items-center justify-center min-h-[240px]">
+        <button id="btnLightboxPrev" type="button" class="hidden absolute left-2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-white text-lg flex items-center justify-center cursor-pointer" title="上一張">‹</button>
+        <img id="lightboxImg" alt="錯誤照片大圖" class="max-h-[72vh] max-w-full object-contain rounded-lg shadow-2xl bg-black/40" />
+        <button id="btnLightboxNext" type="button" class="hidden absolute right-2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-white text-lg flex items-center justify-center cursor-pointer" title="下一張">›</button>
+      </div>
+      <div id="lightboxCaption" class="w-full max-w-2xl text-center text-sm text-white/95 bg-black/55 px-4 py-2.5 rounded-lg leading-relaxed hidden"></div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold shadow-lg animate-in"></div>
 
@@ -2926,6 +3144,19 @@
               ],
               snapshotPer100gFull: 25.6
             }
+          ],
+          troubleshooting: [
+            {
+              id: 'ts_demo_caramel_crystallized',
+              symptom: '焦糖反砂導致布丁一直失敗（範例復盤）',
+              category: '保存／沿用',
+              rootCause: '沿用上一批做的焦糖，其實焦糖已經反砂結晶了，一開始卻誤以為是布丁液比例或烤溫的問題，沒有第一時間懷疑焦糖。',
+              solution: '每次沿用上一批焦糖前，務必先目視確認表面是否有反砂結晶或變濁；若有反砂跡象一律重煮新焦糖，切勿直接入杯。',
+              occurrences: 2,
+              pinned: true,
+              occurredAt: daysAgo(0),
+              photos: []
+            }
           ]
         },
         createStarterMatchaPoundDraft().element
@@ -3191,7 +3422,7 @@
         s.v11Migrated = true;
       }
 
-      // Initialize finalVersionTag on elements if absent
+      // Initialize finalVersionTag and troubleshooting on elements if absent
       (s.elements || []).forEach(el => {
         if (el.finalVersionTag === undefined) {
           if (el.id === 'elem_matcha_pound' || !Array.isArray(el.lines) || el.lines.length === 0) {
@@ -3200,6 +3431,7 @@
             el.finalVersionTag = el.currentVersion || 'v1.0';
           }
         }
+        ensureElementTroubleshooting(el);
       });
 
       if (!s.activeTopTab) {
@@ -3215,6 +3447,48 @@
       if (!Array.isArray(s.trash)) s.trash = [];
       (s.products || []).forEach(p => ensureProductVariants(p));
       return s;
+    }
+
+    const TROUBLESHOOT_CATEGORIES = [
+      '原物料／半成品狀態',
+      '保存／沿用',
+      '操作手法',
+      '烤溫／時間',
+      '環境溫濕度',
+      '其他'
+    ];
+    const TS_MAX_PHOTOS = 4;
+
+    function ensureElementTroubleshooting(elem) {
+      if (!elem) return [];
+      if (!Array.isArray(elem.troubleshooting)) {
+        elem.troubleshooting = [];
+        return elem.troubleshooting;
+      }
+      elem.troubleshooting = elem.troubleshooting
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({
+          id: item.id || ('ts_' + Math.random().toString(36).slice(2, 9)),
+          symptom: String(item.symptom || '').trim(),
+          category: TROUBLESHOOT_CATEGORIES.includes(item.category) ? item.category : '其他',
+          rootCause: String(item.rootCause || ''),
+          solution: String(item.solution || ''),
+          occurrences: Math.max(1, Math.round(Number(item.occurrences) || 1)),
+          pinned: Boolean(item.pinned),
+          occurredAt: String(item.occurredAt || new Date().toISOString().slice(0, 10)).slice(0, 10),
+          photos: Array.isArray(item.photos)
+            ? item.photos
+                .filter(ph => ph && typeof ph.dataUrl === 'string' && ph.dataUrl.startsWith('data:image/'))
+                .slice(0, TS_MAX_PHOTOS)
+                .map(ph => ({
+                  id: ph.id || ('ph_' + Math.random().toString(36).slice(2, 9)),
+                  dataUrl: ph.dataUrl,
+                  caption: String(ph.caption || '')
+                }))
+            : []
+        }))
+        .filter(item => item.symptom.length > 0);
+      return elem.troubleshooting;
     }
 
     function ensureProductVariants(prod) {
@@ -4350,6 +4624,34 @@
         `<li style="margin-bottom:6px;line-height:1.7;">${escapeHtml(s).replace(/\n/g, '<br/>')}</li>`
       ).join('') || '<li>（尚未填寫製作流程）</li>';
 
+      const tsList = sortTroubleshootingList(ensureElementTroubleshooting(elem));
+      const tsSectionHtml = tsList.length === 0 ? '' : `
+        <h3>四、失敗排除與錯誤復盤（共 ${tsList.length} 筆）</h3>
+        ${tsList.map((item, idx) => {
+          const photosHtml = (item.photos && item.photos.length > 0)
+            ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                ${item.photos.map(ph => `
+                  <figure style="margin:0;width:160px;">
+                    <img src="${ph.dataUrl}" alt="${escapeHtml(ph.caption || item.symptom)}" style="width:160px;height:110px;object-fit:cover;border:1px solid #cbd5e1;border-radius:4px;display:block;" />
+                    ${ph.caption ? `<figcaption style="font-size:11px;color:#475569;margin-top:2px;line-height:1.4;">${escapeHtml(ph.caption)}</figcaption>` : ''}
+                  </figure>
+                `).join('')}
+              </div>`
+            : '';
+          return `
+            <div style="border:1px solid #e2e8f0;border-left:3px solid ${item.pinned ? '#d9730d' : '#94a3b8'};border-radius:6px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid;">
+              <div style="font-weight:bold;font-size:13.5px;margin-bottom:4px;">
+                ${idx + 1}. ${item.pinned ? '📌 ' : ''}${escapeHtml(item.symptom)}
+                <span style="font-weight:normal;font-size:11.5px;color:#64748b;margin-left:6px;">[${escapeHtml(item.category || '其他')}｜已發生 ${item.occurrences || 1} 次${item.occurredAt ? '｜' + escapeHtml(item.occurredAt) : ''}]</span>
+              </div>
+              ${item.rootCause ? `<div style="font-size:12.5px;margin:4px 0;"><strong>原因復盤：</strong>${escapeHtml(item.rootCause).replace(/\n/g, '<br/>')}</div>` : ''}
+              ${item.solution ? `<div style="font-size:12.5px;margin:4px 0;color:#0f7b6c;"><strong>排除／下次預防：</strong>${escapeHtml(item.solution).replace(/\n/g, '<br/>')}</div>` : ''}
+              ${photosHtml}
+            </div>
+          `;
+        }).join('')}
+      `;
+
       return `
         <h2 style="border-bottom:2px solid #333;padding-bottom:6px;margin-top:24px;">【半成品】${escapeHtml(elem.name)}（${escapeHtml(elem.currentVersion || 'v1.0')}）</h2>
         <p style="font-size:13px;color:#444;">
@@ -4367,6 +4669,7 @@
         ${unoxSectionHtml}
         <h3>${unoxEnabled ? '三' : '二'}、製作流程</h3>
         <ol style="padding-left:22px;">${stepItems}</ol>
+        ${tsSectionHtml}
       `;
     }
 
@@ -4454,6 +4757,19 @@
       }
       md += `\n## 製作流程\n`;
       (elem.steps || []).filter(s => s.trim()).forEach((s, i) => { md += `${i + 1}. ${s.replace(/\n/g, ' ')}\n`; });
+      const tsList = sortTroubleshootingList(ensureElementTroubleshooting(elem));
+      if (tsList.length > 0) {
+        md += `\n## 失敗排除與錯誤復盤\n`;
+        tsList.forEach((item, i) => {
+          md += `\n### ${i + 1}. ${item.pinned ? '📌 ' : ''}${item.symptom}\n`;
+          md += `- 分類：${item.category || '其他'}｜發生次數：${item.occurrences || 1} 次${item.occurredAt ? `｜最近日期：${item.occurredAt}` : ''}\n`;
+          if (item.rootCause) md += `- **真正原因與誤判復盤**：${item.rootCause.replace(/\n/g, ' ')}\n`;
+          if (item.solution) md += `- **排除方式／下次預防**：${item.solution.replace(/\n/g, ' ')}\n`;
+          if (item.photos && item.photos.length > 0) {
+            md += `- 附圖（${item.photos.length} 張）：${item.photos.map((p, idx) => p.caption || `照片 ${idx + 1}`).join('；')}\n`;
+          }
+        });
+      }
       downloadBlob(md, `${elem.name}_${elem.currentVersion || 'v1.0'}.md`, 'text/markdown;charset=utf-8');
       showToast(`已匯出「${elem.name}」Markdown (.md)！`);
     }
@@ -4588,6 +4904,18 @@
         }
         md += `\n### 製作流程\n`;
         (snap.steps || []).filter(s => s.trim()).forEach((s, i) => { md += `${i + 1}. ${s.replace(/\n/g, ' ')}\n`; });
+        const tsList = sortTroubleshootingList(ensureElementTroubleshooting(el));
+        if (tsList.length > 0) {
+          md += `\n### 失敗排除與錯誤復盤\n`;
+          tsList.forEach((item, i) => {
+            md += `- **${i + 1}. ${item.pinned ? '📌 ' : ''}${item.symptom}**（${item.category || '其他'}｜已發生 ${item.occurrences || 1} 次${item.occurredAt ? `｜${item.occurredAt}` : ''}）\n`;
+            if (item.rootCause) md += `  - 原因復盤：${item.rootCause.replace(/\n/g, ' ')}\n`;
+            if (item.solution) md += `  - 排除／下次預防：${item.solution.replace(/\n/g, ' ')}\n`;
+            if (item.photos && item.photos.length > 0) {
+              md += `  - 附圖（${item.photos.length} 張）：${item.photos.map((p, idx) => p.caption || `照片 ${idx + 1}`).join('；')}\n`;
+            }
+          });
+        }
       });
       downloadBlob(md, `${prod.name}_${status.ready ? '最終版' : '草稿'}_完整食譜.md`, 'text/markdown;charset=utf-8');
       showToast(`已匯出「${prod.name}」完整 Markdown (.md)！`);
@@ -5489,10 +5817,595 @@
       container.querySelectorAll('textarea.step-textarea').forEach(autoGrowTextarea);
     }
 
+    // ==================== TROUBLESHOOTING & FAILURE POST-MORTEM ====================
+    let tsFilterCategory = 'all';
+    let tsFilterQuery = '';
+    let tsModalDraftPhotos = [];
+    let tsModalSourceElemId = null;
+    let pitfallBannerCollapsed = false;
+    let lightboxState = { title: '', photos: [], index: 0 };
+
+    function getTodayYmd() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function estimateDataUrlKb(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return 0;
+      const commaIdx = dataUrl.indexOf(',');
+      const b64Len = commaIdx >= 0 ? (dataUrl.length - commaIdx - 1) : dataUrl.length;
+      return Math.max(1, Math.round((b64Len * 3 / 4) / 1024));
+    }
+
+    function compressTroubleshootImageFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('請選擇圖片檔案（JPG / PNG / WebP / HEIC 等）'));
+          return;
+        }
+        const img = new Image();
+        let objectUrl = null;
+        const cleanup = () => {
+          if (objectUrl) {
+            try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+            objectUrl = null;
+          }
+        };
+        img.onload = () => {
+          try {
+            const maxDim = 960;
+            let w = img.naturalWidth || img.width || 1;
+            let h = img.naturalHeight || img.height || 1;
+            if (Math.max(w, h) > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            if (dataUrl.length > 240000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.58);
+            }
+            cleanup();
+            resolve({
+              id: uid('ph'),
+              dataUrl,
+              caption: ''
+            });
+          } catch (err) {
+            cleanup();
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          cleanup();
+          reject(new Error('圖片讀取失敗，請改用 JPG 或 PNG 格式'));
+        };
+        try {
+          objectUrl = URL.createObjectURL(file);
+          img.src = objectUrl;
+        } catch (err) {
+          const reader = new FileReader();
+          reader.onload = () => { img.src = reader.result; };
+          reader.onerror = () => reject(new Error('圖片讀取失敗'));
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    function getSiblingLinkedElements(elem) {
+      const prod = findProd(state.activeProductId);
+      if (!prod || !elem) return [];
+      return getFlavorLinkedElements(prod).filter(el => el.id !== elem.id);
+    }
+
+    function sortTroubleshootingList(list) {
+      return [...list].sort((a, b) => {
+        if (Boolean(b.pinned) !== Boolean(a.pinned)) return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+        if ((b.occurrences || 1) !== (a.occurrences || 1)) return (b.occurrences || 1) - (a.occurrences || 1);
+        return String(b.occurredAt || '').localeCompare(String(a.occurredAt || ''));
+      });
+    }
+
+    function renderPitfallAlertBanner(elem) {
+      const banner = $('elemPitfallAlertBanner');
+      if (!banner) return;
+      if (!elem) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      const pinnedItems = [];
+      sortTroubleshootingList(ensureElementTroubleshooting(elem))
+        .filter(item => item.pinned)
+        .forEach(item => pinnedItems.push({ item, elemId: elem.id, elemName: elem.name, isSibling: false }));
+
+      getSiblingLinkedElements(elem).forEach(sib => {
+        sortTroubleshootingList(ensureElementTroubleshooting(sib))
+          .filter(item => item.pinned)
+          .forEach(item => pinnedItems.push({ item, elemId: sib.id, elemName: sib.name, isSibling: true }));
+      });
+
+      if (pinnedItems.length === 0) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const rowsHtml = pinnedItems.map(({ item, elemId, elemName, isSibling }) => {
+        const occBadge = item.occurrences >= 2
+          ? `<span class="px-1.5 py-0.5 rounded bg-[var(--error)]/15 text-[var(--error)] font-bold tabular-nums shrink-0">已發生 ${item.occurrences} 次</span>`
+          : '';
+        const srcBadge = isSibling
+          ? `<span class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] font-semibold shrink-0">來自 ${escapeHtml(elemName)}</span>`
+          : '';
+        const previewTip = (item.solution || item.rootCause || '').replace(/\s+/g, ' ').trim();
+        return `
+          <button type="button" data-pitfall-jump-elem="${escapeHtml(elemId)}" data-pitfall-jump-id="${escapeHtml(item.id)}"
+            class="w-full text-left flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg bg-[var(--background)]/75 hover:bg-[var(--background)] border border-[var(--warning)]/25 transition cursor-pointer">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${srcBadge}
+                <span class="font-bold text-[var(--foreground)]">${escapeHtml(item.symptom)}</span>
+                ${occBadge}
+              </div>
+              ${previewTip ? `<div class="text-[12.5px] text-[var(--muted-foreground)] truncate">下次檢查：${escapeHtml(previewTip)}</div>` : ''}
+            </div>
+            <span class="text-[12.5px] font-semibold text-[var(--warning)] shrink-0">查看復盤 →</span>
+          </button>
+        `;
+      }).join('');
+
+      banner.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 font-bold text-[var(--foreground)]">
+            <span>⚠️ 製作前防呆提醒</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--warning)]/20 text-[var(--warning)] text-[12px] font-bold tabular-nums">${pinnedItems.length} 項重點地雷</span>
+          </div>
+          <button type="button" data-toggle-pitfall-banner="1" class="text-[12.5px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            ${pitfallBannerCollapsed ? '展開提醒 ▾' : '收合 ▴'}
+          </button>
+        </div>
+        ${pitfallBannerCollapsed ? '' : `<div class="space-y-1.5">${rowsHtml}</div>`}
+      `;
+    }
+
+    function buildTroubleshootCardHtml(item, ownerElemId, isSiblingReadOnly = false, ownerElemName = '') {
+      const occClass = item.occurrences >= 2
+        ? 'bg-[var(--error)]/12 text-[var(--error)] font-bold'
+        : 'bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium';
+      const occText = item.occurrences >= 2 ? `⚠️ 已發生 ${item.occurrences} 次` : `發生 ${item.occurrences} 次`;
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      const photosHtml = photos.length > 0
+        ? `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+            ${photos.map((ph, idx) => `
+              <figure class="space-y-1">
+                <img src="${ph.dataUrl}" alt="${escapeHtml(ph.caption || item.symptom)}" class="ts-photo-thumb"
+                  data-ts-zoom-elem="${escapeHtml(ownerElemId)}" data-ts-zoom-id="${escapeHtml(item.id)}" data-ts-zoom-idx="${idx}" />
+                ${ph.caption ? `<figcaption class="text-[12px] text-[var(--muted-foreground)] leading-snug break-words">${escapeHtml(ph.caption)}</figcaption>` : ''}
+              </figure>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      const actionsHtml = isSiblingReadOnly
+        ? `
+          <button type="button" data-ts-switch-elem="${escapeHtml(ownerElemId)}" data-ts-focus-id="${escapeHtml(item.id)}"
+            class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[12.5px] font-semibold text-[var(--link)] transition cursor-pointer shrink-0">
+            前往「${escapeHtml(ownerElemName)}」編輯 →
+          </button>
+        `
+        : `
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" data-ts-bump="${escapeHtml(item.id)}"
+              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--error)] hover:text-[var(--error)] text-[12px] font-semibold transition cursor-pointer"
+              title="這次又遇到同樣的失敗，累計次數 +1 並更新日期">
+              +1 又遇到
+            </button>
+            <button type="button" data-ts-pin="${escapeHtml(item.id)}"
+              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[12px] font-medium transition cursor-pointer ${item.pinned ? 'text-[var(--warning)] border-[var(--warning)]/50 font-semibold' : 'text-[var(--muted-foreground)]'}"
+              title="${item.pinned ? '取消食譜頂部防呆提醒' : '置頂到食譜最上方，製作前自動提醒'}">
+              ${item.pinned ? '📌 已置頂' : '📌 置頂提醒'}
+            </button>
+            <button type="button" data-ts-edit="${escapeHtml(item.id)}"
+              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[12px] font-medium transition cursor-pointer">
+              編輯
+            </button>
+            <button type="button" data-ts-del="${escapeHtml(item.id)}"
+              class="px-2 py-1 rounded-md text-[var(--error)] hover:bg-[var(--secondary)] text-[12px] font-medium transition cursor-pointer"
+              title="刪除此筆失敗紀錄">
+              刪除
+            </button>
+          </div>
+        `;
+
+      return `
+        <article id="ts-card-${escapeHtml(item.id)}" class="ts-card ${item.pinned ? 'is-pinned' : ''} space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${isSiblingReadOnly ? `<span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)] text-[12px] font-bold">來自 ${escapeHtml(ownerElemName)}</span>` : ''}
+                ${item.pinned ? `<span class="px-2 py-0.5 rounded bg-[var(--warning)]/15 text-[var(--warning)] text-[12px] font-bold">📌 製作前提醒</span>` : ''}
+                <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-[12px] font-medium">${escapeHtml(item.category || '其他')}</span>
+                <span class="px-2 py-0.5 rounded text-[12px] tabular-nums ${occClass}">${occText}</span>
+                ${item.occurredAt ? `<span class="text-[12px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(item.occurredAt)}</span>` : ''}
+              </div>
+              <h3 class="text-[15px] font-bold text-[var(--foreground)] leading-snug break-words">${escapeHtml(item.symptom)}</h3>
+            </div>
+            ${actionsHtml}
+          </div>
+
+          ${item.rootCause ? `
+            <div class="space-y-0.5 pl-3 border-l-2 border-[var(--border)]">
+              <div class="text-[12px] font-semibold text-[var(--muted-foreground)]">🔍 真正原因與誤判復盤</div>
+              <p class="text-[13.5px] leading-relaxed whitespace-pre-wrap break-words text-[var(--foreground)]">${escapeHtml(item.rootCause)}</p>
+            </div>
+          ` : ''}
+
+          ${item.solution ? `
+            <div class="space-y-0.5 pl-3 border-l-2 border-[var(--success)] bg-[var(--success)]/[0.04] py-1.5 pr-2.5 rounded-r-md">
+              <div class="text-[12px] font-semibold text-[var(--success)]">✅ 排除方式／下次預防檢查</div>
+              <p class="text-[13.5px] leading-relaxed whitespace-pre-wrap break-words text-[var(--foreground)]">${escapeHtml(item.solution)}</p>
+            </div>
+          ` : ''}
+
+          ${photosHtml}
+        </article>
+      `;
+    }
+
+    let tsLastRenderedElemId = null;
+
+    function renderElementTroubleshooting(elem) {
+      if (!elem) return;
+      if (tsLastRenderedElemId !== elem.id) {
+        tsLastRenderedElemId = elem.id;
+        tsFilterCategory = 'all';
+        tsFilterQuery = '';
+      }
+      const list = ensureElementTroubleshooting(elem);
+      const siblings = getSiblingLinkedElements(elem);
+      const siblingGroups = siblings
+        .map(sib => ({ elem: sib, items: sortTroubleshootingList(ensureElementTroubleshooting(sib)) }))
+        .filter(g => g.items.length > 0);
+      const siblingTotal = siblingGroups.reduce((acc, g) => acc + g.items.length, 0);
+
+      if ($('elemTroubleshootCount')) {
+        $('elemTroubleshootCount').textContent = siblingTotal > 0
+          ? `${list.length} 筆（另有關聯 ${siblingTotal} 筆）`
+          : `${list.length} 筆`;
+      }
+      if ($('tocMetaTroubleshoot')) {
+        $('tocMetaTroubleshoot').textContent = (list.length === 0 && siblingTotal > 0)
+          ? `關聯 ${siblingTotal}`
+          : `${list.length} 筆`;
+      }
+
+      renderPitfallAlertBanner(elem);
+
+      // Filter bar (only visible when current element has entries)
+      const filterBar = $('tsFilterBar');
+      const chipsWrap = $('tsFilterChips');
+      const searchEl = $('tsSearchInput');
+      if (filterBar && chipsWrap) {
+        if (list.length === 0) {
+          filterBar.classList.add('hidden');
+          tsFilterCategory = 'all';
+          tsFilterQuery = '';
+          if (searchEl) searchEl.value = '';
+        } else {
+          filterBar.classList.remove('hidden');
+          const countByCat = new Map();
+          list.forEach(item => {
+            const c = item.category || '其他';
+            countByCat.set(c, (countByCat.get(c) || 0) + 1);
+          });
+          if (tsFilterCategory !== 'all' && !countByCat.has(tsFilterCategory)) {
+            tsFilterCategory = 'all';
+          }
+          const chips = [{ key: 'all', label: `全部 (${list.length})` }];
+          TROUBLESHOOT_CATEGORIES.forEach(cat => {
+            if (countByCat.has(cat)) chips.push({ key: cat, label: `${cat} (${countByCat.get(cat)})` });
+          });
+          chipsWrap.innerHTML = chips.map(ch => `
+            <button type="button" data-ts-filter-cat="${escapeHtml(ch.key)}" class="ts-chip ${tsFilterCategory === ch.key ? 'is-active' : ''}">
+              ${escapeHtml(ch.label)}
+            </button>
+          `).join('');
+          if (searchEl && document.activeElement !== searchEl) {
+            searchEl.value = tsFilterQuery;
+          }
+        }
+      }
+
+      const listContainer = $('elemTroubleshootList');
+      if (listContainer) {
+        if (list.length === 0) {
+          listContainer.innerHTML = `
+            <div class="notion-callout flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">💡 記錄製作翻車與排雷經驗，下次一眼防呆</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">把常見錯誤（例：焦糖反砂沿用、麵糊消泡、烤溫過高裂開）、誤判原因、下次預防檢查與失敗照片記錄在食譜裡，支援「📌 製作前提醒」置頂防呆。</p>
+              </div>
+              <button type="button" data-ts-quick-add="1" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] hover:text-[var(--primary)] font-semibold whitespace-nowrap transition cursor-pointer shrink-0">
+                ＋ 記錄第一筆失敗
+              </button>
+            </div>
+          `;
+        } else {
+          const q = tsFilterQuery.trim().toLowerCase();
+          const filtered = sortTroubleshootingList(list).filter(item => {
+            if (tsFilterCategory !== 'all' && item.category !== tsFilterCategory) return false;
+            if (!q) return true;
+            const hay = [
+              item.symptom,
+              item.rootCause,
+              item.solution,
+              item.category,
+              ...(item.photos || []).map(p => p.caption || '')
+            ].join(' ').toLowerCase();
+            return hay.includes(q);
+          });
+          if (filtered.length === 0) {
+            listContainer.innerHTML = `
+              <div class="py-6 text-center text-[var(--muted-foreground)] space-y-2">
+                <p>找不到符合「${escapeHtml(tsFilterQuery || tsFilterCategory)}」的失敗紀錄。</p>
+                <button type="button" data-ts-reset-filter="1" class="text-[var(--link)] font-semibold hover:underline cursor-pointer">清除篩選條件</button>
+              </div>
+            `;
+          } else {
+            listContainer.innerHTML = filtered.map(item => buildTroubleshootCardHtml(item, elem.id, false)).join('');
+          }
+        }
+      }
+
+      // Cross-element sibling warnings (e.g., caramel pitfalls visible while editing pudding liquid)
+      const sibWrap = $('elemSiblingTroubleshootWrap');
+      if (sibWrap) {
+        if (siblingGroups.length === 0) {
+          sibWrap.classList.add('hidden');
+          sibWrap.innerHTML = '';
+        } else {
+          sibWrap.classList.remove('hidden');
+          sibWrap.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-[var(--foreground)]">🔗 同口味其他半成品的失敗排除紀錄（跨半成品防呆）</div>
+              <span class="text-[12px] text-[var(--muted-foreground)]">沿用舊批半成品時也能第一時間看到地雷</span>
+            </div>
+            <div class="space-y-2.5">
+              ${siblingGroups.map(g => g.items.map(item => buildTroubleshootCardHtml(item, g.elem.id, true, g.elem.name)).join('')).join('')}
+            </div>
+          `;
+        }
+      }
+    }
+
+    function flashTroubleshootCard(entryId) {
+      const card = document.getElementById(`ts-card-${entryId}`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('is-flash');
+      setTimeout(() => card.classList.remove('is-flash'), 1600);
+    }
+
+    function renderTsCategoryPicker(selectedCat) {
+      const wrap = $('tsCategoryPicker');
+      const hidden = $('tsCategoryInput');
+      const valid = TROUBLESHOOT_CATEGORIES.includes(selectedCat) ? selectedCat : TROUBLESHOOT_CATEGORIES[0];
+      if (hidden) hidden.value = valid;
+      if (!wrap) return;
+      wrap.innerHTML = TROUBLESHOOT_CATEGORIES.map(cat => `
+        <button type="button" data-ts-pick-cat="${escapeHtml(cat)}" class="ts-chip ${cat === valid ? 'is-active' : ''}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join('');
+    }
+
+    function renderTsModalPhotoList() {
+      const container = $('tsModalPhotoList');
+      const hint = $('tsPhotoCountHint');
+      if (hint) hint.textContent = `${tsModalDraftPhotos.length} / ${TS_MAX_PHOTOS} 張`;
+      if (!container) return;
+      if (tsModalDraftPhotos.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = tsModalDraftPhotos.map((ph, idx) => `
+        <div class="flex items-start gap-3 p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+          <img src="${ph.dataUrl}" alt="錯誤照片 ${idx + 1}" data-ts-draft-zoom="${idx}"
+            class="w-20 h-20 object-cover rounded-md border border-[var(--card-border)] cursor-zoom-in shrink-0 bg-[var(--secondary)]" />
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-semibold text-[var(--muted-foreground)] tabular-nums">照片 ${idx + 1}（約 ${estimateDataUrlKb(ph.dataUrl)} KB）</span>
+              <button type="button" data-ts-draft-remove="${idx}" class="text-[12px] text-[var(--error)] hover:underline cursor-pointer">移除</button>
+            </div>
+            <input type="text" data-ts-draft-caption="${idx}" value="${escapeHtml(ph.caption || '')}"
+              placeholder="輸入圖片說明（例：上一批焦糖表面出現反砂結晶顆粒）…"
+              class="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border)] bg-[var(--card)]" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleTsPhotoFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      if (files.length === 0) return;
+      const remain = TS_MAX_PHOTOS - tsModalDraftPhotos.length;
+      if (remain <= 0) {
+        showToast(`每筆紀錄最多上傳 ${TS_MAX_PHOTOS} 張照片，請先移除舊照片再新增`);
+        return;
+      }
+      const batch = files.slice(0, remain);
+      const statusEl = $('tsPhotoCompressStatus');
+      if (statusEl) {
+        statusEl.textContent = `正在最佳化壓縮 ${batch.length} 張照片…`;
+        statusEl.classList.remove('hidden');
+      }
+      let added = 0;
+      for (const file of batch) {
+        try {
+          const compressed = await compressTroubleshootImageFile(file);
+          tsModalDraftPhotos.push(compressed);
+          added++;
+        } catch (err) {
+          showToast(err?.message || '部分照片無法讀取');
+        }
+      }
+      if (statusEl) statusEl.classList.add('hidden');
+      renderTsModalPhotoList();
+      if (added > 0) {
+        showToast(`已加入 ${added} 張照片（已自動壓縮以利雲端同步）`);
+      }
+      if (files.length > remain) {
+        showToast(`已達上限 ${TS_MAX_PHOTOS} 張，僅保留前 ${remain} 張`);
+      }
+    }
+
+    function openTroubleshootModal(entryId = null, overrideElemId = null) {
+      const activeElem = findElem(overrideElemId || state.activeElementId);
+      if (!activeElem) return;
+      const prod = findProd(state.activeProductId);
+      const linkedElems = prod ? getFlavorLinkedElements(prod) : [activeElem];
+      const targetWrap = $('tsTargetElemWrap');
+      const targetSel = $('tsTargetElemSelect');
+
+      if (targetWrap && targetSel) {
+        if (linkedElems.length > 1) {
+          targetWrap.classList.remove('hidden');
+          targetSel.innerHTML = linkedElems.map(el =>
+            `<option value="${escapeHtml(el.id)}" ${el.id === activeElem.id ? 'selected' : ''}>${escapeHtml(el.name)}</option>`
+          ).join('');
+        } else {
+          targetWrap.classList.add('hidden');
+          targetSel.innerHTML = `<option value="${escapeHtml(activeElem.id)}" selected>${escapeHtml(activeElem.name)}</option>`;
+        }
+      }
+
+      const existing = entryId ? ensureElementTroubleshooting(activeElem).find(x => x.id === entryId) : null;
+      tsModalSourceElemId = activeElem.id;
+      $('tsEditId').value = existing ? existing.id : '';
+      $('modalTsTitle').textContent = existing ? '編輯失敗排除紀錄' : '新增失敗排除紀錄';
+      $('tsSymptomInput').value = existing ? existing.symptom : '';
+      renderTsCategoryPicker(existing ? existing.category : TROUBLESHOOT_CATEGORIES[0]);
+      $('tsRootCauseInput').value = existing ? existing.rootCause : '';
+      $('tsSolutionInput').value = existing ? existing.solution : '';
+      $('tsOccurrencesInput').value = existing ? existing.occurrences : 1;
+      $('tsOccurredAtInput').value = existing ? (existing.occurredAt || getTodayYmd()) : getTodayYmd();
+      $('tsPinnedInput').checked = existing ? Boolean(existing.pinned) : true;
+      tsModalDraftPhotos = existing
+        ? (existing.photos || []).map(p => ({ id: p.id || uid('ph'), dataUrl: p.dataUrl, caption: p.caption || '' }))
+        : [];
+      if ($('inputTsPhoto')) $('inputTsPhoto').value = '';
+      if ($('tsPhotoCompressStatus')) $('tsPhotoCompressStatus').classList.add('hidden');
+      renderTsModalPhotoList();
+      if ($('btnDeleteTsInModal')) $('btnDeleteTsInModal').classList.toggle('hidden', !existing);
+      $('modalTroubleshoot').classList.remove('hidden');
+      setTimeout(() => $('tsSymptomInput')?.focus(), 40);
+    }
+
+    function saveTroubleshootFromModal() {
+      const symptom = ($('tsSymptomInput')?.value || '').trim();
+      if (!symptom) {
+        showToast('請輸入「失敗現象／問題標題」');
+        $('tsSymptomInput')?.focus();
+        return;
+      }
+      const targetElemId = $('tsTargetElemSelect')?.value || tsModalSourceElemId || state.activeElementId;
+      const targetElem = findElem(targetElemId) || findElem(state.activeElementId);
+      if (!targetElem) return;
+
+      const editId = ($('tsEditId')?.value || '').trim();
+      const entry = {
+        id: editId || uid('ts'),
+        symptom,
+        category: TROUBLESHOOT_CATEGORIES.includes($('tsCategoryInput')?.value) ? $('tsCategoryInput').value : '其他',
+        rootCause: ($('tsRootCauseInput')?.value || '').trim(),
+        solution: ($('tsSolutionInput')?.value || '').trim(),
+        occurrences: Math.max(1, Math.round(Number($('tsOccurrencesInput')?.value) || 1)),
+        occurredAt: ($('tsOccurredAtInput')?.value || '').trim() || getTodayYmd(),
+        pinned: Boolean($('tsPinnedInput')?.checked),
+        photos: tsModalDraftPhotos.slice(0, TS_MAX_PHOTOS).map(p => ({
+          id: p.id || uid('ph'),
+          dataUrl: p.dataUrl,
+          caption: String(p.caption || '').trim()
+        }))
+      };
+
+      // If reassigned to a different semi-finished element in a composite flavor, remove from previous owner first
+      if (editId && tsModalSourceElemId && tsModalSourceElemId !== targetElem.id) {
+        const oldElem = findElem(tsModalSourceElemId);
+        if (oldElem) {
+          oldElem.troubleshooting = ensureElementTroubleshooting(oldElem).filter(x => x.id !== editId);
+        }
+      }
+
+      const list = ensureElementTroubleshooting(targetElem);
+      const idx = list.findIndex(x => x.id === entry.id);
+      if (idx >= 0) list[idx] = entry;
+      else list.unshift(entry);
+
+      const persisted = saveState();
+      $('modalTroubleshoot').classList.add('hidden');
+      renderRecipesWorkspace();
+      if (!persisted && !currentUser) {
+        showToast('⚠️ 照片較多導致本機空間接近上限，建議刪除舊照片或登入雲端同步');
+      } else if (tsModalSourceElemId && tsModalSourceElemId !== targetElem.id) {
+        showToast(`已將失敗紀錄移至「${targetElem.name}」並儲存！`);
+      } else {
+        showToast(editId ? '已更新失敗排除紀錄！' : '已新增失敗排除紀錄！');
+      }
+    }
+
+    function openPhotoLightbox(title, photos, startIdx = 0) {
+      if (!Array.isArray(photos) || photos.length === 0) return;
+      lightboxState = {
+        title: title || '錯誤照片預覽',
+        photos,
+        index: Math.max(0, Math.min(startIdx, photos.length - 1))
+      };
+      renderPhotoLightbox();
+      $('modalPhotoLightbox').classList.remove('hidden');
+    }
+
+    function renderPhotoLightbox() {
+      const { title, photos, index } = lightboxState;
+      const cur = photos[index];
+      if (!cur) return;
+      $('lightboxTitle').textContent = title;
+      $('lightboxCounter').textContent = photos.length > 1 ? `第 ${index + 1} / ${photos.length} 張` : '';
+      $('lightboxImg').src = cur.dataUrl;
+      const capEl = $('lightboxCaption');
+      if (cur.caption && cur.caption.trim()) {
+        capEl.textContent = cur.caption;
+        capEl.classList.remove('hidden');
+      } else {
+        capEl.textContent = '';
+        capEl.classList.add('hidden');
+      }
+      $('btnLightboxPrev').classList.toggle('hidden', photos.length <= 1);
+      $('btnLightboxNext').classList.toggle('hidden', photos.length <= 1);
+    }
+
+    function closePhotoLightbox() {
+      $('modalPhotoLightbox').classList.add('hidden');
+      $('lightboxImg').src = '';
+    }
+
     function renderElementWorkspace() {
       const elem = findElem(state.activeElementId);
       if (!elem) return;
       ensureUnoxShape(elem);
+      ensureElementTroubleshooting(elem);
       if (!Array.isArray(elem.steps)) elem.steps = [];
 
       const curTag = elem.currentVersion || 'v1.0';
@@ -5525,6 +6438,7 @@
 
       renderUnoxStages(elem);
       renderElementSteps(elem);
+      renderElementTroubleshooting(elem);
       renderElementCalculations(elem, false);
       renderElementVersions(elem);
     }
@@ -6130,7 +7044,7 @@
         id: uid('elem'), categoryId: catId, name, currentVersion: 'v1.0', finalVersionTag: null,
         yieldG: 500, overheadCost: computed.total, overheadDetail: detail,
         unox: unoxRef,
-        steps: [''], lines: [], versions: []
+        steps: [''], lines: [], versions: [], troubleshooting: []
       };
     }
 
@@ -9420,6 +10334,266 @@
         }
         const del = e.target.closest('[data-step-del]');
         if (del) { el.steps.splice(Number(del.dataset.stepDel), 1); saveState(); renderElementSteps(el); }
+      });
+
+      // Troubleshooting & Failure Post-Mortem Listeners
+      $('btnAddTroubleshoot')?.addEventListener('click', () => openTroubleshootModal(null));
+
+      $('elemPitfallAlertBanner')?.addEventListener('click', (e) => {
+        if (e.target.closest('[data-toggle-pitfall-banner]')) {
+          pitfallBannerCollapsed = !pitfallBannerCollapsed;
+          const el = findElem(state.activeElementId);
+          if (el) renderPitfallAlertBanner(el);
+          return;
+        }
+        const jumpBtn = e.target.closest('[data-pitfall-jump-id]');
+        if (jumpBtn) {
+          const targetElemId = jumpBtn.dataset.pitfallJumpElem;
+          const targetEntryId = jumpBtn.dataset.pitfallJumpId;
+          if (targetElemId && targetElemId !== state.activeElementId) {
+            state.activeElementId = targetElemId;
+            tsFilterCategory = 'all';
+            tsFilterQuery = '';
+            saveState();
+            renderRecipesWorkspace();
+          } else {
+            // Clear active filter if the pinned entry is currently hidden by filter
+            const curEl = findElem(state.activeElementId);
+            if (curEl && !document.getElementById(`ts-card-${targetEntryId}`)) {
+              tsFilterCategory = 'all';
+              tsFilterQuery = '';
+              renderElementTroubleshooting(curEl);
+            }
+          }
+          setTimeout(() => flashTroubleshootCard(targetEntryId), 50);
+        }
+      });
+
+      $('tsFilterChips')?.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-ts-filter-cat]');
+        if (!chip) return;
+        tsFilterCategory = chip.dataset.tsFilterCat || 'all';
+        const el = findElem(state.activeElementId);
+        if (el) renderElementTroubleshooting(el);
+      });
+
+      $('tsSearchInput')?.addEventListener('input', (e) => {
+        tsFilterQuery = e.target.value || '';
+        const el = findElem(state.activeElementId);
+        if (el) renderElementTroubleshooting(el);
+      });
+
+      const handleTroubleshootContainerClick = (e) => {
+        const zoomImg = e.target.closest('[data-ts-zoom-id]');
+        if (zoomImg) {
+          const ownerEl = findElem(zoomImg.dataset.tsZoomElem);
+          const item = ownerEl ? ensureElementTroubleshooting(ownerEl).find(x => x.id === zoomImg.dataset.tsZoomId) : null;
+          if (item && item.photos && item.photos.length > 0) {
+            openPhotoLightbox(item.symptom, item.photos, Number(zoomImg.dataset.tsZoomIdx) || 0);
+          }
+          return;
+        }
+        const switchBtn = e.target.closest('[data-ts-switch-elem]');
+        if (switchBtn) {
+          const targetElemId = switchBtn.dataset.tsSwitchElem;
+          const focusId = switchBtn.dataset.tsFocusId;
+          if (targetElemId) {
+            state.activeElementId = targetElemId;
+            tsFilterCategory = 'all';
+            tsFilterQuery = '';
+            saveState();
+            renderRecipesWorkspace();
+            if (focusId) setTimeout(() => flashTroubleshootCard(focusId), 60);
+          }
+          return;
+        }
+        if (e.target.closest('[data-ts-quick-add]')) {
+          openTroubleshootModal(null);
+          return;
+        }
+        if (e.target.closest('[data-ts-reset-filter]')) {
+          tsFilterCategory = 'all';
+          tsFilterQuery = '';
+          const el = findElem(state.activeElementId);
+          if (el) renderElementTroubleshooting(el);
+          return;
+        }
+        const el = findElem(state.activeElementId);
+        if (!el) return;
+        const list = ensureElementTroubleshooting(el);
+
+        const bumpBtn = e.target.closest('[data-ts-bump]');
+        if (bumpBtn) {
+          const item = list.find(x => x.id === bumpBtn.dataset.tsBump);
+          if (item) {
+            item.occurrences = (Number(item.occurrences) || 1) + 1;
+            item.occurredAt = getTodayYmd();
+            saveState();
+            renderElementTroubleshooting(el);
+            showToast(item.pinned
+              ? `已記錄再次發生（累計 ${item.occurrences} 次）`
+              : `已記錄再次發生（累計 ${item.occurrences} 次），建議置頂為製作前提醒！`);
+          }
+          return;
+        }
+
+        const pinBtn = e.target.closest('[data-ts-pin]');
+        if (pinBtn) {
+          const item = list.find(x => x.id === pinBtn.dataset.tsPin);
+          if (item) {
+            item.pinned = !item.pinned;
+            saveState();
+            renderElementTroubleshooting(el);
+            showToast(item.pinned ? '📌 已置頂為製作前防呆提醒！' : '已取消頂部防呆提醒');
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-ts-edit]');
+        if (editBtn) {
+          openTroubleshootModal(editBtn.dataset.tsEdit);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-ts-del]');
+        if (delBtn) {
+          const entryId = delBtn.dataset.tsDel;
+          const item = list.find(x => x.id === entryId);
+          if (!item) return;
+          askConfirm('刪除失敗排除紀錄', `確定要刪除「${item.symptom}」與其附圖嗎？`, () => {
+            el.troubleshooting = ensureElementTroubleshooting(el).filter(x => x.id !== entryId);
+            saveState();
+            renderElementTroubleshooting(el);
+            showToast('已刪除此筆失敗排除紀錄');
+          });
+        }
+      };
+
+      $('elemTroubleshootList')?.addEventListener('click', handleTroubleshootContainerClick);
+      $('elemSiblingTroubleshootWrap')?.addEventListener('click', handleTroubleshootContainerClick);
+
+      // Troubleshooting Modal Events
+      $('tsCategoryPicker')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ts-pick-cat]');
+        if (!btn) return;
+        renderTsCategoryPicker(btn.dataset.tsPickCat);
+      });
+
+      $('btnPickTsPhoto')?.addEventListener('click', () => $('inputTsPhoto')?.click());
+      $('inputTsPhoto')?.addEventListener('change', async (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          await handleTsPhotoFiles(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      const tsDropzone = $('tsPhotoDropzone');
+      if (tsDropzone) {
+        tsDropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          tsDropzone.classList.add('is-dragover');
+        });
+        tsDropzone.addEventListener('dragleave', () => tsDropzone.classList.remove('is-dragover'));
+        tsDropzone.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          tsDropzone.classList.remove('is-dragover');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            await handleTsPhotoFiles(e.dataTransfer.files);
+          }
+        });
+      }
+
+      document.addEventListener('paste', async (e) => {
+        const modal = $('modalTroubleshoot');
+        if (!modal || modal.classList.contains('hidden')) return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const imgFiles = [];
+        for (const it of items) {
+          if (it.kind === 'file' && it.type.startsWith('image/')) {
+            const f = it.getAsFile();
+            if (f) imgFiles.push(f);
+          }
+        }
+        if (imgFiles.length > 0) {
+          e.preventDefault();
+          await handleTsPhotoFiles(imgFiles);
+        }
+      });
+
+      $('tsModalPhotoList')?.addEventListener('input', (e) => {
+        const idx = e.target.dataset.tsDraftCaption;
+        if (idx !== undefined && tsModalDraftPhotos[Number(idx)]) {
+          tsModalDraftPhotos[Number(idx)].caption = e.target.value;
+        }
+      });
+      $('tsModalPhotoList')?.addEventListener('click', (e) => {
+        const rem = e.target.closest('[data-ts-draft-remove]');
+        if (rem) {
+          const idx = Number(rem.dataset.tsDraftRemove);
+          if (!Number.isNaN(idx)) {
+            tsModalDraftPhotos.splice(idx, 1);
+            renderTsModalPhotoList();
+          }
+          return;
+        }
+        const zoom = e.target.closest('[data-ts-draft-zoom]');
+        if (zoom) {
+          const idx = Number(zoom.dataset.tsDraftZoom) || 0;
+          openPhotoLightbox($('tsSymptomInput')?.value?.trim() || '錯誤照片預覽', tsModalDraftPhotos, idx);
+        }
+      });
+
+      $('btnSaveTroubleshoot')?.addEventListener('click', saveTroubleshootFromModal);
+      $('btnDeleteTsInModal')?.addEventListener('click', () => {
+        const editId = ($('tsEditId')?.value || '').trim();
+        const ownerEl = findElem(tsModalSourceElemId || state.activeElementId);
+        if (!editId || !ownerEl) return;
+        const item = ensureElementTroubleshooting(ownerEl).find(x => x.id === editId);
+        if (!item) return;
+        askConfirm('刪除失敗排除紀錄', `確定要刪除「${item.symptom}」與其附圖嗎？`, () => {
+          ownerEl.troubleshooting = ensureElementTroubleshooting(ownerEl).filter(x => x.id !== editId);
+          saveState();
+          $('modalTroubleshoot').classList.add('hidden');
+          renderRecipesWorkspace();
+          showToast('已刪除此筆失敗排除紀錄');
+        });
+      });
+
+      // Photo Lightbox Events
+      $('btnCloseLightbox')?.addEventListener('click', closePhotoLightbox);
+      $('modalPhotoLightbox')?.addEventListener('click', (e) => {
+        if (e.target === $('modalPhotoLightbox')) closePhotoLightbox();
+      });
+      $('btnLightboxPrev')?.addEventListener('click', () => {
+        if (lightboxState.photos.length <= 1) return;
+        lightboxState.index = (lightboxState.index - 1 + lightboxState.photos.length) % lightboxState.photos.length;
+        renderPhotoLightbox();
+      });
+      $('btnLightboxNext')?.addEventListener('click', () => {
+        if (lightboxState.photos.length <= 1) return;
+        lightboxState.index = (lightboxState.index + 1) % lightboxState.photos.length;
+        renderPhotoLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        const lb = $('modalPhotoLightbox');
+        if (lb && !lb.classList.contains('hidden')) {
+          if (e.key === 'Escape') { closePhotoLightbox(); return; }
+          if (e.key === 'ArrowLeft' && lightboxState.photos.length > 1) {
+            lightboxState.index = (lightboxState.index - 1 + lightboxState.photos.length) % lightboxState.photos.length;
+            renderPhotoLightbox();
+            return;
+          }
+          if (e.key === 'ArrowRight' && lightboxState.photos.length > 1) {
+            lightboxState.index = (lightboxState.index + 1) % lightboxState.photos.length;
+            renderPhotoLightbox();
+            return;
+          }
+        }
+        const tsModal = $('modalTroubleshoot');
+        if (e.key === 'Escape' && tsModal && !tsModal.classList.contains('hidden')) {
+          tsModal.classList.add('hidden');
+        }
       });
 
       $('btnAddElemLine').addEventListener('click', () => {
