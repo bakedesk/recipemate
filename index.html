@@ -193,6 +193,55 @@
       border-radius: 6px;
       font-size: 13px;
     }
+    .unox-pill.is-disabled {
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+    .unox-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .unox-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .unox-switch-track {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.16s ease;
+      flex-shrink: 0;
+    }
+    .unox-switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      transition: transform 0.16s ease;
+    }
+    .unox-switch input:checked + .unox-switch-track {
+      background: var(--primary);
+    }
+    .unox-switch input:checked + .unox-switch-track::after {
+      transform: translateX(14px);
+    }
+    .unox-switch input:focus-visible + .unox-switch-track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
 
     /* Notion Simple Table Header */
     .tbl-head {
@@ -1005,15 +1054,34 @@
 
                   <!-- 4. Unox 小四 烘焙溫度與模式（記憶模式連動） -->
                   <section id="sec-semi-unox" data-semi-section="sec-semi-unox" class="studio-card scroll-mt-16">
-                    <div class="studio-card-header unox-header">
+                    <div class="studio-card-header unox-header flex-wrap gap-2">
                       <div class="flex items-center gap-2">
                         <span class="step-badge">4</span>
                         <h2 class="text-sm font-bold">Unox 小四 烘焙溫度與模式（記憶模式連動）</h2>
                       </div>
-                      <span id="elemUnoxSummary" class="unox-pill font-mono">P1</span>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <label id="elemUnoxToggleWrap" class="unox-switch text-xs" title="若此半成品為爐火煮製餡料或免進烤箱，可關閉 Unox 相關參數">
+                          <input id="chkElemUnoxEnabled" type="checkbox" checked />
+                          <span class="unox-switch-track" aria-hidden="true"></span>
+                          <span id="chkElemUnoxEnabledLabel" class="font-semibold text-[var(--foreground)]">啟用 Unox</span>
+                        </label>
+                        <span id="elemUnoxSummary" class="unox-pill font-mono">P1</span>
+                      </div>
                     </div>
 
-                    <div class="p-4 space-y-4 text-xs">
+                    <div id="elemUnoxDisabledNotice" class="hidden px-4 py-3.5 text-xs">
+                      <div class="notion-callout flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-0.5 text-[var(--muted-foreground)]">
+                          <div class="font-semibold text-[var(--foreground)]">已關閉此配方的 Unox 烤溫參數（免進烤箱／爐火煮製）</div>
+                          <div>列印食譜、匯出 Markdown 與共用記憶模式清單皆不會顯示 Unox 烤溫資料；原有設定已保留，隨時可重新開啟。</div>
+                        </div>
+                        <button id="btnReenableUnox" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold text-[var(--foreground)] whitespace-nowrap transition cursor-pointer">
+                          重新開啟 Unox
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="elemUnoxBody" class="p-4 space-y-4 text-xs">
                       <!-- Shared Program Linkage Banner -->
                       <div id="elemUnoxLinkBanner" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
                         <div class="flex items-center gap-2 min-w-0">
@@ -1108,7 +1176,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                           <div class="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
                             <span>⚡ 整鍋人力與電費試算</span>
-                            <span class="font-normal text-[var(--muted-foreground)] hidden sm:inline">（有填「一爐可烤片數」時，電費自動按每片攤提）</span>
+                            <span id="elemOvenCapHint" class="font-normal text-[var(--muted-foreground)] hidden sm:inline">（有填「一爐可烤片數」時，電費自動按每片攤提）</span>
                           </div>
                         </div>
 
@@ -1126,10 +1194,10 @@
                             <input id="elemElecPerHour" type="number" min="0" step="1" placeholder="例：15" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
                           </div>
                           <div>
-                            <label for="elemBakeMinutes" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">烤多久 (分鐘)</label>
+                            <label id="elemBakeMinutesLabel" for="elemBakeMinutes" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap">烤多久 (分鐘)</label>
                             <input id="elemBakeMinutes" type="number" min="0" step="1" placeholder="例：30" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums font-semibold" />
                           </div>
-                          <div>
+                          <div id="elemOvenCapacityWrap">
                             <label for="elemOvenCapacity" class="block font-medium text-[var(--muted-foreground)] mb-1 whitespace-nowrap" title="與上方 Unox 烤溫「一爐可烤片數」連動；填寫後電費依單爐電費 ÷ 片數攤提到每片">一爐可烤 (片)</label>
                             <input id="elemOvenCapacity" type="number" min="0" step="1" placeholder="選填，例：48" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--primary)]/50 bg-[var(--card)] tabular-nums font-semibold" />
                           </div>
@@ -1139,7 +1207,7 @@
                           <span id="elemOverheadFormulaText" class="text-[var(--muted-foreground)] tabular-nums">人力 NT$ 0 ＋ 電費 NT$ 0 ＝ NT$ 0</span>
                           <div class="flex flex-wrap items-center gap-3 shrink-0">
                             <button id="btnSyncBakeMinFromUnox" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer" title="自動帶入上方 Unox 小四各段加總時間">帶入 Unox 烤時</button>
-                            <span class="text-[var(--border)]">|</span>
+                            <span id="btnSyncBakeMinSep" class="text-[var(--border)]">|</span>
                             <button id="btnApplyRatesAllElems" type="button" class="text-[var(--link)] hover:underline font-medium cursor-pointer">套用時薪與電費到全部食譜</button>
                           </div>
                         </div>
@@ -2592,12 +2660,22 @@
       };
     }
 
-    function makeUnoxRef(programId = 'P1', timeOverrides = null) {
+    function makeUnoxRef(programId = 'P1', timeOverrides = null, disabled = false) {
       const ov = Array.isArray(timeOverrides) ? timeOverrides : [];
-      return {
+      const ref = {
         programId: programId || 'P1',
         timeOverrides: [0, 1, 2].map(i => (ov[i] !== null && ov[i] !== undefined && ov[i] !== '') ? String(ov[i]) : null)
       };
+      if (disabled) ref.disabled = true;
+      return ref;
+    }
+
+    function isUnoxDisabled(elemOrSnap) {
+      if (!elemOrSnap) return false;
+      if (elemOrSnap.unox && typeof elemOrSnap.unox === 'object') {
+        return Boolean(elemOrSnap.unox.disabled);
+      }
+      return Boolean(elemOrSnap.disabled);
     }
 
     function createDefaultCategories() {
@@ -2909,16 +2987,16 @@
               }
               return null;
             });
-            el.unox = makeUnoxRef(prog.id, timeOverrides);
+            el.unox = makeUnoxRef(prog.id, timeOverrides, Boolean(el.unox.disabled));
           });
         });
       }
 
       elements.forEach(el => {
         if (!el.unox || !el.unox.programId) {
-          el.unox = makeUnoxRef('P1');
+          el.unox = makeUnoxRef('P1', null, Boolean(el.unox?.disabled));
         } else {
-          el.unox = makeUnoxRef(el.unox.programId, el.unox.timeOverrides);
+          el.unox = makeUnoxRef(el.unox.programId, el.unox.timeOverrides, Boolean(el.unox.disabled));
           if (!parsed.unoxPrograms.some(p => p.id === el.unox.programId)) {
             parsed.unoxPrograms.push({
               id: el.unox.programId, label: '', preheat: '', method: '', stages: makeEmptyStages()
@@ -3638,10 +3716,10 @@
           };
           progs.push(prog);
         }
-        elem.unox = makeUnoxRef(prog.id);
+        elem.unox = makeUnoxRef(prog.id, null, Boolean(elem.unox?.disabled));
       } else {
         if (!Array.isArray(elem.unox.timeOverrides) || elem.unox.timeOverrides.length < 3) {
-          elem.unox = makeUnoxRef(elem.unox.programId, elem.unox.timeOverrides);
+          elem.unox = makeUnoxRef(elem.unox.programId, elem.unox.timeOverrides, Boolean(elem.unox.disabled));
         }
         if (!progs.some(p => p.id === elem.unox.programId)) {
           progs.push({ id: elem.unox.programId, label: '', preheat: '', method: '', stages: makeEmptyStages() });
@@ -3663,6 +3741,7 @@
           };
         });
         return {
+          disabled: Boolean(elemOrSnap.disabled),
           programId: elemOrSnap.programId || elemOrSnap.mode || 'P1',
           mode: elemOrSnap.mode || elemOrSnap.programId || 'P1',
           label: elemOrSnap.label || '',
@@ -3677,6 +3756,7 @@
         const prog = findUnoxProgram(ref.programId, targetState);
         const ovs = Array.isArray(ref.timeOverrides) ? ref.timeOverrides : [null, null, null];
         return {
+          disabled: Boolean(ref.disabled),
           programId: prog.id,
           mode: prog.id,
           label: prog.label || '',
@@ -3697,6 +3777,9 @@
           })
         };
       }
+      if (elemOrSnap.disabled) {
+        return { disabled: true, programId: '', mode: '', label: '', preheat: '', method: '', stages: makeEmptyStages() };
+      }
       return null;
     }
 
@@ -3707,6 +3790,7 @@
     function formatUnoxSummaryText(unoxOrElem) {
       const u = (unoxOrElem && unoxOrElem.unox) ? getResolvedUnox(unoxOrElem) : getResolvedUnox(unoxOrElem);
       if (!u) return '未設定';
+      if (u.disabled) return '已關閉（不使用 Unox）';
       const head = [u.mode, u.preheat ? `預熱 ${u.preheat}°C` : ''].filter(Boolean).join('｜');
       const activeStages = (u.stages || [])
         .map((s, idx) => {
@@ -3730,7 +3814,7 @@
 
     function getUnoxTotalMinutes(elem) {
       const u = getResolvedUnox(elem);
-      if (!u || !Array.isArray(u.stages)) return 0;
+      if (!u || u.disabled || !Array.isArray(u.stages)) return 0;
       return u.stages.reduce((sum, s) => {
         const m = parseFloat(String(s?.time || '').replace(/[^\d.]/g, ''));
         return sum + (Number.isFinite(m) && m > 0 ? m : 0);
@@ -3772,12 +3856,20 @@
       const badge = $('elemOverheadTotalBadge');
       const formula = $('elemOverheadFormulaText');
       const syncBtn = $('btnSyncBakeMinFromUnox');
+      const syncSep = $('btnSyncBakeMinSep');
       if (!elem) return;
 
+      const unoxOff = isUnoxDisabled(elem);
       const unoxMin = getUnoxTotalMinutes(elem);
       if (syncBtn) {
+        syncBtn.classList.toggle('hidden', unoxOff);
         syncBtn.textContent = unoxMin > 0 ? `帶入 Unox 烤時 (${fmtNum(unoxMin)}分)` : '帶入 Unox 烤時';
       }
+      if (syncSep) syncSep.classList.toggle('hidden', unoxOff);
+      if ($('elemOvenCapacityWrap')) $('elemOvenCapacityWrap').classList.toggle('hidden', unoxOff);
+      if ($('elemOvenCapHint')) $('elemOvenCapHint').classList.toggle('sm:inline', !unoxOff);
+      if ($('elemBakeMinutesLabel')) $('elemBakeMinutesLabel').textContent = unoxOff ? '加熱／煮製時間 (分鐘)' : '烤多久 (分鐘)';
+      if ($('elemBakeMinutes')) $('elemBakeMinutes').placeholder = unoxOff ? '選填，例：15' : '例：30';
 
       const ob = getElementOverheadBreakdown(elem);
       const fmtElecUnit = (v) => {
@@ -3796,9 +3888,9 @@
         } else if (ob.hasDetail) {
           formula.textContent = `人力 ${fmtMoney(ob.laborCost)}（${fmtNum(ob.laborHours, 2)}h × ${fmtMoney(ob.hourlyWage)}）＋ 電費 ${fmtMoney(ob.elecCost)}（${fmtNum(ob.bakeMinutes)}分 × ${fmtMoney(ob.elecPerHour)}/時）＝ ${fmtMoney(ob.total)}`;
         } else if (ob.total > 0) {
-          formula.textContent = `目前沿用舊版設定 ${fmtMoney(ob.total)}（輸入上方人力工時或烘烤時間即改依明細自動換算）`;
+          formula.textContent = `目前沿用舊版設定 ${fmtMoney(ob.total)}（輸入上方人力工時或加熱時間即改依明細自動換算）`;
         } else {
-          formula.textContent = '請輸入人力工時、時薪、電費與烘烤時間，系統將自動換算整鍋人力＋電費';
+          formula.textContent = '請輸入人力工時、時薪、電費與加熱時間，系統將自動換算整鍋人力＋電費';
         }
       }
     }
@@ -4113,7 +4205,10 @@
     function buildElementDocHtml(elem) {
       const calc = calculateElement(elem);
       const u = ensureUnoxShape(elem);
-      const activeStages = u.stages.map((s, i) => ({ ...s, num: i + 1 })).filter(s => s.temp || s.time || s.fan || s.steam);
+      const unoxEnabled = Boolean(u && !u.disabled);
+      const activeStages = unoxEnabled
+        ? u.stages.map((s, i) => ({ ...s, num: i + 1 })).filter(s => s.temp || s.time || s.fan || s.steam)
+        : [];
       const ingRows = calc.lineDetails.map(d => `
         <tr>
           <td>${escapeHtml(d.ing ? d.ing.name : '—')}</td>
@@ -4135,6 +4230,19 @@
             </tr>
           `).join('');
 
+      const unoxSectionHtml = unoxEnabled ? `
+        <h3>二、Unox 小四 烘焙溫度與模式</h3>
+        <p style="font-size:13px;">
+          記憶模式：<strong>${escapeHtml(u.mode || '—')}${u.label ? '（' + escapeHtml(u.label) + '）' : ''}</strong>　｜　
+          預熱溫度：<strong>${escapeHtml(u.preheat ? u.preheat + ' °C' : '免預熱')}</strong>　｜　
+          烘烤方式：<strong>${escapeHtml(u.method || '—')}</strong>${calc.ovenCapacity > 0 ? `　｜　一爐可烤：<strong>${fmtNum(calc.ovenCapacity)} 片</strong>` : ''}
+        </p>
+        <table>
+          <thead><tr><th>加熱段次</th><th style="text-align:right;">加熱溫度</th><th style="text-align:right;">時間</th><th style="text-align:center;">風速</th><th style="text-align:right;">蒸氣／濕度</th></tr></thead>
+          <tbody>${stageRows}</tbody>
+        </table>
+      ` : '';
+
       const stepItems = (elem.steps || []).filter(s => s.trim()).map(s =>
         `<li style="margin-bottom:6px;line-height:1.7;">${escapeHtml(s).replace(/\n/g, '<br/>')}</li>`
       ).join('') || '<li>（尚未填寫製作流程）</li>';
@@ -4153,19 +4261,8 @@
           <thead><tr><th>原物料</th><th style="text-align:right;">用量</th><th style="text-align:right;">克重</th><th style="text-align:right;">成本</th></tr></thead>
           <tbody>${ingRows}</tbody>
         </table>
-
-        <h3>二、Unox 小四 烘焙溫度與模式</h3>
-        <p style="font-size:13px;">
-          記憶模式：<strong>${escapeHtml(u.mode || '—')}${u.label ? '（' + escapeHtml(u.label) + '）' : ''}</strong>　｜　
-          預熱溫度：<strong>${escapeHtml(u.preheat ? u.preheat + ' °C' : '免預熱')}</strong>　｜　
-          烘烤方式：<strong>${escapeHtml(u.method || '—')}</strong>${calc.ovenCapacity > 0 ? `　｜　一爐可烤：<strong>${fmtNum(calc.ovenCapacity)} 片</strong>` : ''}
-        </p>
-        <table>
-          <thead><tr><th>加熱段次</th><th style="text-align:right;">加熱溫度</th><th style="text-align:right;">時間</th><th style="text-align:center;">風速</th><th style="text-align:right;">蒸氣／濕度</th></tr></thead>
-          <tbody>${stageRows}</tbody>
-        </table>
-
-        <h3>三、製作流程</h3>
+        ${unoxSectionHtml}
+        <h3>${unoxEnabled ? '三' : '二'}、製作流程</h3>
         <ol style="padding-left:22px;">${stepItems}</ol>
       `;
     }
@@ -4231,7 +4328,10 @@
     function downloadElementMarkdown(elem) {
       const calc = calculateElement(elem);
       const u = ensureUnoxShape(elem);
-      const activeStages = u.stages.map((s, i) => ({ ...s, num: i + 1 })).filter(s => s.temp || s.time || s.fan || s.steam);
+      const unoxEnabled = Boolean(u && !u.disabled);
+      const activeStages = unoxEnabled
+        ? u.stages.map((s, i) => ({ ...s, num: i + 1 })).filter(s => s.temp || s.time || s.fan || s.steam)
+        : [];
       let md = `# ${elem.name} (${elem.currentVersion || 'v1.0'})\n\n`;
       md += `- 實得可用總重：${fmtNum(calc.yieldG)} g（生料 ${fmtNum(calc.rawWeightG)} g）\n`;
       md += `- 整鍋純食材：${fmtMoney(calc.batchIngCost)}｜${calc.ovenCapacity > 0 ? `整鍋含人力：${fmtMoney(calc.batchFullCost)}（電費依一爐 ${fmtNum(calc.ovenCapacity)} 片攤提 ${fmtMoney(calc.elecPerPiece)}/片）` : `含人力電費：${fmtMoney(calc.batchFullCost)}`}\n\n`;
@@ -4239,13 +4339,15 @@
       calc.lineDetails.forEach(d => {
         md += `| ${d.ing ? d.ing.name : '—'} | ${fmtNum(d.line.qty)} ${d.ing ? d.ing.unit : ''} | ${fmtNum(d.weightG)} g | ${fmtMoney(d.cost)} |\n`;
       });
-      md += `\n## Unox 小四 烘焙溫度與模式\n- 模式：**${u.mode || '—'}**${u.label ? `（${u.label}）` : ''}｜預熱：${u.preheat ? u.preheat + '°C' : '免預熱'}｜方式：${u.method || '—'}${calc.ovenCapacity > 0 ? `｜一爐可烤：**${fmtNum(calc.ovenCapacity)} 片**` : ''}\n\n`;
-      if (activeStages.length) {
-        md += `| 段次 | 溫度 (°C) | 時間 (分) | 風速 | 蒸氣 |\n| :---: | :---: | :---: | :---: | :---: |\n`;
-        activeStages.forEach(s => {
-          const t = s.time ? (s.isTimeOverridden ? `${s.time} (微調)` : s.time) : '—';
-          md += `| 第 ${s.num} 段 | ${s.temp || '—'} | ${t} | ${s.fan || '—'} | ${s.steam || '—'} |\n`;
-        });
+      if (unoxEnabled) {
+        md += `\n## Unox 小四 烘焙溫度與模式\n- 模式：**${u.mode || '—'}**${u.label ? `（${u.label}）` : ''}｜預熱：${u.preheat ? u.preheat + '°C' : '免預熱'}｜方式：${u.method || '—'}${calc.ovenCapacity > 0 ? `｜一爐可烤：**${fmtNum(calc.ovenCapacity)} 片**` : ''}\n\n`;
+        if (activeStages.length) {
+          md += `| 段次 | 溫度 (°C) | 時間 (分) | 風速 | 蒸氣 |\n| :---: | :---: | :---: | :---: | :---: |\n`;
+          activeStages.forEach(s => {
+            const t = s.time ? (s.isTimeOverridden ? `${s.time} (微調)` : s.time) : '—';
+            md += `| 第 ${s.num} 段 | ${s.temp || '—'} | ${t} | ${s.fan || '—'} | ${s.steam || '—'} |\n`;
+          });
+        }
       }
       md += `\n## 製作流程\n`;
       (elem.steps || []).filter(s => s.trim()).forEach((s, i) => { md += `${i + 1}. ${s.replace(/\n/g, ' ')}\n`; });
@@ -4368,14 +4470,19 @@
         const snap = fs && !fs.isLive ? { ...el, ...fs.source, currentVersion: fs.tag } : el;
         const ec = calculateElement(snap);
         const u = ensureUnoxShape(snap);
-        const activeStages = u.stages.map((s, i) => ({ ...s, num: i + 1 })).filter(s => s.temp || s.time || s.fan || s.steam);
+        const unoxEnabled = Boolean(u && !u.disabled);
+        const activeStages = unoxEnabled
+          ? u.stages.map((s, i) => ({ ...s, num: i + 1 })).filter(s => s.temp || s.time || s.fan || s.steam)
+          : [];
         md += `\n---\n## 【半成品】${el.name}（${snap.currentVersion || 'v1.0'}｜實得 ${fmtNum(ec.yieldG)}g）\n`;
         ec.lineDetails.forEach(d => { md += `- ${d.ing ? d.ing.name : '—'}：${fmtNum(d.line.qty)} ${d.ing ? d.ing.unit : ''}\n`; });
-        md += `\n### Unox 小四設定\n- 模式：**${u.mode || '—'}**${u.label ? `（${u.label}）` : ''}｜預熱：${u.preheat ? u.preheat + '°C' : '免預熱'}｜方式：${u.method || '—'}\n`;
-        activeStages.forEach(s => {
-          const t = s.time ? (s.isTimeOverridden ? `${s.time} 分 (微調)` : `${s.time} 分`) : '—';
-          md += `- 第 ${s.num} 段：${s.temp || '—'}°C｜${t}｜風速 ${s.fan || '—'}｜蒸氣 ${s.steam || '—'}\n`;
-        });
+        if (unoxEnabled) {
+          md += `\n### Unox 小四設定\n- 模式：**${u.mode || '—'}**${u.label ? `（${u.label}）` : ''}｜預熱：${u.preheat ? u.preheat + '°C' : '免預熱'}｜方式：${u.method || '—'}\n`;
+          activeStages.forEach(s => {
+            const t = s.time ? (s.isTimeOverridden ? `${s.time} 分 (微調)` : `${s.time} 分`) : '—';
+            md += `- 第 ${s.num} 段：${s.temp || '—'}°C｜${t}｜風速 ${s.fan || '—'}｜蒸氣 ${s.steam || '—'}\n`;
+          });
+        }
         md += `\n### 製作流程\n`;
         (snap.steps || []).filter(s => s.trim()).forEach((s, i) => { md += `${i + 1}. ${s.replace(/\n/g, ' ')}\n`; });
       });
@@ -5135,16 +5242,24 @@
 
     // ==================== RENDER TAB 2: SEMI-FINISHED ELEMENTS ====================
     function updateUnoxSummary(elem) {
-      $('elemUnoxSummary').textContent = formatUnoxSummaryText(elem);
       const u = getResolvedUnox(elem);
-      if ($('tocMetaUnox')) $('tocMetaUnox').textContent = u.mode || '—';
+      const disabled = Boolean(u && u.disabled);
+      const pill = $('elemUnoxSummary');
+      if (pill) {
+        pill.textContent = formatUnoxSummaryText(elem);
+        pill.classList.toggle('is-disabled', disabled);
+      }
+      if ($('tocMetaUnox')) $('tocMetaUnox').textContent = disabled ? '已關閉' : (u?.mode || '—');
       renderElementOverheadSummary(elem);
     }
 
     function updateUnoxSharedInfo(elem) {
       const ref = ensureElemUnoxRef(elem);
       const prog = findUnoxProgram(ref.programId);
-      const sharers = state.elements.filter(e => ensureElemUnoxRef(e).programId === prog.id);
+      const sharers = state.elements.filter(e => {
+        const r = ensureElemUnoxRef(e);
+        return !r.disabled && r.programId === prog.id;
+      });
       const labelTxt = prog.label ? `（${prog.label}）` : '';
       const names = sharers.map(e => e.name).join('、');
       const infoEl = $('elemUnoxSharedInfo');
@@ -5182,6 +5297,12 @@
       const progs = ensureUnoxPrograms();
       const ref = ensureElemUnoxRef(elem);
       const u = getResolvedUnox(elem);
+      const disabled = Boolean(u && u.disabled);
+
+      if ($('chkElemUnoxEnabled')) $('chkElemUnoxEnabled').checked = !disabled;
+      if ($('chkElemUnoxEnabledLabel')) $('chkElemUnoxEnabledLabel').textContent = disabled ? '已關閉' : '啟用 Unox';
+      if ($('elemUnoxBody')) $('elemUnoxBody').classList.toggle('hidden', disabled);
+      if ($('elemUnoxDisabledNotice')) $('elemUnoxDisabledNotice').classList.toggle('hidden', !disabled);
 
       $('elemUnoxProgram').innerHTML = progs.map(p => {
         const lbl = p.label ? `｜${p.label}` : '';
@@ -5853,11 +5974,16 @@
             <tbody>${rows}</tbody>
           </table>
         </div>
-        <div class="kpi-tile kpi-warning space-y-1">
-          <div class="font-bold">Unox 小四 三段烘焙設定對照</div>
-          <div><strong class="font-mono">${escapeHtml(vA.tag)}</strong>：${escapeHtml(formatUnoxSummaryText(vA.unox))}</div>
-          <div><strong class="font-mono">${escapeHtml(vB.tag)}</strong>：${escapeHtml(formatUnoxSummaryText(vB.unox))}</div>
-        </div>
+        ${isUnoxDisabled(vA.unox) && isUnoxDisabled(vB.unox)
+          ? `<div class="kpi-tile space-y-1">
+              <div class="font-bold text-[var(--muted-foreground)]">Unox 烤溫設定對照</div>
+              <div class="text-[var(--muted-foreground)]">此兩個版本皆已關閉 Unox 烤溫參數（免進烤箱／爐火煮製）</div>
+            </div>`
+          : `<div class="kpi-tile kpi-warning space-y-1">
+              <div class="font-bold">Unox 小四 三段烘焙設定對照</div>
+              <div><strong class="font-mono">${escapeHtml(vA.tag)}</strong>：${escapeHtml(formatUnoxSummaryText(vA.unox))}</div>
+              <div><strong class="font-mono">${escapeHtml(vB.tag)}</strong>：${escapeHtml(formatUnoxSummaryText(vB.unox))}</div>
+            </div>`}
         <div class="kpi-tile space-y-1">
           <div><strong class="font-mono">${escapeHtml(vA.tag)}</strong> 調整紀錄：${escapeHtml(vA.memo || '—')}</div>
           <div><strong class="font-mono">${escapeHtml(vB.tag)}</strong> 調整紀錄：${escapeHtml(vB.memo || '—')}</div>
@@ -8693,6 +8819,10 @@
       $('btnSyncBakeMinFromUnox').addEventListener('click', () => {
         const el = findElem(state.activeElementId);
         if (!el) return;
+        if (isUnoxDisabled(el)) {
+          showToast('此半成品已關閉 Unox 烤溫參數');
+          return;
+        }
         const totalMin = getUnoxTotalMinutes(el);
         if (totalMin <= 0) {
           showToast('上方 Unox 烤溫目前尚未設定時間（分鐘）');
@@ -8802,9 +8932,57 @@
         );
       });
 
-      // Unox 小四 Shared Memory Programs + Per-Recipe Time Fine-Tuning
+      // Unox 小四 Shared Memory Programs + Per-Recipe Time Fine-Tuning + Enable/Disable Toggle
+      const setActiveElementUnoxEnabled = (enabled) => {
+        const el = findElem(state.activeElementId);
+        if (!el) return;
+        const ref = ensureElemUnoxRef(el);
+        if (enabled) {
+          delete ref.disabled;
+          if (el.overheadDetail && typeof el.overheadDetail === 'object' && !(Number(el.overheadDetail.bakeMinutes) > 0)) {
+            const unoxMin = getUnoxTotalMinutes(el);
+            if (unoxMin > 0) {
+              el.overheadDetail.bakeMinutes = unoxMin;
+              el.overheadCost = computeOverheadFromDetail(el.overheadDetail).batchOverhead;
+            }
+          }
+          populateElementOverheadInputs(el);
+          renderUnoxStages(el);
+          renderElementCalculations(el, true);
+          saveState();
+          const prog = findUnoxProgram(ref.programId);
+          showToast(`已重新開啟 Unox 烤溫參數（${prog.id}${prog.label ? '｜' + prog.label : ''}）`);
+        } else {
+          ref.disabled = true;
+          if (el.overheadDetail && typeof el.overheadDetail === 'object') {
+            el.overheadDetail.bakeMinutes = 0;
+            el.overheadDetail.ovenCapacity = 0;
+            el.overheadCost = computeOverheadFromDetail(el.overheadDetail).batchOverhead;
+          }
+          populateElementOverheadInputs(el);
+          renderUnoxStages(el);
+          renderElementCalculations(el, true);
+          saveState();
+          showToast('已關閉 Unox 烤溫參數（已將烘烤時間與一爐片數歸零，仍可手動填寫加熱時間）');
+        }
+      };
+
+      if ($('chkElemUnoxEnabled')) {
+        $('chkElemUnoxEnabled').addEventListener('change', (e) => {
+          setActiveElementUnoxEnabled(Boolean(e.target.checked));
+        });
+      }
+      if ($('btnReenableUnox')) {
+        $('btnReenableUnox').addEventListener('click', () => {
+          setActiveElementUnoxEnabled(true);
+        });
+      }
+
       const notifySharedSync = (progId, detail) => {
-        const count = state.elements.filter(x => ensureElemUnoxRef(x).programId === progId).length;
+        const count = state.elements.filter(x => {
+          const r = ensureElemUnoxRef(x);
+          return !r.disabled && r.programId === progId;
+        }).length;
         if (count > 1) showToast(`已同步更新 ${progId} ${detail}（共 ${count} 個半成品連動）`);
       };
 
@@ -8858,14 +9036,15 @@
         const progs = ensureUnoxPrograms();
         if (!origId || progs.length <= 1) { showToast('至少需保留一個 Unox 記憶模式'); return; }
         const fallback = progs.find(p => p.id !== origId);
-        const usedBy = state.elements.filter(e => ensureElemUnoxRef(e).programId === origId);
-        const msg = usedBy.length > 0
-          ? `目前有 ${usedBy.length} 個半成品使用「${origId}」，刪除後它們會改為套用「${fallback.id}」，確定繼續嗎？`
+        const allRefs = state.elements.filter(e => ensureElemUnoxRef(e).programId === origId);
+        const activeUsedBy = allRefs.filter(e => !ensureElemUnoxRef(e).disabled);
+        const msg = activeUsedBy.length > 0
+          ? `目前有 ${activeUsedBy.length} 個半成品使用「${origId}」，刪除後它們會改為套用「${fallback.id}」，確定繼續嗎？`
           : `確定要刪除記憶模式「${origId}」嗎？`;
         $('modalAddUnoxProgram').classList.add('hidden');
         askConfirm('刪除 Unox 記憶模式', msg, () => {
           state.unoxPrograms = progs.filter(p => p.id !== origId);
-          usedBy.forEach(e => { e.unox = makeUnoxRef(fallback.id); });
+          allRefs.forEach(e => { e.unox = makeUnoxRef(fallback.id, null, Boolean(e.unox?.disabled)); });
           saveState();
           const el = findElem(state.activeElementId);
           if (el) renderUnoxStages(el);
@@ -9235,6 +9414,7 @@
           el.yieldG = ver.yieldG; el.overheadCost = ver.overheadCost;
           el.overheadDetail = ver.overheadDetail ? { ...ver.overheadDetail } : null;
           if (ver.unox) {
+            const isDisabled = Boolean(ver.unox.disabled);
             const progId = ver.unox.programId || ver.unox.mode || 'P1';
             const progs = ensureUnoxPrograms();
             if (!progs.some(p => p.id === progId)) {
@@ -9251,7 +9431,7 @@
               const verStages = normalizeStages(ver.unox.stages);
               ovs = [0, 1, 2].map(i => (verStages[i].time !== prog.stages[i].time) ? verStages[i].time : null);
             }
-            el.unox = makeUnoxRef(progId, ovs);
+            el.unox = makeUnoxRef(progId, ovs, isDisabled);
           }
           if (Array.isArray(ver.steps)) el.steps = JSON.parse(JSON.stringify(ver.steps));
           el.currentVersion = ver.tag;
